@@ -1,0 +1,54 @@
+# US40 — Importer un fichier JSON produit par Claude
+
+Epic : E5 Échange avec Claude et sauvegarde · Feature : F5.2 Importer · Points : 8
+Configuration Claude Code : niveau 4 · Opus · xhigh · plan mode oui + review à froid
+Commande : claude --model opus --effort xhigh --permission-mode plan
+Dépend de : US05, US37
+
+## Contexte
+Claude génère des routines et des mouvements au format du contrat v1. L'import écrit dans la base : une erreur peut corrompre les données de l'utilisateur.
+
+## Objectif
+En tant qu'utilisateur, je veux importer un fichier JSON de Claude avec un aperçu avant écriture, afin d'ajouter des routines et des mouvements sans risque.
+
+## Périmètre
+- Inclus : choix du fichier, validation stricte, aperçu, import, rapport.
+- Hors périmètre : conversion depuis une version 2 future.
+
+## Spécifications
+- Validation Zod stricte : champ inconnu ou valeur hors liste = fichier rejeté, avec l'endroit de l'erreur (ex. « routines[0].exercises[2].restSec : 900 > 600 »).
+- Aperçu : nombre de mouvements (dont nouveaux), routines et entraînements, avant toute écriture. Boutons Annuler / Importer.
+- Fusion : mouvement de clé connue gardé tel quel (pas écrasé) ; routine de même nom importée avec « (2) » ; entraînement de même date de début ignoré.
+- Une movementKey citée ni dans le fichier ni en base rejette le fichier (précision à confirmer).
+- Import en une seule transaction : tout ou rien.
+- Rapport final : « 2 mouvements ajoutés, 1 routine ajoutée, 0 entraînement ignoré ».
+
+## Critères d'acceptation
+- [ ] Étant donné un fichier avec un muscle « cou », alors il est rejeté et l'erreur indique le chemin du champ.
+- [ ] Étant donné un fichier valide, alors l'aperçu s'affiche et rien n'est écrit avant Importer.
+- [ ] Étant donné une routine « Push A » déjà présente, alors la routine importée s'appelle « Push A (2) ».
+- [ ] Étant donné un mouvement de clé connue avec un autre nom, alors le mouvement en base est inchangé.
+- [ ] Étant donné une erreur au milieu de l'écriture, alors aucune donnée n'est écrite.
+- [ ] Un fichier exporté par US37 se réimporte sans erreur (entraînements ignorés car déjà présents).
+
+## Notes techniques
+src/features/exchange, schémas Zod d'US05. Décision B4. Review à froid obligatoire.
+
+## Comment tester
+- Tests unitaires attendus : validation (cas invalides), fusion (3 règles), transaction, aller-retour export/import.
+- Test e2e mobile attendu : import d'un fichier de test avec aperçu.
+- Vérification manuelle sur téléphone : import d'un fichier généré par Claude sur le téléphone.
+
+## Questions ouvertes
+Que faire d'une movementKey inconnue (rejet du fichier proposé) ?
+
+## Règles de travail
+- Tu choisis l'architecture et les outils.
+- Demande-moi avant tout choix coûteux ou difficile à défaire : service payant, endroit où sont stockées mes données, accès à des comptes ou à des données sensibles, suppression de fichiers.
+- Si ma demande est une mauvaise idée techniquement, dis-le.
+
+## Livraison attendue
+À la fin, en plus du résumé, je veux comprendre ce que tu as construit :
+1. Un schéma de l'architecture (composants et flux de données), en Mermaid ou en ASCII.
+2. Pourquoi ce choix plutôt qu'une alternative, en 3 à 5 lignes.
+3. Un concept technique clé à retenir, expliqué depuis les bases, sans jargon non défini.
