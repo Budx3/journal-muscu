@@ -31,6 +31,8 @@ En tant qu'utilisateur, je veux définir pour chaque exercice de routine ses sé
 ## Notes techniques
 Réutilise la ligne de série d'US25. Table routines (plannedSets, restSec).
 
+> **Note du lot 2** : dans une routine, les séries prévues (`plannedSets`) ont `reps` et `load` obligatoires (nombres, jamais `null`) : un champ laissé vide doit être converti ou bloqué avant l'enregistrement. Repos en secondes entières, de 0 à 600. Enregistrer avec `createRoutine()` / `updateRoutine()` (`src/data/routines.ts`).
+
 ## Comment tester
 - Tests unitaires attendus : paliers de repos, copie de la série précédente.
 - Test e2e mobile attendu : saisie de séries prévues puis enregistrement.

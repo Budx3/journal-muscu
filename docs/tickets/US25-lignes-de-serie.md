@@ -36,6 +36,8 @@ En tant qu'utilisateur, je veux saisir charge, reps et RPE pour chaque série et
 ## Notes techniques
 src/features/workout (composant LigneSerie réutilisé par US18). Table workouts. Décisions B1, B2.
 
+> **Note du lot 2** : en base, un champ vide vaut `reps: null` / `load: null` ; un RPE vide est absent. Les valeurs grisées sont dans `planned` (à défaut, 0). Valider = recopier les valeurs grisées dans les champs vides, puis `done: true` : la base refuse une série validée sans reps ou sans charge. Pour « + Ajouter une série », mettre dans `planned` les valeurs de la ligne précédente. Enregistrer chaque action avec `saveWorkout()` (`src/data/workouts.ts`).
+
 ## Comment tester
 - Tests unitaires attendus : reprise des valeurs grisées, RPE non recopié, bornes de saisie.
 - Test e2e mobile attendu : valider 3 séries d'un exercice de routine.

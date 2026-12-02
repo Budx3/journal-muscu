@@ -34,6 +34,8 @@ En tant qu'utilisateur, je veux importer un fichier JSON de Claude avec un aper�
 ## Notes techniques
 src/features/exchange, schémas Zod d'US05. Décision B4. Review à froid obligatoire.
 
+> **Note du lot 2** : le fichier cite les mouvements par `movementKey` : son schéma se construit avec les briques de `src/data/schemas.ts`, pas avec les schémas de table tels quels. `formatIssuePath()` donne le chemin au format attendu (`routines[0].exercises[2].restSec`). Toute écriture est revalidée par le garde d'écriture, et une erreur dans une transaction Dexie annule tout (tout ou rien). Écrire les entraînements importés au statut `termine` (règle d'un seul en cours).
+
 ## Comment tester
 - Tests unitaires attendus : validation (cas invalides), fusion (3 règles), transaction, aller-retour export/import.
 - Test e2e mobile attendu : import d'un fichier de test avec aperçu.

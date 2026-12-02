@@ -29,6 +29,8 @@ En tant qu'utilisateur, je veux voir sur chaque ligne ce que j'ai fait à la mê
 ## Notes techniques
 Table workouts (index *movementIds) en lecture. Décision A4.
 
+> **Note du lot 2** : `listWorkoutsByMovement(movementId)` (`src/data/workouts.ts`) utilise déjà l'index `*movementIds` et trie du plus récent au plus ancien. Il inclut l'entraînement en cours : filtrer `status === 'termine'` et les séries `done`.
+
 ## Comment tester
 - Tests unitaires attendus : sélection du dernier workout et de la série de même rang, formatage par type.
 - Test e2e mobile attendu : aucun.

@@ -32,6 +32,8 @@ En tant qu'utilisateur, je veux terminer mon entraînement et voir un résumé (
 ## Notes techniques
 src/features/workout (calcul du volume dans src/lib). Décision B2.
 
+> **Note du lot 2** : au statut `termine`, la base exige `endedAt` (postérieur à `startedAt`). Retirer les séries non validées (`reps`/`load` à `null`) et les exercices devenus vides avant `saveWorkout()`. Le champ `planned` (valeurs grisées) ne sert plus après Terminer : le retirer garde l'export simple (US37).
+
 ## Comment tester
 - Tests unitaires attendus : calcul du volume pour les 4 types et le poids inconnu.
 - Test e2e mobile attendu : terminer un entraînement et voir le résumé.
