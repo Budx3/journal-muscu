@@ -37,3 +37,9 @@ Les tests e2e tournent contre le build de production servi sous `/journal-muscu/
 Sur un push vers `main`, si tout est vert, le build est publié sur GitHub Pages. Si la CI est rouge, rien n'est déployé. Aucun secret n'est nécessaire.
 
 En local, l'app est servie à la racine (`/`) ; en production, sous `/journal-muscu/`.
+
+## Hors ligne et installation
+
+Le build contient un service worker (vite-plugin-pwa / Workbox) qui met en cache tous les fichiers de l'app : une fois ouverte une première fois, elle fonctionne en mode avion. Le service worker n'est pas actif en `npm run dev` ; pour le tester en local : `npm run build` puis `npm run preview`.
+
+Les icônes de `public/` sont générées par `node scripts/generate-icons.mjs`.

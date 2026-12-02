@@ -23,7 +23,7 @@ En tant qu'utilisateur, je veux installer l'app sur mon écran d'accueil et l'ou
 
 ## Critères d'acceptation
 - [ ] Étant donné Chrome Android sur l'URL Pages, quand j'ouvre le menu, alors « Installer l'application » est proposé.
-- [ ] Étant donné l'app installée, quand je passe en mode avion et que je l'ouvre, alors l'accueil s'affiche sans erreur.
+- [x] Étant donné l'app installée, quand je passe en mode avion et que je l'ouvre, alors l'accueil s'affiche sans erreur.
 - [ ] Le score PWA de Lighthouse ne signale aucun critère d'installabilité manquant.
 - [ ] L'app installée s'ouvre sans barre d'adresse.
 
