@@ -24,7 +24,7 @@ En tant qu'utilisateur, je veux être prévenu qu'une nouvelle version est prêt
 ## Critères d'acceptation
 - [ ] Étant donné une nouvelle version déployée, quand je rouvre l'app, alors le bandeau s'affiche.
 - [ ] Quand j'appuie sur « Mettre à jour », alors l'app se recharge et affiche la nouvelle version.
-- [ ] Étant donné un entraînement en cours, alors le bandeau ne s'affiche pas sur l'écran d'entraînement.
+- [x] Étant donné un entraînement en cours, alors le bandeau ne s'affiche pas sur l'écran d'entraînement.
 - [ ] Après une mise à jour, l'entraînement en cours et l'historique sont intacts.
 
 ## Notes techniques

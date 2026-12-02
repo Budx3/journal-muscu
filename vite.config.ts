@@ -16,8 +16,9 @@ export default defineConfig(({ command, isPreview }) => {
     plugins: [
       react(),
       VitePWA({
-        registerType: 'autoUpdate',
-        injectRegister: 'auto',
+        // Mode « prompt » : la nouvelle version attend l'accord de l'utilisateur (bandeau, US04).
+        registerType: 'prompt',
+        injectRegister: false,
         includeAssets: ['apple-touch-icon.png'],
         manifest: {
           name: 'Journal Muscu',
