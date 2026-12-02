@@ -2,6 +2,8 @@
 
 Journal de musculation pour téléphone : une PWA qui fonctionne hors ligne, avec toutes les données stockées sur l'appareil.
 
+**App en ligne : https://budx3.github.io/journal-muscu/**
+
 ## Prérequis
 
 - Node.js LTS, version indiquée dans `.nvmrc` (avec nvm : `nvm use`).
@@ -26,6 +28,12 @@ npx playwright install chromium
 | `npm run preview` | Sert le build de production en local              |
 | `npm run e2e`     | Lance les tests e2e mobiles (Playwright)          |
 
-## Intégration continue
+Les tests e2e tournent contre le build de production servi sous `/journal-muscu/` : lancer `npm run build` avant `npm run e2e`.
+
+## Intégration continue et déploiement
 
 À chaque push et chaque pull request, GitHub Actions lance `npm ci`, le lint, les tests, le build et les tests e2e (`.github/workflows/ci.yml`).
+
+Sur un push vers `main`, si tout est vert, le build est publié sur GitHub Pages. Si la CI est rouge, rien n'est déployé. Aucun secret n'est nécessaire.
+
+En local, l'app est servie à la racine (`/`) ; en production, sous `/journal-muscu/`.

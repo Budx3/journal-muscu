@@ -24,8 +24,8 @@ En tant qu'utilisateur, je veux que chaque merge sur main soit publié automatiq
 ## Critères d'acceptation
 - [ ] Étant donné un merge sur main, quand la CI est verte, alors l'app est en ligne à https://<pseudo>.github.io/journal-muscu/ en moins de 5 minutes.
 - [ ] Étant donné une CI rouge, quand on merge, alors rien n'est déployé.
-- [ ] Étant donné l'app ouverte sur le téléphone, quand je recharge la page, alors elle s'affiche sans 404.
-- [ ] Les fichiers JS et CSS sont chargés depuis /journal-muscu/ (aucune 404 dans la console).
+- [x] Étant donné l'app ouverte sur le téléphone, quand je recharge la page, alors elle s'affiche sans 404.
+- [x] Les fichiers JS et CSS sont chargés depuis /journal-muscu/ (aucune 404 dans la console).
 
 ## Notes techniques
 Workflow .github/workflows. Aucune table Dexie touchée.
