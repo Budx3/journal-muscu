@@ -33,6 +33,8 @@ En tant qu'utilisateur, je veux naviguer entre l'accueil, l'historique, les rég
 ## Notes techniques
 src/app (routes, en-tête, layout). Aucune table Dexie touchée.
 
+> **Note du lot 2** : la page /reglages doit afficher, dans sa section « Sauvegarde », le composant `StorageStatus` (`src/app/StorageStatus.tsx`, US06), qui est déjà prêt et testé. Une fois placé, cocher dans US06 le critère « Les Réglages affichent l'état du stockage » et retirer le commentaire de `src/app/App.tsx`.
+
 ## Comment tester
 - Tests unitaires attendus : rendu de l'en-tête selon la route (flèche, icônes).
 - Test e2e mobile attendu : parcours accueil → réglages → mouvements → retour × 2.

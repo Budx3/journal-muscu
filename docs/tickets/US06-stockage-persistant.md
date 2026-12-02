@@ -23,10 +23,14 @@ En tant qu'utilisateur, je veux que mes données ne soient pas effacées par le 
 ## Critères d'acceptation
 - [ ] Étant donné l'app installée sur Chrome Android, quand je l'ouvre, alors navigator.storage.persisted() renvoie true.
 - [ ] Les Réglages affichent l'état du stockage.
-- [ ] Si l'API est absente, aucune erreur n'est levée.
+- [x] Si l'API est absente, aucune erreur n'est levée.
 
 ## Notes techniques
 src/data ou src/app (démarrage), écran Réglages.
+
+> **Note du lot 2** : l'écran Réglages n'existe pas encore (US07, lot 3). Choix de l'utilisateur : l'affichage est prêt mais pas encore visible. Le composant `StorageStatus` (`src/app/StorageStatus.tsx`) affiche l'état ; US07 le place dans Réglages › Sauvegarde, et le critère « Les Réglages affichent l'état du stockage » se coche à ce moment-là.
+>
+> Interprétation de « demande au premier lancement, puis vérifiée à chaque démarrage » : `persist()` est redemandé à chaque démarrage tant que Chrome ne l'a pas accordé (Chrome n'affiche jamais de fenêtre), puis seulement vérifié. Code : `src/data/persistentStorage.ts`, appelé dans `src/main.tsx`.
 
 ## Comment tester
 - Tests unitaires attendus : comportement quand l'API est absente.
