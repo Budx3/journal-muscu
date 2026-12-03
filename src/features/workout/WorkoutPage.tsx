@@ -11,7 +11,7 @@ import { useToast } from '../../ui/toast';
 import { ExerciseCard } from './ExerciseCard';
 import { addExercise, hasValidatedSets, removeExercise } from './exercises';
 import { RestBanner } from './RestBanner';
-import { useRestTimer } from './useRestTimer';
+import { useRestTimer } from './restTimerContext';
 import { useWakeLock } from './useWakeLock';
 
 /** Mouvements désactivés compris : un exercice déjà ajouté garde son nom. */
@@ -34,8 +34,8 @@ function WorkoutScreen({ workout }: { workout: WorkoutRecord }) {
   // Écran allumé pendant la saisie (US32), libéré en quittant la page ou à la fin.
   useWakeLock();
   const showToast = useToast();
-  // Minuteur de repos (US28) : relancé à chaque série validée.
-  const rest = useRestTimer(workout.id);
+  // Minuteur de repos (US28), tenu par l'app : relancé à chaque série validée.
+  const rest = useRestTimer();
   const [pickerOpen, setPickerOpen] = useState(false);
   const movements = useLiveQuery(allMovements);
   const byId = new Map(movements?.value.map((movement) => [movement.id, movement]));
@@ -72,7 +72,7 @@ function WorkoutScreen({ workout }: { workout: WorkoutRecord }) {
                   name={byId.get(exercise.movementId)?.name ?? ''}
                   type={byId.get(exercise.movementId)?.type}
                   save={save}
-                  onSetValidated={() => rest.start(exercise.restSec)}
+                  onSetValidated={() => rest.start(workout.id, exercise.restSec)}
                 />
               </li>
             ))}

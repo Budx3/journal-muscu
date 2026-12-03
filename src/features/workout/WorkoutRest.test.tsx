@@ -4,6 +4,7 @@ import { db } from '../../data/db';
 import { startWorkout } from '../../data/workouts';
 import { clearDatabase, emptySet, movementFixture, plannedSet } from '../../test/dataFixtures';
 import { ToastProvider } from '../../ui/ToastProvider';
+import { RestTimerProvider } from './RestTimerProvider';
 import { WorkoutPage } from './WorkoutPage';
 
 const bench = movementFixture({ name: 'Développé couché', key: 'developpe-couche' });
@@ -35,13 +36,15 @@ async function startWith(restSec: number) {
       },
     ],
   });
-  render(
+  const view = render(
     <ToastProvider>
-      <WorkoutPage />
+      <RestTimerProvider>
+        <WorkoutPage />
+      </RestTimerProvider>
     </ToastProvider>,
   );
   const card = await screen.findByRole('region', { name: bench.name });
-  return { card, user: userEvent.setup() };
+  return { card, view, user: userEvent.setup() };
 }
 
 const timer = () => screen.queryByRole('timer', { name: 'Temps de repos restant' });
@@ -85,5 +88,26 @@ describe('Minuteur de repos sur l’écran d’entraînement (US28)', () => {
     );
     await within(card).findByRole('button', { name: 'Valider la série 2' });
     expect(timer()).toHaveTextContent('1:40');
+  });
+
+  it('écran d’entraînement quitté pendant le repos : la fin est annoncée quand même', async () => {
+    const vibrate = vi.fn();
+    Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true });
+    const { card, view, user } = await startWith(120);
+    await user.click(within(card).getByRole('button', { name: 'Valider la série 1' }));
+    await waitFor(() => expect(timer()).toHaveTextContent('2:00'));
+
+    // Autre page de l'app (accueil, réglages…) : l'écran d'entraînement est démonté.
+    view.rerender(
+      <ToastProvider>
+        <RestTimerProvider>
+          <p>Accueil</p>
+        </RestTimerProvider>
+      </ToastProvider>,
+    );
+    expect(timer()).toBeNull();
+    elapse(120);
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Fin du repos'));
+    expect(vibrate).toHaveBeenCalled();
   });
 });

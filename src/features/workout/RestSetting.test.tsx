@@ -5,6 +5,7 @@ import { createRoutine, getRoutine } from '../../data/routines';
 import { getInProgressWorkout, startWorkout } from '../../data/workouts';
 import { clearDatabase, emptySet, movementFixture, plannedSet } from '../../test/dataFixtures';
 import { ToastProvider } from '../../ui/ToastProvider';
+import { RestTimerProvider } from './RestTimerProvider';
 import { WorkoutPage } from './WorkoutPage';
 
 const bench = movementFixture({ name: 'Développé couché', key: 'developpe-couche' });
@@ -35,7 +36,9 @@ async function startWith(restSec: number, routineId?: string) {
   });
   render(
     <ToastProvider>
-      <WorkoutPage />
+      <RestTimerProvider>
+        <WorkoutPage />
+      </RestTimerProvider>
     </ToastProvider>,
   );
   const card = await screen.findByRole('region', { name: bench.name });

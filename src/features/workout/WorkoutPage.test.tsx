@@ -5,6 +5,7 @@ import { getInProgressWorkout } from '../../data/workouts';
 import { clearDatabase, movementFixture } from '../../test/dataFixtures';
 import { ToastProvider } from '../../ui/ToastProvider';
 import { startFreeWorkout } from './startFreeWorkout';
+import { RestTimerProvider } from './RestTimerProvider';
 import { WorkoutPage } from './WorkoutPage';
 
 const bench = movementFixture({ name: 'Développé couché', key: 'developpe-couche' });
@@ -18,7 +19,9 @@ beforeEach(async () => {
 const renderPage = () =>
   render(
     <ToastProvider>
-      <WorkoutPage />
+      <RestTimerProvider>
+        <WorkoutPage />
+      </RestTimerProvider>
     </ToastProvider>,
   );
 

@@ -8,7 +8,7 @@ import { stepExerciseRest } from './exercises';
 import { formatLastTime, getLastSets } from './lastTime';
 import { RestSetting } from './RestSetting';
 import { SetRow, SET_GRID } from './SetRow';
-import { addSet, removeSet, setNote, setSetField, toggleSet } from './sets';
+import { addSet, isSetDone, removeSet, setNote, setSetField, toggleSet } from './sets';
 
 interface ExerciseCardProps {
   exercise: WorkoutExercise;
@@ -67,10 +67,15 @@ export function ExerciseCard({ exercise, name, type, save, onSetValidated }: Exe
                 save((current) => setSetField(current, movementId, set.order, field, value))
               }
               onToggle={() => {
+                // Validée ou annulée selon la base, pas l'écran (deux appuis rapides).
                 // Annuler une validation n'arrête pas le repos en cours.
-                const validating = !set.done;
-                void save((current) => toggleSet(current, movementId, set.order)).then((saved) => {
-                  if (saved && validating) onSetValidated();
+                let validated = false;
+                void save((current) => {
+                  const next = toggleSet(current, movementId, set.order);
+                  validated = isSetDone(next, movementId, set.order);
+                  return next;
+                }).then((saved) => {
+                  if (saved && validated) onSetValidated();
                 });
               }}
               onRemove={() => save((current) => removeSet(current, movementId, set.order))}

@@ -62,6 +62,12 @@ export function toggleSet(workout: Workout, movementId: string, order: number): 
   });
 }
 
+/** La série est validée. */
+export function isSetDone(workout: Workout, movementId: string, order: number): boolean {
+  const exercise = workout.exercises.find((candidate) => candidate.movementId === movementId);
+  return exercise?.sets.some((set) => set.order === order && set.done) ?? false;
+}
+
 /** Enregistre une valeur saisie ; `null` vide le champ (le RPE vide est absent de la série). */
 export function setSetField(
   workout: Workout,

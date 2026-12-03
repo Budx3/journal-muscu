@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { ToastProvider } from '../../ui/ToastProvider';
 import { RestBanner } from './RestBanner';
 import { readRestTimer, writeRestTimer } from './restTimerStore';
-import { REST_END_MESSAGE, REST_END_VIBRATION, useRestTimer } from './useRestTimer';
+import { REST_END_MESSAGE, REST_END_VIBRATION, useRestTimerEngine } from './useRestTimerEngine';
 
 const WORKOUT = '7f9d7c1e-5f0a-4f4e-9b0e-6a3c2d1b0a99';
 const OTHER_WORKOUT = '0b1c2d3e-4f50-4a6b-8c7d-9e0f1a2b3c4d';
@@ -11,19 +11,19 @@ const vibrate = vi.fn();
 
 /** Écran minimal : le bandeau et des boutons qui valident une série avec un repos donné. */
 function Harness() {
-  const rest = useRestTimer(WORKOUT);
+  const rest = useRestTimerEngine(WORKOUT);
   return (
     <>
       {rest.remaining !== undefined && (
         <RestBanner remaining={rest.remaining} onShift={rest.shift} onSkip={rest.skip} />
       )}
-      <button type="button" onClick={() => rest.start(120)}>
+      <button type="button" onClick={() => rest.start(WORKOUT, 120)}>
         Valider (2:00)
       </button>
-      <button type="button" onClick={() => rest.start(90)}>
+      <button type="button" onClick={() => rest.start(WORKOUT, 90)}>
         Valider (1:30)
       </button>
-      <button type="button" onClick={() => rest.start(10)}>
+      <button type="button" onClick={() => rest.start(WORKOUT, 10)}>
         Valider (0:10)
       </button>
     </>
