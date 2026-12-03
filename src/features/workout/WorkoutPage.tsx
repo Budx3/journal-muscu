@@ -9,6 +9,7 @@ import { Card } from '../../ui/Card';
 import { ExercisePicker } from '../../ui/ExercisePicker';
 import { useToast } from '../../ui/toast';
 import { addExercise, hasValidatedSets, removeExercise } from './exercises';
+import { useWakeLock } from './useWakeLock';
 
 /** Mouvements désactivés compris : un exercice déjà ajouté garde son nom. */
 const allMovements = () => listMovements({ includeArchived: true });
@@ -27,6 +28,8 @@ export function WorkoutPage() {
 }
 
 function WorkoutScreen({ workout }: { workout: WorkoutRecord }) {
+  // Écran allumé pendant la saisie (US32), libéré en quittant la page ou à la fin.
+  useWakeLock();
   const showToast = useToast();
   const [pickerOpen, setPickerOpen] = useState(false);
   const movements = useLiveQuery(allMovements);
