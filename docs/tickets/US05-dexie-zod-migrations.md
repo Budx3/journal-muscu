@@ -40,6 +40,8 @@ src/data (db.ts, schemas.ts, migrations, dépôts). Décisions : B1, B2, B3, B4,
 > **Note du lot 2** : décision prise avec l'utilisateur au lancement du lot. Une série d'entraînement est `{ order, reps, load, rpe?, done, planned? }`. `reps` et `load` valent `null` tant que la série n'est pas saisie ; une série validée (`done`) a toujours `reps` et `load`. `planned` garde les valeurs grisées `{ reps, load, rpe? }` (US23, US25).
 >
 > Code : `src/data` (schemas.ts, db.ts, writeGuard.ts, migrations.ts, dépôts movements.ts, routines.ts, workouts.ts, settings.ts) et `src/lib/movementKey.ts`. Les écrans passent par les dépôts, pas par les tables.
+>
+> Revue à froid (corrigé) : la base réessaie de s'ouvrir puis affiche un bandeau (`DatabaseBanner`) si elle échoue ; un ancien code se ferme et demande de recharger quand une version plus récente a migré la base ; l'index unique `&inProgressLock` fait respecter « un seul en cours » par IndexedDB ; un entraînement terminé ne garde que des séries validées.
 
 ## Comment tester
 - Tests unitaires attendus : validation de chaque schéma (cas valides et invalides), génération de clé, règle d'un seul en cours, migration v1 → v2, requête par mouvement.

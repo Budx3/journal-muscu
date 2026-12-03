@@ -35,6 +35,7 @@ async function expectAllRecordsValid(database: JournalDb): Promise<void> {
     // movementIds est un champ calculé par la base, absent du schéma.
     const workout: Record<string, unknown> = { ...record };
     delete workout.movementIds;
+    delete workout.inProgressLock;
     expect(workoutSchema.safeParse(workout).error).toBeUndefined();
   }
   for (const settings of await database.settings.toArray()) {
@@ -96,7 +97,7 @@ describe('version 1', () => {
       stores: {
         movements: 'id, &key',
         routines: 'id',
-        workouts: 'id, status, startedAt, *movementIds',
+        workouts: 'id, status, startedAt, *movementIds, &inProgressLock',
         settings: 'id',
       },
     });

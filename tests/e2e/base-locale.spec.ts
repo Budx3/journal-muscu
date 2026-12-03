@@ -65,7 +65,8 @@ test("crée la base locale et ses 4 tables au démarrage de l'app (US05)", async
       { name: 'movementIds', unique: false, multiEntry: true },
       { name: 'startedAt', unique: false, multiEntry: false },
       { name: 'status', unique: false, multiEntry: false },
+      { name: 'inProgressLock', unique: true, multiEntry: false },
     ]),
   );
-  expect(schema.stores.workouts?.indexes).toHaveLength(3);
+  expect(schema.stores.workouts?.indexes).toHaveLength(4);
 });

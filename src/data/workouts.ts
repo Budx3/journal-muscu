@@ -6,8 +6,9 @@ import type { Workout, WorkoutRecord } from './schemas';
 
 /**
  * Dépôt des entraînements (US05).
- * Règle A5 : un seul entraînement au statut en_cours. Elle est vérifiée dans la même transaction
- * que l'écriture, donc sans risque de course entre deux écritures.
+ * Règle A5 : un seul entraînement au statut en_cours. Le dépôt la vérifie dans la même transaction
+ * que l'écriture et lève WorkoutInProgressError ; l'index unique &inProgressLock la fait aussi
+ * respecter par IndexedDB pour toute autre écriture (ConstraintError).
  */
 
 export type NewWorkout = Pick<Workout, 'name'> &

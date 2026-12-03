@@ -10,10 +10,13 @@ import { movementSchema, routineSchema, settingsSchema, workoutSchema } from './
  * - Chaque objet écrit est validé par son schéma Zod ; un objet invalide fait échouer l'écriture
  *   avec une ValidationError lisible, et rien n'est écrit.
  * - Pour workouts, movementIds est recalculé depuis les exercices : l'index *movementIds ne peut
- *   pas diverger du contenu.
+ *   pas diverger du contenu. inProgressLock vaut 1 au statut en_cours (absent sinon) : son index
+ *   unique fait refuser un second entraînement en cours par IndexedDB (ConstraintError), même
+ *   pour une écriture qui ne passe pas par le dépôt.
  *
- * Les règles qui demandent de lire d'autres lignes (un seul en cours, clé unique, mouvements
- * existants) sont dans les dépôts, dans une transaction.
+ * Les règles qui demandent de lire d'autres lignes (clé unique générée, mouvements existants) sont
+ * dans les dépôts, dans une transaction. Le dépôt des entraînements vérifie aussi « un seul en
+ * cours » pour lever une erreur lisible (WorkoutInProgressError) avant l'index unique.
  */
 
 const SCHEMAS: Readonly<Record<string, z.ZodType>> = {
@@ -44,9 +47,10 @@ export function prepareRecord(table: string, value: unknown, validate = true): u
 
   let input = value;
   if (table === 'workouts' && isRecord(value)) {
-    // Champ calculé : on ignore ce que l'appelant fournit et on le recalcule après validation.
+    // Champs calculés : on ignore ce que l'appelant fournit et on les recalcule après validation.
     const copy = { ...value };
     delete copy.movementIds;
+    delete copy.inProgressLock;
     input = copy;
   }
 
@@ -58,7 +62,11 @@ export function prepareRecord(table: string, value: unknown, validate = true): u
   }
 
   if (table === 'workouts' && isRecord(output)) {
-    return { ...output, movementIds: deriveMovementIds(output.exercises) };
+    return {
+      ...output,
+      movementIds: deriveMovementIds(output.exercises),
+      ...(output.status === 'en_cours' ? { inProgressLock: 1 } : {}),
+    };
   }
   return output;
 }

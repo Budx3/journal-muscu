@@ -30,8 +30,9 @@ function errorPaths(schema: z.ZodType, value: unknown): string[] {
 
 const MOVEMENT_ID = newId();
 
+/** Entraînement en cours contenant une seule série. */
 function workoutWithSet(set: Record<string, unknown>) {
-  const workout = workoutFixture([MOVEMENT_ID]);
+  const workout = workoutFixture([MOVEMENT_ID], { status: 'en_cours', endedAt: undefined });
   return {
     ...workout,
     exercises: [{ ...workout.exercises[0], sets: [set] }],
@@ -212,6 +213,17 @@ describe('workoutSchema', () => {
     ]);
     expect(errorPaths(workoutSchema, workoutFixture([], { status: 'en_cours' }))).toEqual([
       'endedAt',
+    ]);
+  });
+
+  it('refuse un entraînement terminé qui garde une série non validée', () => {
+    const workout = workoutFixture([MOVEMENT_ID]);
+    const exercise = {
+      ...workout.exercises[0],
+      sets: [doneSet(0, 60, 8), emptySet(1, plannedSet(60, 8))],
+    };
+    expect(errorPaths(workoutSchema, { ...workout, exercises: [exercise] })).toEqual([
+      'exercises[0].sets[1].done',
     ]);
   });
 

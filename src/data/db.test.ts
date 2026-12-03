@@ -3,6 +3,7 @@ import { clearDatabase, movementFixture, workoutFixture } from '../test/dataFixt
 import { newId } from '../lib/ids';
 import { db, DB_NAME, JournalDb, openDatabase } from './db';
 import { ValidationError } from './errors';
+import { saveWorkout, startWorkout } from './workouts';
 import { MIGRATIONS } from './migrations';
 import type { Movement } from './schemas';
 
@@ -36,8 +37,14 @@ describe('base locale au démarrage', () => {
     expect(movements.idxByName.key?.unique).toBe(true);
 
     const workouts = database.workouts.schema;
-    expect(Object.keys(workouts.idxByName).sort()).toEqual(['movementIds', 'startedAt', 'status']);
+    expect(Object.keys(workouts.idxByName).sort()).toEqual([
+      'inProgressLock',
+      'movementIds',
+      'startedAt',
+      'status',
+    ]);
     expect(workouts.idxByName.movementIds?.multi).toBe(true);
+    expect(workouts.idxByName.inProgressLock?.unique).toBe(true);
 
     expect(database.routines.schema.primKey.name).toBe('id');
     expect(database.settings.schema.primKey.name).toBe('id');
@@ -51,26 +58,70 @@ describe('base locale au démarrage', () => {
     expect(db.verno).toBe(lastVersion);
   });
 
-  it("journalise l'erreur sans planter si la base ne peut pas s'ouvrir", async () => {
+  it("passe à l'état « ouverte » une fois la base ouverte", async () => {
+    const database = freshDb();
+    expect(database.connectionStatus).toBe('ouverture');
+    await openDatabase(database);
+    expect(database.connectionStatus).toBe('ouverte');
+    database.close();
+  });
+
+  it('réessaie après une erreur passagère', async () => {
+    const database = freshDb();
+    const realOpen = database.open.bind(database);
+    const open = vi
+      .spyOn(database, 'open')
+      .mockRejectedValueOnce(new Error('UnknownError'))
+      .mockImplementation(realOpen);
+
+    expect(await openDatabase(database, { delayMs: 0 })).toBe(true);
+    expect(open).toHaveBeenCalledTimes(2);
+    expect(database.connectionStatus).toBe('ouverte');
+    database.close();
+  });
+
+  it("journalise l'erreur et passe en « echec » si la base ne s'ouvre toujours pas", async () => {
     const database = freshDb();
     const failure = new Error('QuotaExceededError');
-    vi.spyOn(database, 'open').mockRejectedValue(failure);
+    const open = vi.spyOn(database, 'open').mockRejectedValue(failure);
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    expect(await openDatabase(database)).toBe(false);
+    expect(await openDatabase(database, { delayMs: 0 })).toBe(false);
+    expect(open).toHaveBeenCalledTimes(3);
+    expect(database.connectionStatus).toBe('echec');
     expect(consoleError).toHaveBeenCalledWith("Impossible d'ouvrir la base locale", failure);
     consoleError.mockRestore();
   });
 
-  it("s'ouvre encore si le téléphone a une base plus récente que le code (retour arrière)", async () => {
+  it("refuse d'écrire si le téléphone a une base plus récente que le code (vieil onglet)", async () => {
     const name = `test-${newId()}`;
     const newer = new JournalDb(name, [...MIGRATIONS, { version: 2, stores: {} }]);
     await newer.open();
     newer.close();
 
     const older = new JournalDb(name);
-    expect(await openDatabase(older)).toBe(true);
-    older.close();
+    expect(await openDatabase(older)).toBe(false);
+    expect(older.connectionStatus).toBe('perimee');
+    await expect(older.settings.put({ id: 'app', unit: 'kg' })).rejects.toMatchObject({
+      name: 'DatabaseClosedError',
+    });
+  });
+
+  it('se ferme pour de bon quand une version plus récente migre la base ailleurs', async () => {
+    const name = `test-${newId()}`;
+    const current = new JournalDb(name);
+    await openDatabase(current);
+
+    // Un autre onglet ouvre la même base avec une version 2.
+    const newer = new JournalDb(name, [...MIGRATIONS, { version: 2, stores: {} }]);
+    await newer.open();
+
+    expect(current.connectionStatus).toBe('perimee');
+    await expect(current.settings.put({ id: 'app', unit: 'kg' })).rejects.toMatchObject({
+      name: 'DatabaseClosedError',
+    });
+    expect(await newer.settings.count()).toBe(0);
+    newer.close();
   });
 });
 
@@ -157,6 +208,27 @@ describe("garde d'écriture", () => {
     await db.workouts.update(workout.id, { exercises: workout.exercises.slice(1, 2) });
     expect((await db.workouts.get(workout.id))?.movementIds).toEqual([b]);
     expect(await db.workouts.where('movementIds').equals(a).count()).toBe(0);
+  });
+
+  it('pose le verrou « en cours » seulement au statut en_cours', async () => {
+    const started = await startWorkout({ name: 'Entraînement libre' });
+    expect((await db.workouts.get(started.id))?.inProgressLock).toBe(1);
+
+    await saveWorkout({ ...started, status: 'termine', endedAt: new Date().toISOString() });
+    expect((await db.workouts.get(started.id))?.inProgressLock).toBeUndefined();
+  });
+
+  it('fait refuser par la base un second entraînement en cours écrit directement (A5)', async () => {
+    await startWorkout({ name: 'Entraînement libre' });
+    const second = workoutFixture([], { status: 'en_cours', endedAt: undefined });
+
+    await expect(db.workouts.put({ ...second, movementIds: [] })).rejects.toMatchObject({
+      name: 'ConstraintError',
+    });
+    await expect(
+      db.workouts.bulkPut([{ ...second, movementIds: [], inProgressLock: undefined }]),
+    ).rejects.toBeDefined();
+    expect(await db.workouts.where('status').equals('en_cours').count()).toBe(1);
   });
 
   it('laisse passer les suppressions', async () => {

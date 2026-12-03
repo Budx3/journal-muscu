@@ -29,7 +29,9 @@ export const MIGRATIONS: readonly Migration[] = [
       routines: 'id',
       // status : retrouver l'entraînement en cours ; startedAt : historique trié ;
       // *movementIds : entraînements contenant un mouvement (index multiple, calculé par la base).
-      workouts: 'id, status, startedAt, *movementIds',
+      // &inProgressLock : vaut 1 seulement au statut en_cours (calculé par la base) ; l'index
+      // unique fait refuser par IndexedDB lui-même un second entraînement en cours (A5).
+      workouts: 'id, status, startedAt, *movementIds, &inProgressLock',
       // Une seule ligne, d'identifiant « app ».
       settings: 'id',
     },

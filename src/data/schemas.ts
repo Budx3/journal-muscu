@@ -192,6 +192,19 @@ export const workoutSchema = z
       });
     }
     if (workout.status === 'termine') {
+      // Un entraînement terminé ne garde que des séries validées (US31) : l'export (US37) peut
+      // compter sur des reps et charges toujours renseignées.
+      workout.exercises.forEach((exercise, exerciseIndex) => {
+        exercise.sets.forEach((set, setIndex) => {
+          if (!set.done) {
+            ctx.addIssue({
+              code: 'custom',
+              path: ['exercises', exerciseIndex, 'sets', setIndex, 'done'],
+              message: 'Un entraînement terminé ne garde que des séries validées',
+            });
+          }
+        });
+      });
       if (workout.endedAt === undefined) {
         ctx.addIssue({
           code: 'custom',
@@ -210,10 +223,13 @@ export const workoutSchema = z
 export type Workout = z.infer<typeof workoutSchema>;
 
 /**
- * Forme stockée d'un workout : le workout, plus movementIds, calculé par la base à chaque écriture
- * (garde d'écriture) pour l'index multiple *movementIds. Ne jamais le remplir à la main.
+ * Forme stockée d'un workout : le workout, plus deux champs calculés par la base à chaque écriture
+ * (garde d'écriture), à ne jamais remplir à la main :
+ * - movementIds, pour l'index multiple *movementIds ;
+ * - inProgressLock, présent (1) seulement au statut en_cours, pour l'index unique qui interdit un
+ *   second entraînement en cours.
  */
-export type WorkoutRecord = Workout & { movementIds: string[] };
+export type WorkoutRecord = Workout & { movementIds: string[]; inProgressLock?: 1 };
 
 // --- settings ---
 
