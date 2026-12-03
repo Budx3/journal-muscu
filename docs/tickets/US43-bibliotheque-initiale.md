@@ -22,10 +22,10 @@ En tant qu'utilisateur, je veux trouver une bibliothèque d'une trentaine de mou
 - Le fichier est inclus dans le precache (fonctionne hors ligne).
 
 ## Critères d'acceptation
-- [ ] Étant donné une base vide, quand j'ouvre l'app, alors au moins 30 mouvements sont présents.
-- [ ] Étant donné une base avec des mouvements, quand je relance, alors rien n'est ajouté.
-- [ ] Étant donné un fichier invalide, alors l'app démarre quand même et journalise l'erreur.
-- [ ] Chacun des 10 muscles a au moins un mouvement.
+- [x] Étant donné une base vide, quand j'ouvre l'app, alors au moins 30 mouvements sont présents.
+- [x] Étant donné une base avec des mouvements, quand je relance, alors rien n'est ajouté.
+- [x] Étant donné un fichier invalide, alors l'app démarre quand même et journalise l'erreur.
+- [x] Chacun des 10 muscles a au moins un mouvement.
 
 ## Notes techniques
 src/data (amorçage), public/. Table movements en écriture.

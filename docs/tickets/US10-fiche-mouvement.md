@@ -17,15 +17,16 @@ En tant qu'utilisateur, je veux voir la fiche d'un mouvement (photo, muscles, ty
 
 ## Spécifications
 - Meilleure série = la série terminée avec la plus grande charge, puis le plus de reps à charge égale.
+- Précision (décidée au lot 4) : en délesté la charge est une assistance, la meilleure série est celle de la plus petite assistance, puis le plus de reps.
 - Dernières réalisations : date et résumé (ex. « 3 × 8 à 60 kg »), depuis les workouts terminés.
 - « Pas encore réalisé » si aucun historique. Placeholder d'image si pas de photo.
 - Écran de référence : docs/prototype.dc.html, écran « Mouvement ».
 
 ## Critères d'acceptation
-- [ ] Étant donné un mouvement réalisé 3 fois, alors la fiche affiche ces 3 réalisations, la plus récente en premier.
-- [ ] La meilleure série respecte la règle de calcul.
-- [ ] Étant donné un mouvement jamais réalisé, alors « Pas encore réalisé » s'affiche.
-- [ ] Les notes vides ne laissent pas de bloc vide.
+- [x] Étant donné un mouvement réalisé 3 fois, alors la fiche affiche ces 3 réalisations, la plus récente en premier.
+- [x] La meilleure série respecte la règle de calcul.
+- [x] Étant donné un mouvement jamais réalisé, alors « Pas encore réalisé » s'affiche.
+- [x] Les notes vides ne laissent pas de bloc vide.
 
 ## Notes techniques
 src/features/movements. Tables movements et workouts (index *movementIds) en lecture.

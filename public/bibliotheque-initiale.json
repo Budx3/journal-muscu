@@ -1,0 +1,252 @@
+{
+  "format": "journal-muscu",
+  "version": 1,
+  "exportedAt": "2026-12-03T00:00:00.000Z",
+  "movements": [
+    {
+      "key": "developpe-couche",
+      "name": "Développé couché",
+      "primaryMuscle": "pectoraux",
+      "secondaryMuscles": ["triceps", "epaules"],
+      "type": "poids_libre"
+    },
+    {
+      "key": "developpe-incline-halteres",
+      "name": "Développé incliné haltères",
+      "primaryMuscle": "pectoraux",
+      "secondaryMuscles": ["epaules", "triceps"],
+      "type": "poids_libre"
+    },
+    {
+      "key": "ecarte-halteres",
+      "name": "Écarté haltères",
+      "primaryMuscle": "pectoraux",
+      "secondaryMuscles": ["epaules"],
+      "type": "poids_libre"
+    },
+    {
+      "key": "pompes",
+      "name": "Pompes",
+      "primaryMuscle": "pectoraux",
+      "secondaryMuscles": ["triceps", "epaules", "abdos"],
+      "type": "poids_du_corps"
+    },
+    {
+      "key": "dips",
+      "name": "Dips",
+      "primaryMuscle": "pectoraux",
+      "secondaryMuscles": ["triceps", "epaules"],
+      "type": "leste"
+    },
+    {
+      "key": "tractions",
+      "name": "Tractions",
+      "primaryMuscle": "dos",
+      "secondaryMuscles": ["biceps"],
+      "type": "leste"
+    },
+    {
+      "key": "tractions-assistees",
+      "name": "Tractions assistées",
+      "primaryMuscle": "dos",
+      "secondaryMuscles": ["biceps"],
+      "type": "deleste"
+    },
+    {
+      "key": "rowing-barre",
+      "name": "Rowing barre",
+      "primaryMuscle": "dos",
+      "secondaryMuscles": ["biceps", "epaules"],
+      "type": "poids_libre"
+    },
+    {
+      "key": "rowing-haltere",
+      "name": "Rowing haltère",
+      "primaryMuscle": "dos",
+      "secondaryMuscles": ["biceps", "epaules"],
+      "type": "poids_libre"
+    },
+    {
+      "key": "tirage-vertical",
+      "name": "Tirage vertical",
+      "primaryMuscle": "dos",
+      "secondaryMuscles": ["biceps"],
+      "type": "poids_libre"
+    },
+    {
+      "key": "souleve-de-terre",
+      "name": "Soulevé de terre",
+      "primaryMuscle": "dos",
+      "secondaryMuscles": ["fessiers", "ischios", "quadriceps"],
+      "type": "poids_libre"
+    },
+    {
+      "key": "developpe-militaire",
+      "name": "Développé militaire",
+      "primaryMuscle": "epaules",
+      "secondaryMuscles": ["triceps"],
+      "type": "poids_libre"
+    },
+    {
+      "key": "developpe-halteres-assis",
+      "name": "Développé haltères assis",
+      "primaryMuscle": "epaules",
+      "secondaryMuscles": ["triceps"],
+      "type": "poids_libre"
+    },
+    {
+      "key": "elevations-laterales",
+      "name": "Élévations latérales",
+      "primaryMuscle": "epaules",
+      "secondaryMuscles": [],
+      "type": "poids_libre"
+    },
+    {
+      "key": "oiseau-halteres",
+      "name": "Oiseau haltères",
+      "primaryMuscle": "epaules",
+      "secondaryMuscles": ["dos"],
+      "type": "poids_libre"
+    },
+    {
+      "key": "face-pull",
+      "name": "Face pull",
+      "primaryMuscle": "epaules",
+      "secondaryMuscles": ["dos"],
+      "type": "poids_libre"
+    },
+    {
+      "key": "curl-barre",
+      "name": "Curl barre",
+      "primaryMuscle": "biceps",
+      "secondaryMuscles": [],
+      "type": "poids_libre"
+    },
+    {
+      "key": "curl-halteres",
+      "name": "Curl haltères",
+      "primaryMuscle": "biceps",
+      "secondaryMuscles": [],
+      "type": "poids_libre"
+    },
+    {
+      "key": "curl-marteau",
+      "name": "Curl marteau",
+      "primaryMuscle": "biceps",
+      "secondaryMuscles": [],
+      "type": "poids_libre"
+    },
+    {
+      "key": "barre-au-front",
+      "name": "Barre au front",
+      "primaryMuscle": "triceps",
+      "secondaryMuscles": [],
+      "type": "poids_libre"
+    },
+    {
+      "key": "extension-triceps-poulie",
+      "name": "Extension triceps poulie",
+      "primaryMuscle": "triceps",
+      "secondaryMuscles": [],
+      "type": "poids_libre"
+    },
+    {
+      "key": "developpe-couche-prise-serree",
+      "name": "Développé couché prise serrée",
+      "primaryMuscle": "triceps",
+      "secondaryMuscles": ["pectoraux", "epaules"],
+      "type": "poids_libre"
+    },
+    {
+      "key": "dips-assistes",
+      "name": "Dips assistés",
+      "primaryMuscle": "triceps",
+      "secondaryMuscles": ["pectoraux", "epaules"],
+      "type": "deleste"
+    },
+    {
+      "key": "squat",
+      "name": "Squat",
+      "primaryMuscle": "quadriceps",
+      "secondaryMuscles": ["fessiers", "ischios"],
+      "type": "poids_libre"
+    },
+    {
+      "key": "front-squat",
+      "name": "Front squat",
+      "primaryMuscle": "quadriceps",
+      "secondaryMuscles": ["fessiers", "abdos"],
+      "type": "poids_libre"
+    },
+    {
+      "key": "presse-a-cuisses",
+      "name": "Presse à cuisses",
+      "primaryMuscle": "quadriceps",
+      "secondaryMuscles": ["fessiers", "ischios"],
+      "type": "poids_libre"
+    },
+    {
+      "key": "leg-extension",
+      "name": "Leg extension",
+      "primaryMuscle": "quadriceps",
+      "secondaryMuscles": [],
+      "type": "poids_libre"
+    },
+    {
+      "key": "souleve-de-terre-roumain",
+      "name": "Soulevé de terre roumain",
+      "primaryMuscle": "ischios",
+      "secondaryMuscles": ["fessiers", "dos"],
+      "type": "poids_libre"
+    },
+    {
+      "key": "leg-curl",
+      "name": "Leg curl",
+      "primaryMuscle": "ischios",
+      "secondaryMuscles": [],
+      "type": "poids_libre"
+    },
+    {
+      "key": "nordic-curl",
+      "name": "Nordic curl",
+      "primaryMuscle": "ischios",
+      "secondaryMuscles": ["fessiers"],
+      "type": "poids_du_corps"
+    },
+    {
+      "key": "hip-thrust",
+      "name": "Hip thrust",
+      "primaryMuscle": "fessiers",
+      "secondaryMuscles": ["ischios"],
+      "type": "poids_libre"
+    },
+    {
+      "key": "squat-bulgare",
+      "name": "Squat bulgare",
+      "primaryMuscle": "fessiers",
+      "secondaryMuscles": ["quadriceps", "ischios"],
+      "type": "poids_libre"
+    },
+    {
+      "key": "mollets-debout",
+      "name": "Mollets debout",
+      "primaryMuscle": "mollets",
+      "secondaryMuscles": [],
+      "type": "poids_libre"
+    },
+    {
+      "key": "crunch",
+      "name": "Crunch",
+      "primaryMuscle": "abdos",
+      "secondaryMuscles": [],
+      "type": "poids_du_corps"
+    },
+    {
+      "key": "releve-de-jambes-suspendu",
+      "name": "Relevé de jambes suspendu",
+      "primaryMuscle": "abdos",
+      "secondaryMuscles": [],
+      "type": "poids_du_corps"
+    }
+  ]
+}

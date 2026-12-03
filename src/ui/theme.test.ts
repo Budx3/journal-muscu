@@ -44,12 +44,15 @@ const PAIRS: [text: string, background: string][] = [
   ['danger', 'surface'],
   ['success', 'surface'],
   ['success', 'page'],
+  ['warning', 'surface'],
+  ['warning', 'surface-muted'],
+  ['warning', 'page'],
   ['page', 'ink'],
 ];
 
 describe('thème neutre', () => {
   it('définit les mêmes variables en clair et en sombre', () => {
-    expect(Object.keys(light).length).toBeGreaterThanOrEqual(11);
+    expect(Object.keys(light).length).toBeGreaterThanOrEqual(12);
     expect(Object.keys(dark).sort()).toEqual(Object.keys(light).sort());
   });
 

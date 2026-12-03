@@ -64,6 +64,27 @@ export const restSecSchema = z.number().int().min(0).max(600);
 /** Rang dans une liste, à partir de 0. */
 export const orderSchema = z.number().int().nonnegative();
 
+/** Muscles secondaires : sans doublon et sans le muscle principal. */
+export function checkSecondaryMuscles(
+  movement: { primaryMuscle: Muscle; secondaryMuscles: readonly Muscle[] },
+  ctx: z.RefinementCtx,
+): void {
+  if (new Set(movement.secondaryMuscles).size !== movement.secondaryMuscles.length) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['secondaryMuscles'],
+      message: 'Un muscle secondaire est cité deux fois',
+    });
+  }
+  if (movement.secondaryMuscles.includes(movement.primaryMuscle)) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['secondaryMuscles'],
+      message: 'Le muscle principal ne peut pas être aussi secondaire',
+    });
+  }
+}
+
 // --- movements ---
 
 export const movementSchema = z
@@ -83,22 +104,7 @@ export const movementSchema = z
     createdAt: isoDateTimeSchema,
     updatedAt: isoDateTimeSchema,
   })
-  .superRefine((movement, ctx) => {
-    if (new Set(movement.secondaryMuscles).size !== movement.secondaryMuscles.length) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['secondaryMuscles'],
-        message: 'Un muscle secondaire est cité deux fois',
-      });
-    }
-    if (movement.secondaryMuscles.includes(movement.primaryMuscle)) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['secondaryMuscles'],
-        message: 'Le muscle principal ne peut pas être aussi secondaire',
-      });
-    }
-  });
+  .superRefine(checkSecondaryMuscles);
 export type Movement = z.infer<typeof movementSchema>;
 
 // --- routines ---

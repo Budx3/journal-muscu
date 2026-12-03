@@ -1,0 +1,93 @@
+import { render, screen, within } from '@testing-library/react';
+import { db } from '../../data/db';
+import { saveWorkout, startWorkout } from '../../data/workouts';
+import { newId } from '../../lib/ids';
+import { clearDatabase, doneSet, movementFixture, workoutFixture } from '../../test/dataFixtures';
+import { MovementPage } from './MovementPage';
+
+const bench = movementFixture({ setupNotes: 'Barre au 4e trou.', notes: '' });
+
+async function addWorkout(day: number, load: number, reps: number) {
+  const base = workoutFixture([bench.id], {
+    startedAt: `2026-11-${day}T17:00:00.000Z`,
+    endedAt: `2026-11-${day}T18:00:00.000Z`,
+  });
+  await saveWorkout({
+    ...base,
+    exercises: base.exercises.map((exercise) => ({
+      ...exercise,
+      sets: [0, 1, 2].map((order) => doneSet(order, load, reps)),
+    })),
+  });
+}
+
+async function openPage(id: string = bench.id) {
+  render(<MovementPage id={id} />);
+  await screen.findByText(/Historique|Mouvement introuvable/);
+}
+
+beforeEach(async () => {
+  await clearDatabase();
+  await db.movements.add(bench);
+});
+
+describe('MovementPage (US10)', () => {
+  it('affiche nom, muscles, type et boutons', async () => {
+    await openPage();
+    expect(screen.getByRole('heading', { name: 'Développé couché' })).toBeInTheDocument();
+    expect(
+      screen.getByText('Principal : Pectoraux · Secondaires : Triceps, Épaules · Poids libre'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Image d’illustration')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Modifier le mouvement' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Désactiver le mouvement' })).toBeDisabled();
+  });
+
+  it('affiche 3 réalisations, la plus récente en premier, et la meilleure série', async () => {
+    await addWorkout(14, 62.5, 5);
+    await addWorkout(26, 60, 8);
+    await addWorkout(19, 60, 10);
+    await openPage();
+
+    const items = within(screen.getByRole('list', { name: 'Dernières réalisations' }))
+      .getAllByRole('listitem')
+      .map((item) => item.textContent);
+    expect(items).toEqual([
+      '26 nov.3 × 8 à 60 kg',
+      '19 nov.3 × 10 à 60 kg',
+      '14 nov.3 × 5 à 62,5 kg',
+    ]);
+    expect(screen.getByText('Meilleure série : 5 × 62,5 kg')).toBeInTheDocument();
+  });
+
+  it('se limite aux 5 dernières réalisations', async () => {
+    for (const day of [10, 11, 12, 13, 14, 15]) await addWorkout(day, 60, 8);
+    await openPage();
+    expect(screen.getAllByRole('listitem')).toHaveLength(5);
+    expect(screen.queryByText('10 nov.')).not.toBeInTheDocument();
+  });
+
+  it('jamais réalisé (entraînement en cours ignoré) : « Pas encore réalisé »', async () => {
+    await startWorkout({
+      name: 'En cours',
+      exercises: [
+        { movementId: bench.id, order: 0, restSec: 90, note: '', sets: [doneSet(0, 60, 8)] },
+      ],
+    });
+    await openPage();
+    expect(screen.getByText('Pas encore réalisé')).toBeInTheDocument();
+  });
+
+  it('les notes vides ne laissent pas de bloc vide', async () => {
+    await openPage();
+    expect(screen.getByRole('region', { name: 'Notes réglage' })).toHaveTextContent(
+      'Barre au 4e trou.',
+    );
+    expect(screen.queryByRole('region', { name: 'Notes' })).not.toBeInTheDocument();
+  });
+
+  it('id inconnu : « Mouvement introuvable »', async () => {
+    await openPage(newId());
+    expect(screen.getByText('Mouvement introuvable')).toBeInTheDocument();
+  });
+});

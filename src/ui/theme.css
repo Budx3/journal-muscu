@@ -17,6 +17,7 @@
   --jm-danger: #b91c1c;
   --jm-on-danger: #ffffff;
   --jm-success: #15803d;
+  --jm-warning: #92400e;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -32,6 +33,7 @@
     --jm-danger: #f87171;
     --jm-on-danger: #1c1917;
     --jm-success: #4ade80;
+    --jm-warning: #fbbf24;
   }
 }
 
@@ -63,6 +65,7 @@
   --color-danger: var(--jm-danger);
   --color-on-danger: var(--jm-on-danger);
   --color-success: var(--jm-success);
+  --color-warning: var(--jm-warning);
 }
 
 @layer base {

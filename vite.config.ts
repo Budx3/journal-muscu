@@ -41,7 +41,7 @@ export default defineConfig(({ command, isPreview }) => {
         },
         workbox: {
           // Precache de tout le build : en mode avion, l'app s'ouvre complètement.
-          globPatterns: ['**/*.{js,css,html,png,svg,ico,webmanifest,woff2}'],
+          globPatterns: ['**/*.{js,css,html,json,png,svg,ico,webmanifest,woff2}'],
           navigateFallback: 'index.html',
           cleanupOutdatedCaches: true,
         },

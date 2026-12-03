@@ -25,10 +25,7 @@ test.describe('Navigation (US07)', () => {
     await page.getByRole('link', { name: 'Réglages' }).click();
     await page.getByRole('link', { name: 'Mouvements' }).click();
     await expect(title(page)).toHaveText('Mouvements');
-    // La liste des mouvements arrive avec US09 : on ouvre la fiche par son adresse.
-    await page.evaluate(() => {
-      window.location.hash = '/mouvements/m1';
-    });
+    await page.getByRole('link', { name: /^Squat bulgare/ }).click();
     await expect(title(page)).toHaveText('Mouvement');
 
     await page.goBack();
