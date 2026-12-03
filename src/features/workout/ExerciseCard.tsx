@@ -15,10 +15,12 @@ interface ExerciseCardProps {
   type: MovementType | undefined;
   /** Écrit une modification de l'entraînement en base ; `false` si l'écriture a échoué. */
   save: (change: (current: Workout) => Workout) => Promise<boolean>;
+  /** Une série vient d'être validée et enregistrée : le repos démarre (US28). */
+  onSetValidated: () => void;
 }
 
 /** Carte d'un exercice de l'entraînement en cours (US25) : nom, note (US27), séries, ajout. */
-export function ExerciseCard({ exercise, name, type, save }: ExerciseCardProps) {
+export function ExerciseCard({ exercise, name, type, save, onSetValidated }: ExerciseCardProps) {
   const headingId = useId();
   const { movementId } = exercise;
   const lastSets = useLiveQuery(useCallback(() => getLastSets(movementId), [movementId]));
@@ -54,7 +56,13 @@ export function ExerciseCard({ exercise, name, type, save }: ExerciseCardProps) 
               onChange={(field, value) =>
                 save((current) => setSetField(current, movementId, set.order, field, value))
               }
-              onToggle={() => save((current) => toggleSet(current, movementId, set.order))}
+              onToggle={() => {
+                // Annuler une validation n'arrête pas le repos en cours.
+                const validating = !set.done;
+                void save((current) => toggleSet(current, movementId, set.order)).then((saved) => {
+                  if (saved && validating) onSetValidated();
+                });
+              }}
               onRemove={() => save((current) => removeSet(current, movementId, set.order))}
             />
           ))}

@@ -27,12 +27,12 @@ En tant qu'utilisateur, je veux qu'un minuteur de repos démarre quand je valide
 - Écran de référence : docs/prototype.dc.html, bandeau bleu « Repos ».
 
 ## Critères d'acceptation
-- [ ] Étant donné un repos de 2:00, quand je valide une série, alors le bandeau affiche 2:00 et décompte.
-- [ ] Étant donné 1:30 restant, quand je verrouille l'écran 60 s puis reviens, alors le bandeau affiche 0:30 (± 1 s).
-- [ ] Étant donné la fin atteinte au premier plan, alors le téléphone vibre et le toast s'affiche.
-- [ ] +15 s et −15 s modifient l'heure de fin ; Passer fait disparaître le bandeau.
-- [ ] Après un rechargement de l'app, le minuteur reprend au bon temps restant.
-- [ ] Étant donné un minuteur en cours, quand je valide une autre série, alors le minuteur repart avec le repos complet de l'exercice.
+- [x] Étant donné un repos de 2:00, quand je valide une série, alors le bandeau affiche 2:00 et décompte.
+- [x] Étant donné 1:30 restant, quand je verrouille l'écran 60 s puis reviens, alors le bandeau affiche 0:30 (± 1 s).
+- [x] Étant donné la fin atteinte au premier plan, alors le téléphone vibre et le toast s'affiche.
+- [x] +15 s et −15 s modifient l'heure de fin ; Passer fait disparaître le bandeau.
+- [x] Après un rechargement de l'app, le minuteur reprend au bon temps restant.
+- [x] Étant donné un minuteur en cours, quand je valide une autre série, alors le minuteur repart avec le repos complet de l'exercice.
 
 ## Notes techniques
 src/features/workout (minuteur basé sur l'heure de fin). Aucun setInterval comme source de vérité. Review à froid obligatoire.
