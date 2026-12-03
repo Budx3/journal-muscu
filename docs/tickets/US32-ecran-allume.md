@@ -22,7 +22,7 @@ En tant qu'utilisateur, je veux que l'écran reste allumé pendant l'entraîneme
 
 ## Critères d'acceptation
 - [ ] Étant donné l'écran d'entraînement ouvert 3 minutes sans toucher, alors l'écran ne s'éteint pas.
-- [ ] Après un passage en arrière-plan puis retour, le verrou est redemandé.
+- [x] Après un passage en arrière-plan puis retour, le verrou est redemandé.
 - [ ] Sur l'accueil, l'écran s'éteint normalement.
 
 ## Notes techniques

@@ -21,10 +21,10 @@ En tant qu'utilisateur, je veux voir la durée de mon entraînement en direct, a
 - Chiffres à chasse fixe (pas de tremblement).
 
 ## Critères d'acceptation
-- [ ] Étant donné un entraînement démarré il y a 65 min, alors le chrono affiche 1:05:xx.
-- [ ] Après fermeture et réouverture de l'app, le chrono reste juste.
-- [ ] Étant donné un entraînement démarré il y a 4 min 07 s, alors le chrono affiche 04:07 (mm:ss sous une heure, h:mm:ss au-delà).
-- [ ] Le chrono de la carte « En cours » de l'accueil et celui de l'en-tête affichent la même valeur.
+- [x] Étant donné un entraînement démarré il y a 65 min, alors le chrono affiche 1:05:xx.
+- [x] Après fermeture et réouverture de l'app, le chrono reste juste.
+- [x] Étant donné un entraînement démarré il y a 4 min 07 s, alors le chrono affiche 04:07 (mm:ss sous une heure, h:mm:ss au-delà).
+- [x] Le chrono de la carte « En cours » de l'accueil et celui de l'en-tête affichent la même valeur.
 
 ## Notes techniques
 src/lib (formatage). Lecture de startedAt.

@@ -2,6 +2,7 @@ import { EditMovementPage } from '../features/movements/EditMovementPage';
 import { MovementPage } from '../features/movements/MovementPage';
 import { MovementsPage } from '../features/movements/MovementsPage';
 import { NewMovementPage } from '../features/movements/NewMovementPage';
+import { WorkoutPage } from '../features/workout/WorkoutPage';
 import { EmptyState } from '../ui/EmptyState';
 import { ComponentsPage } from './ComponentsPage';
 import { HomePage } from './HomePage';
@@ -22,6 +23,8 @@ export function RoutePage({ match }: { match: RouteMatch }) {
   switch (match.route.id) {
     case 'accueil':
       return <HomePage />;
+    case 'entrainement':
+      return <WorkoutPage />;
     case 'reglages':
       return <SettingsPage />;
     case 'reglages-mouvements':

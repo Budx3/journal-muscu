@@ -1,3 +1,4 @@
+import { InProgressChrono } from '../features/workout/InProgressChrono';
 import { IconButton, IconLink } from '../ui/IconButton';
 import { ArrowLeftIcon, HistoryIcon, SettingsIcon } from '../ui/icons';
 import { goBack } from './router/navigation';
@@ -24,6 +25,7 @@ export function AppHeader({ match }: AppHeaderProps) {
       >
         {title}
       </h1>
+      {header === 'entrainement' && <InProgressChrono />}
       {header === 'accueil' && (
         <IconLink label="Historique" href="#/historique">
           <HistoryIcon />
