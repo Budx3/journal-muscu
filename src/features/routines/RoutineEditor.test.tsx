@@ -50,10 +50,10 @@ async function renderEdit(id: string = pushA.id) {
   return { user: userEvent.setup(), ...view };
 }
 
-/** Textes des exercices, dans l'ordre. */
+/** Titres des exercices (« 1. Squat »), dans l'ordre. */
 const rows = () =>
   within(screen.getByRole('list', { name: 'Exercices de la routine' }))
-    .getAllByRole('listitem')
+    .getAllByRole('heading', { level: 3 })
     .map((item) => item.textContent);
 
 async function pick(user: ReturnType<typeof userEvent.setup>, ...names: string[]) {

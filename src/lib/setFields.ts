@@ -5,6 +5,9 @@ import { parseNumber } from './parseNumber';
  * ou point) → nombre, vide → `null`, avec les bornes des données (Kg ≥ 0, reps entières ≥ 0, RPE de
  * 1 à 10 par 0,5).
  */
+/** Champs saisis d'une série. */
+export type SetField = 'load' | 'reps' | 'rpe';
+
 export type FieldResult = { ok: true; value: number | null } | { ok: false; error: string };
 
 export const LOAD_ERROR = 'Charge : un nombre positif, ex. 62,5';

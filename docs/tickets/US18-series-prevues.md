@@ -23,10 +23,10 @@ En tant qu'utilisateur, je veux définir pour chaque exercice de routine ses sé
 - Écran de référence : docs/prototype.dc.html, écran « Modifier la routine ».
 
 ## Critères d'acceptation
-- [ ] Étant donné un exercice, quand je saisis 3 séries de 8 × 60 kg, alors elles sont enregistrées comme plannedSets.
-- [ ] Une série sans RPE est valide.
-- [ ] Le repos réglé à 2:30 est enregistré en 150 s.
-- [ ] Ajouter une série recopie les valeurs de la précédente.
+- [x] Étant donné un exercice, quand je saisis 3 séries de 8 × 60 kg, alors elles sont enregistrées comme plannedSets.
+- [x] Une série sans RPE est valide.
+- [x] Le repos réglé à 2:30 est enregistré en 150 s.
+- [x] Ajouter une série recopie les valeurs de la précédente.
 
 ## Notes techniques
 Réutilise la ligne de série d'US25. Table routines (plannedSets, restSec).

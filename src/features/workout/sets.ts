@@ -1,11 +1,12 @@
 import type { PlannedSet, Workout, WorkoutExercise, WorkoutSet } from '../../data/schemas';
+import type { SetField } from '../../lib/setFields';
+
+export type { SetField };
 
 /**
  * Modifications des séries d'un exercice (US25) : fonctions pures, à écrire avec `updateWorkout`.
  * Une série est repérée par son mouvement et son rang (`order`, de 0 à n − 1, sans trou).
  */
-
-export type SetField = 'load' | 'reps' | 'rpe';
 
 /** Valeurs grisées d'une série : la valeur prévue (routine ou ligne précédente), à défaut 0. */
 export function placeholderOf(set: WorkoutSet): { load: number; reps: number } {
