@@ -64,7 +64,12 @@ describe('Lignes de série (US25)', () => {
         { order: 0, load: 60, reps: 8, done: true, planned: plannedSet(60, 8) },
       ]),
     );
-    expect(within(card).getByRole('textbox', { name: 'Charge en kg, série 1' })).toHaveValue('60');
+    // L'écran suit la base après relecture : on attend qu'il soit à jour.
+    await waitFor(() =>
+      expect(within(card).getByRole('textbox', { name: 'Charge en kg, série 1' })).toHaveValue(
+        '60',
+      ),
+    );
 
     await user.click(
       await within(card).findByRole('button', { name: 'Annuler la validation de la série 1' }),
@@ -143,8 +148,10 @@ describe('Lignes de série (US25)', () => {
     );
     await waitFor(async () => expect(await storedSets()).toEqual([doneSet(0, 62.5, 8)]));
     // La ligne restante affiche la série qui a remonté.
-    expect(await within(card).findByRole('textbox', { name: 'Charge en kg, série 1' })).toHaveValue(
-      '62,5',
+    await waitFor(() =>
+      expect(within(card).getByRole('textbox', { name: 'Charge en kg, série 1' })).toHaveValue(
+        '62,5',
+      ),
     );
   });
 

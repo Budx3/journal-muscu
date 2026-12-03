@@ -36,7 +36,8 @@ describe('Note d’exercice (US27)', () => {
     const { card, field, user } = await startWith('');
     await user.type(field, 'Douleur épaule gauche');
     await user.tab();
-    expect(await within(card).findByRole('status')).toHaveTextContent('✓ Note enregistrée');
+    // La zone de message existe toujours (vide au repos) : on attend le texte lui-même.
+    expect(await within(card).findByText('✓ Note enregistrée')).toHaveAttribute('role', 'status');
     expect(within(card).getByTestId('liseré-enregistré')).toBeInTheDocument();
     expect((await getInProgressWorkout())?.exercises[0]?.note).toBe('Douleur épaule gauche');
   });
