@@ -1,3 +1,4 @@
+import { EditMovementPage } from '../features/movements/EditMovementPage';
 import { MovementPage } from '../features/movements/MovementPage';
 import { MovementsPage } from '../features/movements/MovementsPage';
 import { NewMovementPage } from '../features/movements/NewMovementPage';
@@ -29,6 +30,8 @@ export function RoutePage({ match }: { match: RouteMatch }) {
       return <NewMovementPage />;
     case 'mouvement-detail':
       return <MovementPage id={match.params.id ?? ''} />;
+    case 'mouvement-editer':
+      return <EditMovementPage id={match.params.id ?? ''} />;
     case 'composants':
       return <ComponentsPage />;
     default:
