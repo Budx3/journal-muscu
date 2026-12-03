@@ -134,3 +134,24 @@ test.describe('Créer un mouvement (US11)', () => {
     await expect(page).toHaveURL(/#\/reglages\/mouvements$/);
   });
 });
+
+test.describe('Désactiver un mouvement (US13)', () => {
+  test('désactiver puis réactiver depuis la fiche, badge dans la liste', async ({ page }) => {
+    await page.goto('./#/reglages/mouvements');
+    const row = page.getByRole('link', { name: /^Squat bulgare/ });
+    await row.click();
+
+    await page.getByRole('button', { name: 'Désactiver le mouvement' }).tap();
+    await expect(page.getByText('Mouvement désactivé')).toBeVisible();
+    await expect(page.getByText(/^Désactivé : masqué du sélecteur/)).toBeVisible();
+    await page.goBack();
+    await expect(row).toContainText('Désactivé');
+
+    await row.click();
+    await page.getByRole('button', { name: 'Réactiver le mouvement' }).tap();
+    await expect(page.getByText('Mouvement réactivé')).toBeVisible();
+    await page.goBack();
+    await expect(row).toBeVisible();
+    await expect(row).not.toContainText('Désactivé');
+  });
+});

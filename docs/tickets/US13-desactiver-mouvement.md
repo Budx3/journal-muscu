@@ -23,9 +23,9 @@ En tant qu'utilisateur, je veux désactiver un mouvement que je ne fais plus, et
 
 ## Critères d'acceptation
 - [ ] Étant donné un mouvement désactivé, alors il n'apparaît pas dans le sélecteur d'exercice. *(Vérifié dans US20.)*
-- [ ] Étant donné un mouvement désactivé utilisé dans l'historique, alors l'historique l'affiche normalement.
+- [ ] Étant donné un mouvement désactivé utilisé dans l'historique, alors l'historique l'affiche normalement. *(Vérifié dans US34.)*
 - [ ] Quand je réactive, alors il réapparaît dans le sélecteur. *(Vérifié dans US20.)*
-- [ ] Aucune action ne supprime un mouvement de la base.
+- [x] Aucune action ne supprime un mouvement de la base.
 
 ## Notes techniques
 Champ archived de movements. Décision A1.

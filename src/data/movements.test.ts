@@ -159,3 +159,18 @@ describe('index unique sur la clé (filet de sécurité)', () => {
     });
   });
 });
+
+describe('filtre des mouvements actifs (US13)', () => {
+  it('un désactivé en sort, y revient une fois réactivé, et reste toujours en base', async () => {
+    const movement = await createMovement(BENCH);
+    const activeIds = async () =>
+      (await listMovements({ includeArchived: false })).map((active) => active.id);
+
+    await updateMovement(movement.id, { archived: true });
+    expect(await activeIds()).toEqual([]);
+    expect(await listMovements()).toHaveLength(1);
+
+    await updateMovement(movement.id, { archived: false });
+    expect(await activeIds()).toEqual([movement.id]);
+  });
+});
