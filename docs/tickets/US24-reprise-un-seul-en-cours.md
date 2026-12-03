@@ -34,6 +34,8 @@ Règle « un seul en_cours » appliquée en base (US05). Décision A5.
 
 > **Note du lot 2** : `getInProgressWorkout()` donne l'entraînement en cours au démarrage. `startWorkout()` et `saveWorkout()` lèvent `WorkoutInProgressError` (avec `inProgressId`) si un autre entraînement est en cours : l'attraper pour afficher la fenêtre « Un entraînement est déjà en cours ». Chaque modification : `saveWorkout(workout)`. Suppression d'un entraînement vide : `deleteWorkout(id)`. Tout est dans `src/data/workouts.ts`.
 
+> **Note du lot 3** : la flèche de `/entrainement` fait déjà `goBack('/')` et revient à l'accueil ; tout étant en base, rien n'est perdu. Fenêtre de blocage : `ConfirmDialog` avec `confirmLabel="Reprendre"` et `cancelLabel="Fermer"`. Terminer sans série : `ConfirmDialog` avec `danger`, `cancelLabel="Continuer"`, `confirmLabel="Supprimer"` ; après suppression, `replace('/')` pour que le retour Android ne mène pas à un entraînement supprimé.
+
 ## Comment tester
 - Tests unitaires attendus : règle un seul en cours, suppression de l'entraînement vide.
 - Test e2e mobile attendu : fermer/rouvrir puis reprendre ; tentative de second lancement.

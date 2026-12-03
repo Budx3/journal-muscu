@@ -31,6 +31,8 @@ src/features/workout. Table workouts.
 
 > **Note du lot 2** : créer l'entraînement avec `startWorkout({ name: 'Entraînement libre', bodyweightKg })` (`src/data/workouts.ts`). La règle « un seul en cours » (A5) est appliquée par ce dépôt, qui lève `WorkoutInProgressError` si un entraînement est déjà en cours. Ne pas écrire directement dans `db.workouts`.
 
+> **Note du lot 3** : la route `/entrainement` existe, avec son en-tête (flèche + Réglages). Démarrer : `navigate('/entrainement')`. `UpdatePrompt` sait déjà qu'on est sur l'écran d'entraînement (`src/app/App.tsx`) : rien à brancher pour masquer le bandeau de mise à jour. Si aucun entraînement n'est en cours sur `/entrainement` (adresse tapée), `replace('/')`.
+
 ## Comment tester
 - Tests unitaires attendus : création du workout.
 - Test e2e mobile attendu : démarrage d'un entraînement libre.

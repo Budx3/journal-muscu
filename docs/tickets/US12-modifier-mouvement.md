@@ -30,6 +30,8 @@ Réutilise le formulaire d'US11. Table movements en écriture.
 
 > **Note du lot 2** : passer par `updateMovement()` (`src/data/movements.ts`), qui garde toujours la clé, l'id et la date de création. Une écriture directe dans la table (`db.movements.put`) ne protège pas la clé.
 
+> **Note du lot 3** : après enregistrement, `goBack(buildPath('/mouvements/:id', { id }))` (comme US11) pour que le retour Android ne rouvre pas le formulaire ; toast avec `useToast()`.
+
 ## Comment tester
 - Tests unitaires attendus : clé inchangée au renommage.
 - Test e2e mobile attendu : aucun.

@@ -38,6 +38,8 @@ src/features/workout (composant LigneSerie réutilisé par US18). Table workouts
 
 > **Note du lot 2** : en base, un champ vide vaut `reps: null` / `load: null` ; un RPE vide est absent. Les valeurs grisées sont dans `planned` (à défaut, 0). Valider = recopier les valeurs grisées dans les champs vides, puis `done: true` : la base refuse une série validée sans reps ou sans charge. Pour « + Ajouter une série », mettre dans `planned` les valeurs de la ligne précédente. Enregistrer chaque action avec `saveWorkout()` (`src/data/workouts.ts`).
 
+> **Note du lot 3** : `NumberField` (`src/ui`) rend le texte tapé tel quel (« 62,5 ») : écrire une fonction pure de conversion dans `src/lib` (virgule → point, vide → `null`, bornes), partagée avec US18, US35 et US42. Garder un champ texte avec clavier numérique (`mode="decimal"` pour Kg et RPE, `"numeric"` pour Reps) : `type="number"` refuse la virgule sur certains claviers. `placeholder` passe jusqu'au champ. Dans une ligne serrée, le libellé visible gêne : ajouter à `TextField` une option de libellé masqué (lu par les lecteurs d'écran) plutôt que l'enlever. ✓ et × : `IconButton` (44 px). Suppression d'une série validée : `ConfirmDialog` avec `danger`.
+
 ## Comment tester
 - Tests unitaires attendus : reprise des valeurs grisées, RPE non recopié, bornes de saisie.
 - Test e2e mobile attendu : valider 3 séries d'un exercice de routine.

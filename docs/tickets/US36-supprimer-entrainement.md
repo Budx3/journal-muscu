@@ -28,6 +28,8 @@ En tant qu'utilisateur, je veux supprimer un entraînement de l'historique, afin
 ## Notes techniques
 Table workouts. Décision A5.
 
+> **Note du lot 3** : `ConfirmDialog` avec `danger` (le focus part sur Annuler). Après suppression : `goBack('/historique')` puis `useToast()` (« Entraînement supprimé »).
+
 ## Comment tester
 - Tests unitaires attendus : suppression et recalcul.
 - Test e2e mobile attendu : aucun.

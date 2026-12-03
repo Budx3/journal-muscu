@@ -32,6 +32,8 @@ En tant qu'utilisateur, je veux corriger un entraînement passé (nom, horaires,
 ## Notes techniques
 Table workouts en écriture. Réutilise US20 et la ligne de série d'US25. Décision A6.
 
+> **Note du lot 3** : dates et heures : `TextField` accepte `type="date"` et `type="time"` (sélecteurs natifs Android). Conversion des nombres : fonction de `src/lib` d'US25. Après Enregistrer, `goBack(buildPath('/historique/:id', { id }))` pour que le retour Android ne rouvre pas l'éditeur. Quitter sans enregistrer : la flèche abandonne le brouillon.
+
 ## Comment tester
 - Tests unitaires attendus : validation des horaires, calcul de durée, nettoyage des exercices vides.
 - Test e2e mobile attendu : modifier une charge et enregistrer.

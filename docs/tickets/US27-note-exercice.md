@@ -29,6 +29,8 @@ En tant qu'utilisateur, je veux écrire une note libre sur un exercice pendant l
 ## Notes techniques
 Champ note des exercices de workouts.
 
+> **Note du lot 3** : `<SavedFeedback savedAt={savedAt} message="✓ Note enregistrée">` (`src/ui`). Mettre `savedAt = Date.now()` seulement après un `saveWorkout()` réussi **et** si la note a changé : c'est ce qui donne « pas d'animation si rien n'a changé ». La durée de 1,5 s et `role="status"` sont déjà gérés. `TextField` est sur une ligne : ajouter un `TextArea` dans `src/ui` (même libellé, aide, thème), et l'ajouter à la page `/#/composants`.
+
 ## Comment tester
 - Tests unitaires attendus : déclenchement de l'animation seulement si changement.
 - Test e2e mobile attendu : aucun.

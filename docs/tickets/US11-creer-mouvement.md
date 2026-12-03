@@ -31,6 +31,8 @@ En tant qu'utilisateur, je veux créer un mouvement avec ses muscles, son type e
 ## Notes techniques
 src/features/movements. Table movements en écriture.
 
+> **Note du lot 3** : `TextField` (avec `hint` / `error`), `Chip` pour les muscles, `Button disabled` pour Enregistrer (déjà annoncé désactivé). Toast : `useToast()` (`src/ui/toast.ts`), le `ToastProvider` est déjà dans `App`. Après enregistrement, revenir avec `goBack('/reglages/mouvements')` (`src/app/router/navigation.ts`) et non `navigate()` : sinon le retour Android rouvre le formulaire.
+
 ## Comment tester
 - Tests unitaires attendus : validation du formulaire, exclusion principal/secondaire.
 - Test e2e mobile attendu : création d'un mouvement puis présence dans la liste.

@@ -30,6 +30,8 @@ En tant qu'utilisateur, je veux voir la fiche d'un mouvement (photo, muscles, ty
 ## Notes techniques
 src/features/movements. Tables movements et workouts (index *movementIds) en lecture.
 
+> **Note du lot 3** : l'en-tête affiche le titre de la route (« Mouvement »), pas le nom du mouvement. Pour afficher le nom dans l'en-tête, donner à `AppHeader` un titre optionnel fourni par la page plutôt que dupliquer l'en-tête. L'id arrive dans `match.params.id`. Id inconnu (adresse tapée à la main) : `EmptyState` « Mouvement introuvable ».
+
 ## Comment tester
 - Tests unitaires attendus : calcul de la meilleure série et du résumé.
 - Test e2e mobile attendu : ouverture d'une fiche depuis la liste.

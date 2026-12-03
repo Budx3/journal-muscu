@@ -32,6 +32,8 @@ En tant qu'utilisateur, je veux voir mes mouvements, les chercher par nom et les
 ## Notes techniques
 src/features/movements, src/lib (recherche sans accents). Table movements en lecture.
 
+> **Note du lot 3** : brancher l'écran dans `RoutePage` (`src/app/pages.tsx`), à la place de la page provisoire de `reglages-mouvements`. Composants prêts dans `src/ui` : `TextField` (recherche), `Chip` (groupes de filtre, déjà annoncés on/off), `ListRow` (lignes), `EmptyState` (« Aucun mouvement ne correspond »). `ListRow` n'a pas d'emplacement pour un badge : lui ajouter une prop (par ex. `badge`) plutôt que créer une autre ligne, et l'ajouter à la page `/#/composants`. Lien vers la fiche : `href={'#' + buildPath('/mouvements/:id', { id })}` (`src/app/router/routes.ts`), qui encode l'id. Le test e2e `tests/e2e/navigation.spec.ts` ouvre la fiche par son adresse : il peut désormais appuyer sur une ligne.
+
 ## Comment tester
 - Tests unitaires attendus : normalisation de recherche, correspondance groupe ↔ muscles.
 - Test e2e mobile attendu : recherche + filtre + ouverture d'une fiche.
