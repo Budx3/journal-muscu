@@ -24,11 +24,11 @@ En tant qu'utilisateur, je veux naviguer entre l'accueil, l'historique, les rég
 - Écran de référence : docs/prototype.dc.html, en-tête de chaque écran.
 
 ## Critères d'acceptation
-- [ ] Étant donné l'accueil, quand j'appuie sur l'icône Historique, alors j'arrive sur l'historique et la flèche me ramène à l'accueil.
-- [ ] Étant donné Réglages › Mouvements › une fiche, quand j'appuie trois fois sur retour Android, alors je reviens à l'accueil.
-- [ ] L'accueil n'affiche pas de flèche retour.
-- [ ] Un rechargement sur /#/reglages/mouvements affiche cette page.
-- [ ] Les icônes ont un libellé accessible (Historique, Réglages).
+- [x] Étant donné l'accueil, quand j'appuie sur l'icône Historique, alors j'arrive sur l'historique et la flèche me ramène à l'accueil.
+- [x] Étant donné Réglages › Mouvements › une fiche, quand j'appuie trois fois sur retour Android, alors je reviens à l'accueil.
+- [x] L'accueil n'affiche pas de flèche retour.
+- [x] Un rechargement sur /#/reglages/mouvements affiche cette page.
+- [x] Les icônes ont un libellé accessible (Historique, Réglages).
 
 ## Notes techniques
 src/app (routes, en-tête, layout). Aucune table Dexie touchée.

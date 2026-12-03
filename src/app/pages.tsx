@@ -1,0 +1,28 @@
+import { EmptyState } from '../ui/EmptyState';
+import { ComponentsPage } from './ComponentsPage';
+import { HomePage } from './HomePage';
+import type { RouteMatch } from './router/routes';
+import { SettingsPage } from './SettingsPage';
+
+/** Page provisoire d'une route dont l'écran arrive plus tard (E1 à E5). */
+export function PlaceholderPage() {
+  return (
+    <main className="p-4">
+      <EmptyState title="Écran à venir" />
+    </main>
+  );
+}
+
+/** Contenu de la page pour une route. */
+export function RoutePage({ match }: { match: RouteMatch }) {
+  switch (match.route.id) {
+    case 'accueil':
+      return <HomePage />;
+    case 'reglages':
+      return <SettingsPage />;
+    case 'composants':
+      return <ComponentsPage />;
+    default:
+      return <PlaceholderPage />;
+  }
+}

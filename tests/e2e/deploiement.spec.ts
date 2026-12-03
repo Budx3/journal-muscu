@@ -21,5 +21,6 @@ test("un rechargement sur une route en mode hash s'affiche sans 404", async ({ p
   const response = await page.goto('./#/historique');
   expect(response?.status()).toBe(200);
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1, name: 'Entraînement' })).toBeVisible();
+  // Depuis US07, la route hash est respectée : c'est la page Historique qui s'affiche.
+  await expect(page.getByRole('heading', { level: 1, name: 'Historique' })).toBeVisible();
 });

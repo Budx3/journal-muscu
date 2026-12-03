@@ -22,7 +22,7 @@ En tant qu'utilisateur, je veux que mes données ne soient pas effacées par le 
 
 ## Critères d'acceptation
 - [ ] Étant donné l'app installée sur Chrome Android, quand je l'ouvre, alors navigator.storage.persisted() renvoie true.
-- [ ] Les Réglages affichent l'état du stockage.
+- [x] Les Réglages affichent l'état du stockage.
 - [x] Si l'API est absente, aucune erreur n'est levée.
 
 ## Notes techniques

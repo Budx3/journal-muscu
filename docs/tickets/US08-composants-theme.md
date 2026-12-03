@@ -23,10 +23,10 @@ En tant que développeur, je veux une bibliothèque de composants de base et un 
 - Écran de référence : docs/prototype.dc.html (style indicatif, pas à copier).
 
 ## Critères d'acceptation
-- [ ] Chaque composant a une page de démonstration ou un test de rendu.
-- [ ] Changer une variable de couleur modifie tous les composants qui l'utilisent.
-- [ ] Les boutons désactivés ne déclenchent rien et sont annoncés comme désactivés.
-- [ ] Le toast disparaît seul après 2,2 s.
+- [x] Chaque composant a une page de démonstration ou un test de rendu.
+- [x] Changer une variable de couleur modifie tous les composants qui l'utilisent.
+- [x] Les boutons désactivés ne déclenchent rien et sont annoncés comme désactivés.
+- [x] Le toast disparaît seul après 2,2 s.
 
 ## Notes techniques
 src/ui. Aucune table Dexie touchée.

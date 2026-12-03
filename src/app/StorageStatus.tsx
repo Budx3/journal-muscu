@@ -14,7 +14,6 @@ interface StorageStatusProps {
 
 /**
  * État du stockage persistant (US06), pour Réglages › Sauvegarde.
- * Pas encore affiché : l'écran Réglages arrive avec US07, qui place ce composant.
  */
 export function StorageStatus({ load = initStorageProtection }: StorageStatusProps) {
   const [status, setStatus] = useState<StorageProtection | 'verification'>('verification');
