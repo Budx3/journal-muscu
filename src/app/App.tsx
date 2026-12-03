@@ -1,14 +1,29 @@
+import { useEffect } from 'react';
+import { AppHeader } from './AppHeader';
 import { DatabaseBanner } from './DatabaseBanner';
-import { HomePage } from './HomePage';
+import { RoutePage } from './pages';
+import { replace, useCurrentPath } from './router/navigation';
+import { matchRoute } from './router/routes';
 import { UpdatePrompt } from './UpdatePrompt';
 
 export function App() {
+  const path = useCurrentPath();
+  const match = matchRoute(path);
+
+  // Adresse inconnue : retour à l'accueil, sans laisser l'adresse fausse dans l'historique.
+  useEffect(() => {
+    if (!match) replace('/');
+  }, [match]);
+
   return (
     <>
-      <HomePage />
-      {/* Réglages › Sauvegarde : <StorageStatus /> (US06) est prêt, US07 le place dans Réglages. */}
-      {/* Pas encore d'écran d'entraînement : il sera branché avec US22/US24. */}
-      <UpdatePrompt onWorkoutScreen={false} />
+      {match && (
+        <>
+          <AppHeader match={match} />
+          <RoutePage match={match} />
+        </>
+      )}
+      <UpdatePrompt onWorkoutScreen={match?.route.id === 'entrainement'} />
       <DatabaseBanner />
     </>
   );

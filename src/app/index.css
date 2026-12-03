@@ -25,3 +25,48 @@ body {
 .page {
   padding: 16px;
 }
+
+/* En-tête et navigation (US07), styles provisoires repris avec le thème (US08). */
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 56px;
+  padding: 0 4px 0 8px;
+}
+
+.app-header__title {
+  flex: 1;
+  margin: 0 8px;
+  font-size: 1.25rem;
+}
+
+.app-header__actions {
+  display: flex;
+}
+
+.app-header__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.link-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link-list a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+}
