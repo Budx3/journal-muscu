@@ -30,6 +30,8 @@ En tant qu'utilisateur, je veux trouver une bibliothèque d'une trentaine de mou
 ## Notes techniques
 src/data (amorçage), public/. Table movements en écriture.
 
+> **Note du lot 2** : si le fichier fournit les clés, écrire les mouvements dans une transaction avec `db.movements.bulkAdd()`, ids et dates générés par `newId()` / `nowIso()` (`src/lib/ids.ts`) : le garde valide chaque mouvement et l'index unique refuse une clé en double. Sinon, `createMovement()` (`src/data/movements.ts`) génère la clé depuis le nom.
+
 ## Comment tester
 - Tests unitaires attendus : chargement si vide, pas de rechargement, fichier valide contre le schéma.
 - Test e2e mobile attendu : premier lancement : la liste des mouvements n'est pas vide.

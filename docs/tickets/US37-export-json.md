@@ -31,6 +31,10 @@ En tant qu'utilisateur, je veux exporter toutes mes données dans un fichier JSO
 ## Notes techniques
 src/features/exchange, schémas Zod d'US05. Décision B4.
 
+> **Note du lot 2** : les ids internes sont des UUID : les remplacer par `movementKey` dans le fichier. Ne pas exporter `movementIds` (calculé par la base), `image` (Blob) ni `planned`. Les entraînements terminés ne gardent que des séries validées (US31), donc `reps` et `load` y sont des nombres. Les dates sont déjà en ISO 8601 UTC, à la milliseconde (format `toISOString()`).
+>
+> Le schéma du fichier se construit avec les briques de `src/data/schemas.ts` (`muscleSchema`, `kgSchema`, `rpeSchema`, `restSecSchema`…), puisqu'il cite les mouvements par clé et non par id.
+
 ## Comment tester
 - Tests unitaires attendus : conversion base → JSON, aller-retour export → validation.
 - Test e2e mobile attendu : déclenchement d'un téléchargement.

@@ -28,6 +28,8 @@ En tant qu'utilisateur, je veux lancer une routine, afin d'avoir mes exercices e
 ## Notes techniques
 Tables routines (lecture) et workouts (écriture).
 
+> **Note du lot 2** : chaque série prévue devient `{ order, reps: null, load: null, done: false, planned: { reps, load, rpe? } }` : `null` = champ vide, `planned` = valeurs grisées. Démarrer avec `startWorkout({ name, routineId, bodyweightKg, exercises })` (`src/data/workouts.ts`), qui refuse un second entraînement en cours (`WorkoutInProgressError`).
+
 ## Comment tester
 - Tests unitaires attendus : copie routine → workout.
 - Test e2e mobile attendu : lancer Push A.

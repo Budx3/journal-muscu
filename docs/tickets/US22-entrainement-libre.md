@@ -29,6 +29,8 @@ En tant qu'utilisateur, je veux démarrer un entraînement vide et ajouter mes e
 ## Notes techniques
 src/features/workout. Table workouts.
 
+> **Note du lot 2** : créer l'entraînement avec `startWorkout({ name: 'Entraînement libre', bodyweightKg })` (`src/data/workouts.ts`). La règle « un seul en cours » (A5) est appliquée par ce dépôt, qui lève `WorkoutInProgressError` si un entraînement est déjà en cours. Ne pas écrire directement dans `db.workouts`.
+
 ## Comment tester
 - Tests unitaires attendus : création du workout.
 - Test e2e mobile attendu : démarrage d'un entraînement libre.
