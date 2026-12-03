@@ -23,11 +23,11 @@ En tant qu'utilisateur, je veux voir mes mouvements, les chercher par nom et les
 - Écran de référence : docs/prototype.dc.html, écran « Mouvements ».
 
 ## Critères d'acceptation
-- [ ] Étant donné « devel » saisi, alors « Développé couché » apparaît.
-- [ ] Étant donné « epaules » saisi sans accent, alors les mouvements d'épaules apparaissent.
-- [ ] Étant donné le filtre Bras, alors seuls les mouvements dont le muscle principal est biceps ou triceps apparaissent.
-- [ ] Un mouvement désactivé affiche le badge « Désactivé ».
-- [ ] Un appui sur une ligne ouvre la fiche.
+- [x] Étant donné « devel » saisi, alors « Développé couché » apparaît.
+- [x] Étant donné « epaules » saisi sans accent, alors les mouvements d'épaules apparaissent.
+- [x] Étant donné le filtre Bras, alors seuls les mouvements dont le muscle principal est biceps ou triceps apparaissent.
+- [x] Un mouvement désactivé affiche le badge « Désactivé ».
+- [x] Un appui sur une ligne ouvre la fiche.
 
 ## Notes techniques
 src/features/movements, src/lib (recherche sans accents). Table movements en lecture.

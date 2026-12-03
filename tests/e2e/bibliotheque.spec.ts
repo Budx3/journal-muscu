@@ -67,3 +67,33 @@ test.describe('Bibliothèque initiale (US43)', () => {
     await context.setOffline(false);
   });
 });
+
+test.describe('Liste des mouvements (US09)', () => {
+  const rows = (page: Page) => page.getByRole('list', { name: 'Mouvements' }).getByRole('link');
+
+  test('premier lancement : la liste n’est pas vide', async ({ page }) => {
+    await page.goto('./#/reglages/mouvements');
+    await expect(rows(page).filter({ hasText: 'Développé couché' }).first()).toBeVisible();
+    expect(await rows(page).count()).toBeGreaterThanOrEqual(30);
+  });
+
+  test('recherche, filtre et ouverture d’une fiche', async ({ page }) => {
+    await page.goto('./#/reglages/mouvements');
+    const search = page.getByRole('searchbox', { name: 'Rechercher un mouvement' });
+
+    await search.fill('devel');
+    await expect(rows(page).filter({ hasText: 'Développé militaire' })).toBeVisible();
+    await expect(rows(page).filter({ hasText: 'Squat' })).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Pectoraux', exact: true }).click();
+    await expect(rows(page).filter({ hasText: 'Développé militaire' })).toHaveCount(0);
+
+    await search.fill('zzz');
+    await expect(page.getByText('Aucun mouvement ne correspond')).toBeVisible();
+
+    await search.fill('devel');
+    await rows(page).filter({ hasText: 'Développé incliné haltères' }).click();
+    await expect(page).toHaveURL(/#\/mouvements\/[0-9a-f-]{36}$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mouvement');
+  });
+});

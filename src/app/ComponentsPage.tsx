@@ -84,6 +84,9 @@ export function ComponentsPage() {
             <ListRow title="Mouvements" description="Lien" href="#/composants" />
           </li>
           <li>
+            <ListRow title="Ancien mouvement" badge="Désactivé" href="#/composants" />
+          </li>
+          <li>
             <ListRow
               title="Action"
               description="Bouton"
