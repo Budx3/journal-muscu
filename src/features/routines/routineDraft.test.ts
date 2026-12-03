@@ -6,6 +6,7 @@ import {
   draftFromRoutine,
   EMPTY_ROUTINE_DRAFT,
   removeRoutineExercise,
+  routineToSave,
 } from './routineDraft';
 
 const [a, b, c] = [newId(), newId(), newId()];
@@ -53,5 +54,15 @@ describe('routineDraft (US16)', () => {
     const draft = draftFromRoutine(routine);
     expect(draft.name).toBe('Push A');
     expect(draft.exercises).toEqual([routine.exercises[1], routine.exercises[0]]);
+  });
+});
+
+describe('routineToSave (US19)', () => {
+  it.each(['', '   '])('nomme « Routine sans nom » un nom vide (« %s »)', (name) => {
+    expect(routineToSave({ name, exercises: [] }).name).toBe('Routine sans nom');
+  });
+
+  it('retire les espaces autour du nom', () => {
+    expect(routineToSave({ name: '  Push A ', exercises: [] }).name).toBe('Push A');
   });
 });

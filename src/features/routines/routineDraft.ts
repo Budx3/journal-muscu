@@ -38,3 +38,11 @@ export function removeRoutineExercise(draft: RoutineDraft, movementId: string): 
     .map((exercise, order) => ({ ...exercise, order }));
   return { ...draft, exercises };
 }
+
+/** Nom donné à une routine enregistrée sans nom. */
+export const UNNAMED_ROUTINE = 'Routine sans nom';
+
+/** La routine telle qu'elle sera écrite (US19). */
+export function routineToSave(draft: RoutineDraft): RoutineDraft {
+  return { ...draft, name: draft.name.trim() || UNNAMED_ROUTINE };
+}

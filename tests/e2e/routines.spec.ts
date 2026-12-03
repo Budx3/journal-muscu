@@ -90,6 +90,13 @@ test.describe('Éditeur de routine (US16)', () => {
       .getByRole('list', { name: 'Exercices de la routine' })
       .getByRole('listitem');
     await expect(exercises).toHaveText([/^1\. Développé couché/, /^2\. Squat bulgare/]);
+
+    // Enregistrer (US19) : retour à l'accueil, la routine y est, même après rechargement.
+    await page.getByRole('button', { name: 'Enregistrer cette routine' }).tap();
+    await expect(page.getByText('Routine « Push A » enregistrée')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Entraînement' })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('article', { name: 'Push A' })).toContainText('2 exercices');
   });
 
   test('supprimer la routine depuis l’éditeur ramène à l’accueil', async ({ page }) => {

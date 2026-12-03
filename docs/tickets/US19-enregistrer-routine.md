@@ -22,9 +22,9 @@ En tant qu'utilisateur, je veux enregistrer ma routine, afin de la retrouver sur
 - Toast « Routine « X » enregistrée ».
 
 ## Critères d'acceptation
-- [ ] Étant donné un brouillon valide, quand j'enregistre, alors la routine apparaît sur l'accueil.
-- [ ] Étant donné aucun exercice, alors rien n'est enregistré et le toast s'affiche.
-- [ ] Étant donné des modifications non enregistrées, quand je fais retour, alors la routine est inchangée.
+- [x] Étant donné un brouillon valide, quand j'enregistre, alors la routine apparaît sur l'accueil.
+- [x] Étant donné aucun exercice, alors rien n'est enregistré et le toast s'affiche.
+- [x] Étant donné des modifications non enregistrées, quand je fais retour, alors la routine est inchangée.
 
 ## Notes techniques
 Table routines en écriture.
