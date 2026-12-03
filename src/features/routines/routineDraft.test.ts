@@ -5,6 +5,7 @@ import {
   addRoutineExercise,
   draftFromRoutine,
   EMPTY_ROUTINE_DRAFT,
+  moveRoutineExercise,
   removeRoutineExercise,
   routineToSave,
 } from './routineDraft';
@@ -54,6 +55,43 @@ describe('routineDraft (US16)', () => {
     const draft = draftFromRoutine(routine);
     expect(draft.name).toBe('Push A');
     expect(draft.exercises).toEqual([routine.exercises[1], routine.exercises[0]]);
+  });
+});
+
+describe('moveRoutineExercise (US17)', () => {
+  const order = (draft: ReturnType<typeof threeExercises>) =>
+    draft.exercises.map((e) => [e.movementId, e.order]);
+
+  it('3e exercice en première position : l’ordre devient 3, 1, 2, renuméroté', () => {
+    expect(order(moveRoutineExercise(threeExercises(), 2, 0))).toEqual([
+      [c, 0],
+      [a, 1],
+      [b, 2],
+    ]);
+  });
+
+  it('1er exercice en dernière position : 2, 3, 1', () => {
+    expect(order(moveRoutineExercise(threeExercises(), 0, 2))).toEqual([
+      [b, 0],
+      [c, 1],
+      [a, 2],
+    ]);
+  });
+
+  it('garde les séries prévues et le repos de l’exercice déplacé', () => {
+    const draft = threeExercises();
+    const moved = moveRoutineExercise(draft, 1, 0).exercises[0];
+    expect(moved).toEqual({ ...draft.exercises[1], order: 0 });
+  });
+
+  it.each([
+    [1, 1],
+    [-1, 0],
+    [0, 3],
+    [3, 0],
+  ])('de %i vers %i : brouillon inchangé', (from, to) => {
+    const draft = threeExercises();
+    expect(moveRoutineExercise(draft, from, to)).toBe(draft);
   });
 });
 

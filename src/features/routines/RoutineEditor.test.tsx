@@ -134,3 +134,47 @@ describe('Éditeur de routine (US16)', () => {
     expect(screen.getByText('Routine introuvable')).toBeInTheDocument();
   });
 });
+
+describe('Réordonner sans glisser (US17)', () => {
+  it('Monter et Descendre déplacent l’exercice, renumérotent et l’annoncent', async () => {
+    const user = renderNew();
+    await pick(user, 'Squat', 'Développé couché', 'Dips');
+
+    await user.click(screen.getByRole('button', { name: 'Monter Dips' }));
+    await user.click(screen.getByRole('button', { name: 'Monter Dips' }));
+    expect(rows()).toEqual(['1. Dips', '2. Squat', '3. Développé couché']);
+    expect(screen.getByText('Dips déplacé en position 1 sur 3')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Descendre Squat' }));
+    expect(rows()).toEqual(['1. Dips', '2. Développé couché', '3. Squat']);
+  });
+
+  it('le focus reste sur le bouton après le déplacement', async () => {
+    const user = renderNew();
+    await pick(user, 'Squat', 'Dips');
+    const up = screen.getByRole('button', { name: 'Monter Dips' });
+    await user.click(up);
+    expect(rows()).toEqual(['1. Dips', '2. Squat']);
+    expect(screen.getByRole('button', { name: 'Monter Dips' })).toHaveFocus();
+  });
+
+  it('Monter le premier ou Descendre le dernier ne change rien', async () => {
+    const user = renderNew();
+    await pick(user, 'Squat', 'Dips');
+    const first = screen.getByRole('button', { name: 'Monter Squat' });
+    const last = screen.getByRole('button', { name: 'Descendre Dips' });
+    expect(first).toHaveAttribute('aria-disabled', 'true');
+    expect(last).toHaveAttribute('aria-disabled', 'true');
+    await user.click(first);
+    await user.click(last);
+    expect(rows()).toEqual(['1. Squat', '2. Dips']);
+  });
+
+  it('la poignée est cachée au lecteur d’écran et bloque le défilement natif', async () => {
+    const user = renderNew();
+    await pick(user, 'Squat');
+    const handle = screen.getByTestId('poignee');
+    expect(handle).toHaveAttribute('aria-hidden', 'true');
+    expect(handle).toHaveClass('touch-none');
+  });
+});

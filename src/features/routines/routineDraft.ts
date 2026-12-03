@@ -46,3 +46,17 @@ export const UNNAMED_ROUTINE = 'Routine sans nom';
 export function routineToSave(draft: RoutineDraft): RoutineDraft {
   return { ...draft, name: draft.name.trim() || UNNAMED_ROUTINE };
 }
+
+/**
+ * Déplace l'exercice de la position `from` à la position `to` (US17) et renumérote `order`.
+ * Une position hors de la liste laisse le brouillon tel quel.
+ */
+export function moveRoutineExercise(draft: RoutineDraft, from: number, to: number): RoutineDraft {
+  const count = draft.exercises.length;
+  if (from === to || from < 0 || to < 0 || from >= count || to >= count) return draft;
+  const exercises = [...draft.exercises];
+  const [moved] = exercises.splice(from, 1);
+  if (!moved) return draft;
+  exercises.splice(to, 0, moved);
+  return { ...draft, exercises: exercises.map((exercise, order) => ({ ...exercise, order })) };
+}
