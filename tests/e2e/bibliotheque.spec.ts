@@ -97,3 +97,18 @@ test.describe('Liste des mouvements (US09)', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mouvement');
   });
 });
+
+test.describe('Fiche d’un mouvement (US10)', () => {
+  test('ouverture depuis la liste', async ({ page }) => {
+    await page.goto('./#/reglages/mouvements');
+    await page.getByRole('link', { name: /^Squat bulgare/ }).click();
+
+    await expect(page.getByRole('heading', { name: 'Squat bulgare' })).toBeVisible();
+    await expect(page.getByText('Principal : Fessiers')).toBeVisible();
+    await expect(page.getByText('Pas encore réalisé')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Notes réglage' })).toHaveCount(0);
+
+    await page.goBack();
+    await expect(page.getByRole('list', { name: 'Mouvements' })).toBeVisible();
+  });
+});
