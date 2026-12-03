@@ -121,6 +121,23 @@ export function navigateFromModal(path: string) {
   else navigate(path);
 }
 
+/**
+ * `goBack` depuis une modale encore ouverte (supprimer une routine depuis son éditeur, US16) :
+ * retire d'un coup l'entrée de la modale et celle de la page. Fermer d'abord la modale puis reculer
+ * ferait se croiser deux retours.
+ */
+export function goBackFromModal(fallbackPath: string) {
+  const depth = readModalDepth(window.history.state);
+  if (depth === 0) {
+    goBack(fallbackPath);
+  } else if (canGoBackInApp()) {
+    window.history.go(-(depth + 1));
+  } else {
+    window.addEventListener('popstate', () => replace(fallbackPath), { once: true });
+    window.history.go(-depth);
+  }
+}
+
 /** Entrée d'historique tenue par une modale ouverte. */
 export interface ModalEntry {
   /** Vrai si cette modale est celle du dessus (Échap ne ferme qu'elle). */

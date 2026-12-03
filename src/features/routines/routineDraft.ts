@@ -1,0 +1,40 @@
+import type { Routine, RoutineExercise } from '../../data/schemas';
+import { DEFAULT_REST_SEC } from '../../lib/restSteps';
+
+/** Brouillon de l'éditeur de routine (US16) : fonctions pures, rien n'est écrit en base. */
+export interface RoutineDraft {
+  name: string;
+  /** Toujours rangés : `order` vaut la position dans la liste. */
+  exercises: RoutineExercise[];
+}
+
+export const EMPTY_ROUTINE_DRAFT: RoutineDraft = { name: '', exercises: [] };
+
+/** Séries prévues d'un exercice ajouté ; « vide » s'écrit 0, la base exige des nombres. */
+const DEFAULT_PLANNED_SETS = 3;
+
+export function draftFromRoutine(routine: Routine): RoutineDraft {
+  return {
+    name: routine.name,
+    exercises: [...routine.exercises].sort((a, b) => a.order - b.order),
+  };
+}
+
+/** Ajoute un exercice à la fin. Un mouvement n'apparaît qu'une fois par routine. */
+export function addRoutineExercise(draft: RoutineDraft, movementId: string): RoutineDraft {
+  if (draft.exercises.some((exercise) => exercise.movementId === movementId)) return draft;
+  const exercise: RoutineExercise = {
+    movementId,
+    order: draft.exercises.length,
+    restSec: DEFAULT_REST_SEC,
+    plannedSets: Array.from({ length: DEFAULT_PLANNED_SETS }, () => ({ reps: 0, load: 0 })),
+  };
+  return { ...draft, exercises: [...draft.exercises, exercise] };
+}
+
+export function removeRoutineExercise(draft: RoutineDraft, movementId: string): RoutineDraft {
+  const exercises = draft.exercises
+    .filter((exercise) => exercise.movementId !== movementId)
+    .map((exercise, order) => ({ ...exercise, order }));
+  return { ...draft, exercises };
+}

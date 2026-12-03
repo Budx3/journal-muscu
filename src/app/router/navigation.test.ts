@@ -1,4 +1,4 @@
-import { navigateFromModal, openModalEntry } from './navigation';
+import { goBackFromModal, navigateFromModal, openModalEntry } from './navigation';
 
 /** Attend l'événement popstate qui suit un retour dans l'historique. */
 function nextPopState(): Promise<void> {
@@ -103,6 +103,18 @@ describe('navigateFromModal (US15)', () => {
     window.history.back();
     await popped;
     expect(window.location.hash).toBe('#/composants');
+    expect(modalDepth()).toBe(0);
+  });
+});
+
+describe('goBackFromModal (US16)', () => {
+  it('page ouverte directement : retire la modale puis va à la page de repli', async () => {
+    window.history.replaceState({ rang: 0 }, '', '#/routines/r1');
+    openModalEntry(() => {});
+    const popped = nextPopState();
+    goBackFromModal('/');
+    await popped;
+    expect(window.location.hash).toBe('#/');
     expect(modalDepth()).toBe(0);
   });
 });

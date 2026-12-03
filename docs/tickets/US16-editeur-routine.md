@@ -22,13 +22,13 @@ En tant qu'utilisateur, je veux nommer une routine et y ajouter ou retirer des e
 - Écran de référence : docs/prototype.dc.html, écran « Nouvelle routine ».
 
 ## Critères d'acceptation
-- [ ] Étant donné l'éditeur, quand j'ajoute 3 exercices via le sélecteur, alors ils apparaissent numérotés 1 à 3.
-- [ ] Quand j'appuie sur × d'un exercice, alors il est retiré et la numérotation se met à jour.
-- [ ] Un même mouvement ne peut pas être ajouté deux fois.
-- [ ] Étant donné une routine existante, quand j'appuie sur Supprimer la routine puis confirme, alors elle disparaît de l'accueil et les entraînements passés faits avec elle sont conservés.
-- [ ] Étant donné une routine ouverte dans l'éditeur, quand je retire un exercice puis quitte sans enregistrer, alors la routine en base est inchangée.
-- [ ] (reporté de US12) Étant donné un mouvement utilisé dans une routine puis renommé, alors la routine affiche le nouveau nom.
-- [ ] (reporté de US13) Étant donné un mouvement désactivé utilisé dans une routine, alors l'éditeur l'affiche avec le badge « désactivé ».
+- [x] Étant donné l'éditeur, quand j'ajoute 3 exercices via le sélecteur, alors ils apparaissent numérotés 1 à 3.
+- [x] Quand j'appuie sur × d'un exercice, alors il est retiré et la numérotation se met à jour.
+- [x] Un même mouvement ne peut pas être ajouté deux fois.
+- [x] Étant donné une routine existante, quand j'appuie sur Supprimer la routine puis confirme, alors elle disparaît de l'accueil et les entraînements passés faits avec elle sont conservés.
+- [x] Étant donné une routine ouverte dans l'éditeur, quand je retire un exercice puis quitte sans enregistrer, alors la routine en base est inchangée.
+- [x] (reporté de US12) Étant donné un mouvement utilisé dans une routine puis renommé, alors la routine affiche le nouveau nom.
+- [x] (reporté de US13) Étant donné un mouvement désactivé utilisé dans une routine, alors l'éditeur l'affiche avec le badge « désactivé ».
 
 ## Notes techniques
 src/features/routines. Table routines.
