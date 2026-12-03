@@ -23,10 +23,10 @@ En tant qu'utilisateur, je veux créer un mouvement avec ses muscles, son type e
 - Écran de référence : docs/prototype.dc.html, écran « Nouveau mouvement ».
 
 ## Critères d'acceptation
-- [ ] Étant donné nom, muscle et type remplis, quand j'enregistre, alors le mouvement apparaît dans la liste.
-- [ ] Étant donné un nom vide, alors Enregistrer est désactivé.
-- [ ] Étant donné Pectoraux choisi en principal, alors Pectoraux n'est plus proposé en secondaire.
-- [ ] Le mouvement est stocké avec les codes (pectoraux, poids_libre) et une clé valide.
+- [x] Étant donné nom, muscle et type remplis, quand j'enregistre, alors le mouvement apparaît dans la liste.
+- [x] Étant donné un nom vide, alors Enregistrer est désactivé.
+- [x] Étant donné Pectoraux choisi en principal, alors Pectoraux n'est plus proposé en secondaire.
+- [x] Le mouvement est stocké avec les codes (pectoraux, poids_libre) et une clé valide.
 
 ## Notes techniques
 src/features/movements. Table movements en écriture.

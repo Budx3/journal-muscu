@@ -112,3 +112,25 @@ test.describe('Fiche d’un mouvement (US10)', () => {
     await expect(page.getByRole('list', { name: 'Mouvements' })).toBeVisible();
   });
 });
+
+test.describe('Créer un mouvement (US11)', () => {
+  test('création puis présence dans la liste', async ({ page }) => {
+    await page.goto('./#/reglages/mouvements');
+    await page.getByRole('button', { name: '+ Nouveau mouvement' }).click();
+
+    const save = page.getByRole('button', { name: 'Enregistrer le mouvement' });
+    await expect(save).toBeDisabled();
+    await page.getByRole('textbox', { name: 'Nom' }).fill('Tirage maison');
+    const chip = (group: string, name: string) =>
+      page.getByRole('group', { name: group }).getByRole('button', { name, exact: true });
+    await chip('Muscle principal', 'Dos').tap();
+    await chip('Muscles secondaires', 'Biceps').tap();
+    await chip('Type', 'Poids libre').tap();
+    await save.tap();
+
+    await expect(page.getByText('Mouvement « Tirage maison » créé')).toBeVisible();
+    await expect(page.getByRole('link', { name: /^Tirage maison/ })).toBeVisible();
+    // Le retour Android ne rouvre pas le formulaire.
+    await expect(page).toHaveURL(/#\/reglages\/mouvements$/);
+  });
+});

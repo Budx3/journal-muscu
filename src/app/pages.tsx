@@ -1,5 +1,6 @@
 import { MovementPage } from '../features/movements/MovementPage';
 import { MovementsPage } from '../features/movements/MovementsPage';
+import { NewMovementPage } from '../features/movements/NewMovementPage';
 import { EmptyState } from '../ui/EmptyState';
 import { ComponentsPage } from './ComponentsPage';
 import { HomePage } from './HomePage';
@@ -24,6 +25,8 @@ export function RoutePage({ match }: { match: RouteMatch }) {
       return <SettingsPage />;
     case 'reglages-mouvements':
       return <MovementsPage />;
+    case 'mouvement-nouveau':
+      return <NewMovementPage />;
     case 'mouvement-detail':
       return <MovementPage id={match.params.id ?? ''} />;
     case 'composants':
