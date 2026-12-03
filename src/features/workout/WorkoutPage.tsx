@@ -8,6 +8,7 @@ import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { ExercisePicker } from '../../ui/ExercisePicker';
 import { useToast } from '../../ui/toast';
+import { ExerciseCard } from './ExerciseCard';
 import { addExercise, hasValidatedSets, removeExercise } from './exercises';
 import { useWakeLock } from './useWakeLock';
 
@@ -54,9 +55,11 @@ function WorkoutScreen({ workout }: { workout: WorkoutRecord }) {
         <ul aria-label="Exercices" className="flex flex-col gap-3">
           {exercises.map((exercise) => (
             <li key={exercise.movementId}>
-              <Card>
-                <h2 className="font-semibold">{names.get(exercise.movementId)}</h2>
-              </Card>
+              <ExerciseCard
+                exercise={exercise}
+                name={names.get(exercise.movementId) ?? ''}
+                save={save}
+              />
             </li>
           ))}
         </ul>

@@ -26,12 +26,12 @@ En tant qu'utilisateur, je veux saisir charge, reps et RPE pour chaque série et
 - Écran de référence : docs/prototype.dc.html, écran « Entraînement ».
 
 ## Critères d'acceptation
-- [ ] Étant donné une série prévue 8 × 60 kg, quand je valide sans rien saisir, alors la série enregistrée vaut 60 kg × 8 et RPE vide.
-- [ ] Étant donné 62,5 saisi en Kg, quand je valide, alors 62,5 est enregistré.
-- [ ] Étant donné RPE 11 saisi, alors la saisie est refusée avec un message.
-- [ ] Quand j'ajoute une série après une série validée à 60 × 8, alors la nouvelle affiche 60 et 8 en grisé.
-- [ ] Supprimer une série validée demande confirmation.
-- [ ] Chaque action est enregistrée immédiatement (US24).
+- [x] Étant donné une série prévue 8 × 60 kg, quand je valide sans rien saisir, alors la série enregistrée vaut 60 kg × 8 et RPE vide.
+- [x] Étant donné 62,5 saisi en Kg, quand je valide, alors 62,5 est enregistré.
+- [x] Étant donné RPE 11 saisi, alors la saisie est refusée avec un message.
+- [x] Quand j'ajoute une série après une série validée à 60 × 8, alors la nouvelle affiche 60 et 8 en grisé.
+- [x] Supprimer une série validée demande confirmation.
+- [x] Chaque action est enregistrée immédiatement (US24).
 
 ## Notes techniques
 src/features/workout (composant LigneSerie réutilisé par US18). Table workouts. Décisions B1, B2.
