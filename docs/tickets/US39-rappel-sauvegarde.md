@@ -28,7 +28,7 @@ En tant qu'utilisateur, je veux être prévenu quand je n'ai pas sauvegardé dep
 ## Notes techniques
 Table settings (lastExportAt).
 
-> **Note du lot 3** : le thème est neutre et n'a pas d'orange. Ajouter une variable (par ex. `--jm-warning`) dans `src/ui/theme.css`, modes clair et sombre, et sa paire de contraste dans `src/ui/theme.test.ts`, jamais une couleur en dur. Rappel sur l'accueil : dans l'accueil d'US15.
+> **Note du lot 3** : carte orange : réutiliser la variable `--jm-warning` créée pour le badge « désactivé » (note d'US09) ; si elle n'existe pas encore, l'ajouter dans `src/ui/theme.css` (modes clair et sombre) avec sa paire de contraste dans `src/ui/theme.test.ts`, jamais une couleur en dur. Rappel sur l'accueil : dans l'accueil d'US15.
 
 ## Comment tester
 - Tests unitaires attendus : calcul du délai et conditions d'affichage.
