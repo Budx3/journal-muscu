@@ -1,22 +1,27 @@
-import { useId } from 'react';
-import type { Workout, WorkoutExercise } from '../../data/schemas';
+import { useCallback, useId } from 'react';
+import type { MovementType, Workout, WorkoutExercise } from '../../data/schemas';
+import { useLiveQuery } from '../../data/useLiveQuery';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { ExerciseNote } from './ExerciseNote';
+import { formatLastTime, getLastSets } from './lastTime';
 import { SetRow, SET_GRID } from './SetRow';
 import { addSet, removeSet, setNote, setSetField, toggleSet } from './sets';
 
 interface ExerciseCardProps {
   exercise: WorkoutExercise;
   name: string;
+  /** Type du mouvement, pour la colonne « Dernière fois » (US26) ; absent tant qu'il n'est pas lu. */
+  type: MovementType | undefined;
   /** Écrit une modification de l'entraînement en base ; `false` si l'écriture a échoué. */
   save: (change: (current: Workout) => Workout) => Promise<boolean>;
 }
 
 /** Carte d'un exercice de l'entraînement en cours (US25) : nom, note (US27), séries, ajout. */
-export function ExerciseCard({ exercise, name, save }: ExerciseCardProps) {
+export function ExerciseCard({ exercise, name, type, save }: ExerciseCardProps) {
   const headingId = useId();
   const { movementId } = exercise;
+  const lastSets = useLiveQuery(useCallback(() => getLastSets(movementId), [movementId]));
   const sets = [...exercise.sets].sort((a, b) => a.order - b.order);
 
   return (
@@ -45,7 +50,7 @@ export function ExerciseCard({ exercise, name, save }: ExerciseCardProps) {
               // Une ligne ajoutée ou supprimée renumérote les suivantes : on repart de la base.
               key={`${sets.length}-${set.order}`}
               set={set}
-              lastTime="—"
+              lastTime={type && lastSets ? formatLastTime(lastSets.value[set.order], type) : '—'}
               onChange={(field, value) =>
                 save((current) => setSetField(current, movementId, set.order, field, value))
               }

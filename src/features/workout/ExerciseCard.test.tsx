@@ -2,13 +2,14 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { db } from '../../data/db';
 import type { WorkoutSet } from '../../data/schemas';
-import { getInProgressWorkout, startWorkout } from '../../data/workouts';
+import { getInProgressWorkout, saveWorkout, startWorkout } from '../../data/workouts';
 import {
   clearDatabase,
   doneSet,
   emptySet,
   movementFixture,
   plannedSet,
+  workoutFixture,
 } from '../../test/dataFixtures';
 import { ToastProvider } from '../../ui/ToastProvider';
 import { WorkoutPage } from './WorkoutPage';
@@ -154,5 +155,27 @@ describe('Lignes de série (US25)', () => {
       'Série validée : la charge est obligatoire',
     );
     expect((await storedSets())[0]?.load).toBe(60);
+  });
+
+  it('colonne « Dernière fois » : séries du dernier entraînement terminé, « — » au-delà (US26)', async () => {
+    await saveWorkout(
+      workoutFixture([], {
+        exercises: [
+          {
+            movementId: bench.id,
+            order: 0,
+            restSec: 120,
+            note: '',
+            sets: [doneSet(0, 60, 8), doneSet(1, 62.5, 8), doneSet(2, 65, 6)],
+          },
+        ],
+      }),
+    );
+    const { card } = await startWith([emptySet(0), emptySet(1), emptySet(2), emptySet(3)]);
+    const rows = within(card).getAllByRole('listitem');
+    await waitFor(() => expect(rows[0]).toHaveTextContent('60 kg × 8'));
+    expect(rows[1]).toHaveTextContent('62,5 kg × 8');
+    expect(rows[2]).toHaveTextContent('65 kg × 6');
+    expect(rows[3]).toHaveTextContent('—');
   });
 });

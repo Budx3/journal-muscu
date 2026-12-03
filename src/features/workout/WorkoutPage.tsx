@@ -34,7 +34,7 @@ function WorkoutScreen({ workout }: { workout: WorkoutRecord }) {
   const showToast = useToast();
   const [pickerOpen, setPickerOpen] = useState(false);
   const movements = useLiveQuery(allMovements);
-  const names = new Map(movements?.value.map((movement) => [movement.id, movement.name]));
+  const byId = new Map(movements?.value.map((movement) => [movement.id, movement]));
   const exercises = [...workout.exercises].sort((a, b) => a.order - b.order);
 
   /** Chaque modification est écrite en base immédiatement ; `false` si l'écriture a échoué. */
@@ -61,7 +61,8 @@ function WorkoutScreen({ workout }: { workout: WorkoutRecord }) {
             <li key={exercise.movementId}>
               <ExerciseCard
                 exercise={exercise}
-                name={names.get(exercise.movementId) ?? ''}
+                name={byId.get(exercise.movementId)?.name ?? ''}
+                type={byId.get(exercise.movementId)?.type}
                 save={save}
               />
             </li>
