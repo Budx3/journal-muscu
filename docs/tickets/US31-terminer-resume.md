@@ -34,6 +34,8 @@ src/features/workout (calcul du volume dans src/lib). Décision B2.
 
 > **Note du lot 2** : au statut `termine`, la base exige `endedAt` (postérieur à `startedAt`). Retirer les séries non validées et les exercices devenus vides avant `saveWorkout()` : la base refuse un entraînement terminé qui garde une série non validée. Le champ `planned` (valeurs grisées) ne sert plus après Terminer : le retirer garde l'export simple (US37).
 
+> **Note du lot 3** : l'écran « Bravo » n'a pas de route dans la liste d'US07. L'afficher dans `/entrainement` après Terminer, ou ajouter une route (par ex. `/entrainement/resume`) dans `src/app/router/routes.ts` avec son test. En quittant le résumé, utiliser `replace` pour que le retour Android ne ramène pas à l'entraînement terminé. Lien vers le poids de corps : `#/reglages`.
+
 ## Comment tester
 - Tests unitaires attendus : calcul du volume pour les 4 types et le poids inconnu.
 - Test e2e mobile attendu : terminer un entraînement et voir le résumé.

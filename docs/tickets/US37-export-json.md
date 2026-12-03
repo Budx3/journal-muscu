@@ -35,6 +35,8 @@ src/features/exchange, schémas Zod d'US05. Décision B4.
 >
 > Le schéma du fichier se construit avec les briques de `src/data/schemas.ts` (`muscleSchema`, `kgSchema`, `rpeSchema`, `restSecSchema`…), puisqu'il cite les mouvements par clé et non par id.
 
+> **Note du lot 3** : la section « Sauvegarde » existe dans `src/app/SettingsPage.tsx` (une `Card` avec `StorageStatus`) : y placer l'export, « Dernière sauvegarde » et, plus tard, l'import (US40) et le prompt (US41).
+
 ## Comment tester
 - Tests unitaires attendus : conversion base → JSON, aller-retour export → validation.
 - Test e2e mobile attendu : déclenchement d'un téléchargement.

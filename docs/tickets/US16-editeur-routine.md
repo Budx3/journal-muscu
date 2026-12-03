@@ -31,6 +31,8 @@ En tant qu'utilisateur, je veux nommer une routine et y ajouter ou retirer des e
 ## Notes techniques
 src/features/routines. Table routines.
 
+> **Note du lot 3** : écrans sur `/routines/nouvelle` et `/routines/:id`, à brancher dans `RoutePage` (`src/app/pages.tsx`). Le brouillon vit dans l'état de la page : la flèche retour (`goBack`) l'abandonne sans rien écrire, ce qui couvre « quitter sans enregistrer ». Supprimer la routine : `ConfirmDialog` avec `danger`.
+
 ## Comment tester
 - Tests unitaires attendus : ajout/retrait, unicité.
 - Test e2e mobile attendu : création d'une routine de 2 exercices.

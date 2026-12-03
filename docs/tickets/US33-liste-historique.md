@@ -29,6 +29,8 @@ En tant qu'utilisateur, je veux voir la liste de mes entraînements, afin de ret
 ## Notes techniques
 Table workouts (index startedAt).
 
+> **Note du lot 3** : remplacer la page provisoire de `historique` dans `RoutePage` (`src/app/pages.tsx`). Lignes : `ListRow` (date en titre, durée en description) vers `'#' + buildPath('/historique/:id', { id })`. État vide : `EmptyState`.
+
 ## Comment tester
 - Tests unitaires attendus : formatage date et durée, tri.
 - Test e2e mobile attendu : aucun.

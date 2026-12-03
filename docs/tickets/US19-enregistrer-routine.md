@@ -29,6 +29,8 @@ En tant qu'utilisateur, je veux enregistrer ma routine, afin de la retrouver sur
 ## Notes techniques
 Table routines en écriture.
 
+> **Note du lot 3** : après enregistrement, revenir avec `goBack('/')` et non `navigate()` : on revient là d'où l'on venait (accueil ou Réglages › Routines) et le retour Android ne rouvre pas l'éditeur. Toasts : `useToast()`.
+
 ## Comment tester
 - Tests unitaires attendus : validation et nom par défaut.
 - Test e2e mobile attendu : aucun (couvert par US16).

@@ -11,6 +11,8 @@ Phrase de lancement (remplacer USxx et le nom de fichier) :
 
 > Lis CLAUDE.md puis docs/tickets/USxx-....md. Propose un plan et attends ma validation. Ensuite implémente sur la branche usxx-nom-court, lance lint, tests et build, ouvre la PR avec gh, et termine par la section Livraison attendue.
 
+Écran de référence : `docs/prototype.dc.html` est une copie du wireframe MVP (décembre 2026). Il ne s'ouvre pas seul (format de l'outil de design) : il se lit comme source (balisage des écrans, textes, règles de démonstration). Le style y est indicatif ; les couleurs de l'app viennent du thème (`src/ui/theme.css`, US08).
+
 ## Questions ouvertes à trancher
 
 - US13 : Confirmer la précision proposée (badge dans les routines).

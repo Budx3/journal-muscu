@@ -31,6 +31,8 @@ En tant qu'utilisateur, je veux voir mes routines sur l'accueil avec un bouton L
 ## Notes techniques
 src/features/routines. Table routines.
 
+> **Note du lot 3** : remplacer `src/app/HomePage.tsx` (contenu provisoire, et son test). Le titre « Entraînement » et les icônes sont déjà dans l'en-tête. Cartes : `Card`. Menu ⋯ : `IconButton` avec un libellé explicite (« Options de Push A ») qui ouvre une `BottomSheet` de `ListRow` (Éditer, Supprimer). Suppression : `ConfirmDialog` avec `danger`. État vide : `EmptyState` dans une `Card`. Lien discret : `Button variant="discret"` ou lien `#/routines/nouvelle`. Lancer : `navigate('/entrainement')`.
+
 ## Comment tester
 - Tests unitaires attendus : rendu des cartes et de l'état vide.
 - Test e2e mobile attendu : suppression d'une routine avec confirmation.

@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Journal Musculation — prototype</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1a1a1a}
+a{color:#1a1a1a}a:hover{color:#000}
+button,input,textarea{font-family:inherit}button{cursor:pointer}
+@keyframes saved{0%{border-color:#16a34a;background:#f0fdf4;box-shadow:0 0 0 3px rgba(22,163,74,.18)}100%{border-color:#e5e5e5;background:#fff;box-shadow:none}}@keyframes fadeout{0%{opacity:0;transform:translateY(-2px)}15%,70%{opacity:1;transform:none}100%{opacity:0}}
+.note.saved,.cell.saved{animation:saved 1.6s ease-out}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.15)}100%{transform:scale(1)}}
+.card{background:#fff;border:1.5px solid #d4d4d4;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.btn{min-height:44px;border:1.5px solid #1a1a1a;background:#fff;border-radius:8px;font-size:15px;font-weight:600;padding:0 14px;color:#1a1a1a}
+.btnp{min-height:48px;border:0;background:#1a1a1a;color:#fff;border-radius:8px;font-size:16px;font-weight:600;padding:0 16px}
+.ibtn{width:44px;height:44px;border:0;background:transparent;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#1a1a1a}.ibtn:hover{background:#f0f0f0}
+.muted{color:#5c5c5c;font-size:13px;margin:0}.ttl{font-size:22px;font-weight:700;margin:0}
+.sec{font-size:12px;font-weight:600;color:#5c5c5c;text-transform:uppercase;letter-spacing:.05em;margin:8px 0 0}
+.cell{width:100%;box-sizing:border-box;height:40px;border:1.5px solid #d4d4d4;border-radius:6px;text-align:center;font-size:15px;background:#fff;color:#1a1a1a}
+.cell::placeholder{color:#a3a3a3}.cell:hover{border-color:#8a8a8a;background:#fafafa}.cell:focus{outline:2px solid #2563eb;outline-offset:0;border-color:#2563eb}
+.field{text-align:left;padding:0 12px;height:48px}.ta{text-align:left;padding:10px 12px;height:80px;resize:none}
+.lb{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;background:#fff;border:1.5px solid #d4d4d4;border-radius:10px;padding:12px 14px;min-height:56px;font-size:15px;color:#1a1a1a}.lb:hover{border-color:#8a8a8a}
+.chip{min-height:36px;border-radius:18px;padding:0 14px;font-size:13px;font-weight:600;white-space:nowrap}
+.chon{border:0;background:#1a1a1a;color:#fff}.choff{border:1.5px solid #d4d4d4;background:#fff;color:#1a1a1a}
+.row{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}.wrap{display:flex;flex-wrap:wrap;gap:8px}
+.g7{display:grid;grid-template-columns:20px 54px repeat(3,minmax(0,1fr)) 40px 22px;gap:5px;align-items:center}
+.g5{display:grid;grid-template-columns:24px repeat(3,minmax(0,1fr)) 32px;gap:6px;align-items:center}
+.hdr{font-size:12px;font-weight:600;color:#5c5c5c;text-align:center}
+.pill{min-height:36px;border:1.5px solid #d4d4d4;border-radius:18px;background:#fff;padding:0 12px;font-size:13px;font-weight:600;color:#1a1a1a;white-space:nowrap}
+.note{width:100%;box-sizing:border-box;min-height:40px;height:40px;border:1px solid #e5e5e5;border-radius:6px;padding:9px 10px;font-size:14px;color:#1a1a1a;background:#fff;resize:none}.note::placeholder{color:#b5b5b5}.note:hover{border-color:#d4d4d4}.note:focus{outline:2px solid #2563eb;border-color:#2563eb;height:72px}
+.x{height:40px;border:0;background:transparent;color:#5c5c5c;font-size:18px}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#f5f5f5;display:flex;flex-direction:column;overflow:hidden;position:relative">
+
+<div style="height:56px;flex-shrink:0;display:flex;align-items:center;gap:8px;padding:0 10px 0 16px;background:#fff;border-bottom:1.5px solid #d4d4d4">
+<sc-if value="{{showBack}}" hint-placeholder-val="{{false}}"><button class="btn" style="min-width:44px;padding:0" aria-label="Retour" onClick="{{goBack}}">&larr;</button></sc-if>
+<div style="font-size:17px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{headerTitle}}</div>
+<sc-if value="{{onWorkout}}" hint-placeholder-val="{{false}}"><span aria-label="Durée de l'entraînement" style="font-size:15px;font-weight:600;color:#1a1a1a;font-variant-numeric:tabular-nums">{{elapsed}}</span></sc-if>
+<sc-if value="{{isHome}}" hint-placeholder-val="{{true}}">
+<button class="ibtn" aria-label="Historique" onClick="{{openHistory}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path><path d="M12 7v5l3 2"></path></svg></button>
+</sc-if>
+<sc-if value="{{showGear}}" hint-placeholder-val="{{true}}">
+<button class="ibtn" aria-label="Réglages" onClick="{{openSettings}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
+</sc-if>
+</div>
+
+<sc-if value="{{resting}}" hint-placeholder-val="{{false}}">
+<div role="status" style="flex-shrink:0;display:flex;align-items:center;gap:8px;padding:10px 16px;background:#2563eb;color:#fff">
+<div style="flex:1;display:flex;flex-direction:column"><span style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em">Repos</span><span style="font-size:28px;font-weight:700;font-variant-numeric:tabular-nums">{{restLabel}}</span></div>
+<button onClick="{{restMinus}}" style="min-height:44px;padding:0 10px;border:1.5px solid #fff;background:transparent;color:#fff;border-radius:8px;font-weight:600">-15 s</button>
+<button onClick="{{restPlus}}" style="min-height:44px;padding:0 10px;border:1.5px solid #fff;background:transparent;color:#fff;border-radius:8px;font-weight:600">+15 s</button>
+<button onClick="{{restSkip}}" style="min-height:44px;padding:0 12px;border:0;background:#fff;color:#1a1a1a;border-radius:8px;font-weight:600">Passer</button>
+</div>
+</sc-if>
+
+<div style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px">
+
+<sc-if value="{{isHome}}" hint-placeholder-val="{{true}}">
+<sc-if value="{{paused}}" hint-placeholder-val="{{false}}"><div class="card" style="flex-direction:row;align-items:center;border-color:#2563eb"><div style="flex:1"><div style="font-weight:600">En cours : {{pausedName}}</div><p class="muted">{{elapsed}}</p></div><button class="btnp" onClick="{{resume}}">Reprendre</button></div></sc-if>
+<h1 class="ttl">Prêt pour l'entraînement ?</h1>
+<button class="btnp" onClick="{{startFree}}">Démarrer un entraînement libre</button>
+<sc-if value="{{noRoutine}}" hint-placeholder-val="{{false}}"><div class="card" style="border-style:dashed;border-color:#a3a3a3;background:transparent;align-items:center;text-align:center;padding:20px 16px"><span style="font-weight:600">Aucune routine enregistrée</span><p class="muted">Enregistre tes entraînements types pour les lancer en un geste, déjà pré-remplis.</p><button class="btn" onClick="{{createRoutine}}">Créer ma première routine</button></div></sc-if>
+<sc-for list="{{routines}}" as="r" hint-placeholder-count="3">
+<div class="card" style="position:relative">
+<div style="display:flex;align-items:flex-start;gap:8px"><div style="flex:1"><div style="font-weight:600">{{r.name}}</div><p class="muted">{{r.sub}}</p></div>
+<button class="ibtn" style="margin:-8px -6px 0 0;font-size:22px;line-height:1" aria-label="Plus d'actions pour {{r.name}}" aria-haspopup="menu" onClick="{{r.toggleMenu}}">&#8943;</button></div>
+<button class="btnp" onClick="{{r.launch}}">Lancer</button>
+<sc-if value="{{r.menuOpen}}" hint-placeholder-val="{{false}}">
+<div role="menu" style="position:absolute;right:8px;top:46px;z-index:5;min-width:200px;background:#fff;border:1.5px solid #d4d4d4;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.12);padding:6px;display:flex;flex-direction:column">
+<sc-if value="{{r.menuIdle}}" hint-placeholder-val="{{true}}">
+<button role="menuitem" class="btn" style="border:0;text-align:left;font-weight:500" onClick="{{r.edit}}">Éditer</button>
+<button role="menuitem" class="btn" style="border:0;text-align:left;font-weight:500;color:#b91c1c" onClick="{{r.askDel}}">Supprimer</button>
+</sc-if>
+<sc-if value="{{r.menuConfirm}}" hint-placeholder-val="{{false}}">
+<span style="font-size:14px;font-weight:600;padding:8px 8px 4px">Supprimer « {{r.name}} » ?</span>
+<div style="display:flex;gap:6px;padding:4px"><button class="btn" style="flex:1;min-height:40px" onClick="{{r.closeMenu}}">Annuler</button><button class="btnp" style="flex:1;min-height:40px;font-size:15px;background:#b91c1c" onClick="{{r.del}}">Supprimer</button></div>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</sc-for>
+<sc-if value="{{hasRoutine}}" hint-placeholder-val="{{true}}"><div style="display:flex;align-items:flex-start;justify-content:flex-end;gap:8px;margin-top:-8px"><button onClick="{{createRoutine}}" style="min-height:44px;border:0;background:transparent;padding:0 4px;font-size:14px;font-weight:600;color:#5c5c5c;text-decoration:underline;text-underline-offset:3px">+ Créer une routine</button></div></sc-if>
+<sc-if value="{{hasLast}}" hint-placeholder-val="{{true}}">
+<p class="sec">Dernier entraînement</p>
+<button class="lb" onClick="{{openLast}}"><span><span style="font-weight:600">{{last.name}}</span><br><span class="muted">{{last.date}} · {{last.dur}} · {{last.sets}} séries</span></span><span aria-hidden="true">&rsaquo;</span></button>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{onWorkout}}" hint-placeholder-val="{{false}}">
+<sc-if value="{{noExercise}}" hint-placeholder-val="{{false}}"><div class="card"><p class="muted">Entraînement libre : ajoute ton premier exercice.</p></div></sc-if>
+<sc-for list="{{exercises}}" as="ex" hint-placeholder-count="2">
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-weight:700;font-size:16px">{{ex.name}}</span>
+<sc-if value="{{ex.restIdle}}" hint-placeholder-val="{{true}}"><button class="pill" onClick="{{ex.editRest}}" aria-label="Modifier le temps de repos">Repos {{ex.restLabel}} &#9998;</button></sc-if>
+</div>
+<sc-if value="{{ex.restEditing}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;align-items:center;gap:8px;background:#f0f0f0;border-radius:8px;padding:8px">
+<span style="font-size:14px;font-weight:600;flex:1">Repos</span>
+<button class="btn" style="min-width:44px;padding:0;font-size:20px" aria-label="Diminuer le repos" onClick="{{ex.restDown}}">&minus;</button>
+<span style="font-size:18px;font-weight:700;min-width:52px;text-align:center;font-variant-numeric:tabular-nums">{{ex.restLabel}}</span>
+<button class="btn" style="min-width:44px;padding:0;font-size:20px" aria-label="Augmenter le repos" onClick="{{ex.restUp}}">+</button>
+<button class="btnp" style="min-height:44px" onClick="{{ex.editRest}}">OK</button>
+</div>
+</sc-if>
+<textarea class="note {{ex.noteCls}}" placeholder="Note pour l'exercice" aria-label="Note pour l'exercice {{ex.name}}" value="{{ex.note}}" onChange="{{ex.setNote}}" onFocus="{{ex.noteFocus}}" onBlur="{{ex.noteBlur}}"></textarea>
+<sc-if value="{{ex.noteSaved}}" hint-placeholder-val="{{false}}"><span role="status" style="align-self:flex-end;margin-top:-4px;font-size:12px;font-weight:600;color:#15803d;animation:fadeout 1.6s ease-out forwards">&#10003; Note enregistrée</span></sc-if>
+<div class="g7 hdr"><span>#</span><span>Dernière fois</span><span>Kg</span><span>Reps</span><span>RPE</span><span>OK</span><span></span></div>
+<sc-for list="{{ex.sets}}" as="s" hint-placeholder-count="3">
+<div class="g7">
+<span style="text-align:center;font-weight:600">{{s.n}}</span>
+<span style="text-align:center;font-size:12px;line-height:1.25;color:#5c5c5c">{{s.prev}}</span>
+<input class="cell" type="number" inputmode="decimal" value="{{s.load}}" placeholder="{{s.pLoad}}" onChange="{{s.setLoad}}" aria-label="Charge en kg">
+<input class="cell" type="number" inputmode="numeric" value="{{s.reps}}" placeholder="{{s.pReps}}" onChange="{{s.setReps}}" aria-label="Répétitions">
+<input class="cell" type="number" inputmode="decimal" value="{{s.rpe}}" placeholder="—" onChange="{{s.setRpe}}" aria-label="RPE">
+<sc-if value="{{s.done}}" hint-placeholder-val="{{false}}"><button onClick="{{s.toggle}}" aria-label="Annuler la validation" style="height:40px;border:0;border-radius:6px;background:#2563eb;color:#fff;font-weight:700">&#10003;</button></sc-if>
+<sc-if value="{{s.todo}}" hint-placeholder-val="{{true}}"><button onClick="{{s.toggle}}" aria-label="Valider la série" style="height:40px;border:1.5px solid #1a1a1a;border-radius:6px;background:#fff;color:#1a1a1a;font-weight:700">&#10003;</button></sc-if>
+<button class="x" onClick="{{s.remove}}" aria-label="Supprimer la série">&times;</button>
+</div>
+</sc-for>
+<button class="btn" style="border-style:dashed;border-color:#8a8a8a" onClick="{{ex.addSet}}">+ Ajouter une série</button>
+</div>
+</sc-for>
+<button class="btn" onClick="{{addExercise}}">+ Ajouter un exercice</button>
+<sc-if value="{{confirmEmpty}}" hint-placeholder-val="{{false}}"><div class="card" style="border-color:#b91c1c"><span style="font-weight:600">Aucune série validée</span><p class="muted">Terminer maintenant supprime cet entraînement : il n'apparaîtra pas dans l'historique.</p><div style="display:flex;gap:8px"><button class="btn" style="flex:1" onClick="{{cancelEmpty}}">Continuer</button><button class="btnp" style="flex:1;background:#b91c1c" onClick="{{discardEmpty}}">Supprimer</button></div></div></sc-if>
+<sc-if value="{{noConfirmEmpty}}" hint-placeholder-val="{{true}}"><button class="btnp" onClick="{{finishTry}}">Terminer l'entraînement</button></sc-if>
+<sc-if value="{{canFinish}}" hint-placeholder-val="{{false}}"><button class="btn" onClick="{{saveWorkoutAsRoutine}}">Enregistrer comme routine</button></sc-if>
+</sc-if>
+
+<sc-if value="{{isSummary}}" hint-placeholder-val="{{false}}">
+<h1 class="ttl">Entraînement enregistré</h1>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+<div class="card" style="align-items:center"><span style="font-size:22px;font-weight:700">{{summary.dur}}</span><p class="muted">Durée</p></div>
+<div class="card" style="align-items:center"><span style="font-size:22px;font-weight:700">{{summary.sets}}</span><p class="muted">Séries</p></div>
+<div class="card" style="align-items:center"><span style="font-size:22px;font-weight:700">{{summary.vol}}</span><p class="muted">Volume kg</p></div>
+</div>
+<sc-if value="{{summary.volUnknown}}" hint-placeholder-val="{{false}}"><p class="muted">Volume non calculé : renseigne ton poids de corps dans les Réglages.</p></sc-if>
+<button class="btnp" onClick="{{goHome}}">Retour à l'accueil</button>
+<button class="btn" onClick="{{goHistory}}">Voir l'historique</button>
+<button class="btn" style="border:0;text-decoration:underline;text-underline-offset:3px" onClick="{{saveLastAsRoutine}}">Enregistrer comme routine</button>
+</sc-if>
+
+<sc-if value="{{isHist}}" hint-placeholder-val="{{false}}">
+<sc-for list="{{history}}" as="h" hint-placeholder-count="3">
+<button class="lb" onClick="{{h.open}}"><span><span style="font-weight:600">{{h.name}}</span><br><span class="muted">{{h.date}} · {{h.dur}} · {{h.sets}} séries</span></span><span aria-hidden="true">&rsaquo;</span></button>
+</sc-for>
+<sc-if value="{{histEmpty}}" hint-placeholder-val="{{false}}"><div class="card"><p class="muted">Aucun entraînement enregistré.</p></div></sc-if>
+</sc-if>
+
+<sc-if value="{{isHistDetail}}" hint-placeholder-val="{{false}}">
+<h1 class="ttl">{{hist.name}}</h1>
+<p class="muted">{{hist.date}} · {{hist.dur}} · {{hist.sets}} séries</p>
+<sc-for list="{{hist.ex}}" as="e" hint-placeholder-count="2">
+<div class="card"><span style="font-weight:700">{{e.name}}</span>
+<sc-if value="{{e.hasNote}}" hint-placeholder-val="{{false}}"><p class="muted" style="font-style:italic">{{e.note}}</p></sc-if>
+<sc-for list="{{e.rows}}" as="r" hint-placeholder-count="3"><div style="display:flex;justify-content:space-between;font-size:14px;border-top:1px solid #e5e5e5;padding-top:8px"><span>{{r.t}}</span><span class="muted">{{r.v}}</span></div></sc-for>
+</div>
+</sc-for>
+<button class="btn" onClick="{{hist.edit}}">Éditer l'entraînement</button>
+<button class="btn" onClick="{{hist.asRoutine}}">Enregistrer comme routine</button>
+</sc-if>
+
+<sc-if value="{{isHistEdit}}" hint-placeholder-val="{{false}}">
+<label class="sec" for="hname">Nom</label>
+<input id="hname" class="cell field" value="{{he.name}}" onChange="{{he.setName}}">
+<label class="sec" for="hstart">Début</label>
+<input id="hstart" class="cell field" type="datetime-local" value="{{he.start}}" onChange="{{he.setStart}}">
+<label class="sec" for="hend">Fin</label>
+<input id="hend" class="cell field" type="datetime-local" value="{{he.end}}" onChange="{{he.setEnd}}">
+<sc-if value="{{he.valid}}" hint-placeholder-val="{{true}}"><p class="muted">Durée calculée : <strong>{{he.durLabel}}</strong></p></sc-if>
+<sc-if value="{{he.invalid}}" hint-placeholder-val="{{false}}"><p style="margin:0;font-size:13px;font-weight:600;color:#b91c1c">La fin doit être après le début.</p></sc-if>
+<p class="sec">Exercices</p>
+<sc-if value="{{he.empty}}" hint-placeholder-val="{{false}}"><div class="card"><p class="muted">Aucun exercice.</p></div></sc-if>
+<sc-for list="{{he.ex}}" as="e" hint-placeholder-count="2">
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-weight:700;font-size:16px">{{e.name}}</span><button class="btn" style="border:0;color:#b91c1c;min-height:36px;padding:0 6px;font-size:14px" onClick="{{e.remove}}">Retirer</button></div>
+<div class="g5 hdr"><span>#</span><span>Kg</span><span>Reps</span><span>RPE</span><span></span></div>
+<sc-for list="{{e.sets}}" as="s" hint-placeholder-count="3">
+<div class="g5">
+<span style="text-align:center;font-weight:600">{{s.n}}</span>
+<input class="cell" type="number" inputmode="decimal" value="{{s.load}}" placeholder="0" onChange="{{s.setLoad}}" aria-label="Charge en kg">
+<input class="cell" type="number" inputmode="numeric" value="{{s.reps}}" placeholder="0" onChange="{{s.setReps}}" aria-label="Répétitions">
+<input class="cell" type="number" inputmode="decimal" value="{{s.rpe}}" placeholder="—" onChange="{{s.setRpe}}" aria-label="RPE">
+<button class="x" onClick="{{s.remove}}" aria-label="Supprimer la série">&times;</button>
+</div>
+</sc-for>
+<button class="btn" style="border-style:dashed;border-color:#8a8a8a" onClick="{{e.addSet}}">+ Ajouter une série</button>
+</div>
+</sc-for>
+<button class="btn" onClick="{{he.addExercise}}">+ Ajouter un exercice</button>
+<sc-if value="{{he.valid}}" hint-placeholder-val="{{true}}"><button class="btnp" onClick="{{he.save}}">Enregistrer les modifications</button></sc-if>
+<sc-if value="{{he.invalid}}" hint-placeholder-val="{{false}}"><button class="btnp" disabled style="background:#e5e5e5;color:#737373;cursor:not-allowed">Enregistrer les modifications</button></sc-if>
+<sc-if value="{{he.noConfirm}}" hint-placeholder-val="{{true}}"><button class="btn" style="border-color:#b91c1c;color:#b91c1c" onClick="{{he.askDel}}">Supprimer l'entraînement</button></sc-if>
+<sc-if value="{{he.confirm}}" hint-placeholder-val="{{false}}"><div class="card" style="border-color:#b91c1c"><span style="font-weight:600">Supprimer définitivement cet entraînement ?</span><div style="display:flex;gap:8px"><button class="btn" style="flex:1" onClick="{{he.cancelDel}}">Annuler</button><button class="btnp" style="flex:1;background:#b91c1c" onClick="{{he.doDel}}">Supprimer</button></div></div></sc-if>
+</sc-if>
+
+<sc-if value="{{isSettings}}" hint-placeholder-val="{{false}}">
+<p class="sec">Profil</p>
+<div class="card"><label for="bw" style="font-weight:600">Poids de corps (kg)</label><input id="bw" class="cell field {{bwCls}}" type="number" inputmode="decimal" placeholder="Ex. 78" value="{{bodyweight}}" onChange="{{setBodyweight}}" onFocus="{{bwFocus}}" onBlur="{{bwBlur}}">
+<sc-if value="{{bwSaved}}" hint-placeholder-val="{{false}}"><span role="status" style="align-self:flex-end;margin-top:-4px;font-size:12px;font-weight:600;color:#15803d;animation:fadeout 1.6s ease-out forwards">&#10003; Poids enregistré : {{bodyweight}} kg</span></sc-if><p class="muted">Copié dans chaque entraînement au lancement. Sert au volume des exercices au poids du corps, lestés et délestés.</p></div>
+<p class="sec">Bibliothèque</p>
+<button class="lb" onClick="{{openMovs}}"><span><span style="font-weight:600">Mouvements</span><br><span class="muted">{{movCount}} mouvements · créer, modifier, notes réglage</span></span><span aria-hidden="true">&rsaquo;</span></button>
+<button class="lb" onClick="{{openRoutines}}"><span><span style="font-weight:600">Routines</span><br><span class="muted">{{routineCount}} routines · créer, modifier</span></span><span aria-hidden="true">&rsaquo;</span></button>
+<p class="sec">Sauvegarde</p>
+<div class="card" style="border-color:#b45309"><span style="font-weight:600">Dernière sauvegarde il y a 16 jours</span><p class="muted">Tes données ne vivent que dans ce téléphone. Exporte-les régulièrement.</p></div>
+<button class="btnp" onClick="{{exportJson}}">Exporter tout (JSON)</button>
+<button class="btn" onClick="{{exportCsv}}">Exporter l'historique (CSV)</button>
+<p class="sec">Importer depuis Claude</p>
+<sc-if value="{{notImporting}}" hint-placeholder-val="{{true}}">
+<button class="btn" onClick="{{pickFile}}">Choisir un fichier JSON</button>
+<button class="btn" style="border:0;color:#5c5c5c" onClick="{{copyPrompt}}">Copier le prompt pour Claude</button>
+</sc-if>
+<sc-if value="{{importing}}" hint-placeholder-val="{{false}}">
+<div class="card"><span style="font-weight:600">routine-push-b.json</span><p class="muted">Format journal-muscu v1 · valide</p>
+<div style="font-size:14px;border-top:1px solid #e5e5e5;padding-top:8px">2 mouvements, dont 1 nouveau : Développé incliné haltères</div>
+<div style="font-size:14px;border-top:1px solid #e5e5e5;padding-top:8px">1 routine : Push B (2 exercices)</div>
+<div style="display:flex;gap:8px;margin-top:4px"><button class="btn" style="flex:1" onClick="{{cancelImport}}">Annuler</button><button class="btnp" style="flex:1" onClick="{{confirmImport}}">Importer</button></div>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{isRoutines}}" hint-placeholder-val="{{false}}">
+<button class="btnp" onClick="{{createRoutine}}">+ Nouvelle routine</button>
+<sc-for list="{{routines}}" as="r" hint-placeholder-count="3">
+<button class="lb" onClick="{{r.open}}"><span><span style="font-weight:600">{{r.name}}</span><br><span class="muted">{{r.sub}}</span></span><span aria-hidden="true">&rsaquo;</span></button>
+</sc-for>
+</sc-if>
+
+<sc-if value="{{isRoutineEdit}}" hint-placeholder-val="{{false}}">
+<label class="sec" for="rname">Nom de la routine</label>
+<input id="rname" class="cell field" placeholder="Ex. Push A" value="{{rt.name}}" onChange="{{rt.setName}}">
+<p class="sec">Exercices (ordre de l'entraînement)</p>
+<sc-if value="{{rt.empty}}" hint-placeholder-val="{{false}}"><div class="card"><p class="muted">Aucun exercice pour l'instant.</p></div></sc-if>
+<sc-for list="{{rt.ex}}" as="e" hint-placeholder-count="3">
+<div class="card">
+<div style="display:flex;align-items:center;gap:8px">
+<span aria-hidden="true" style="color:#8a8a8a;font-size:18px;cursor:grab">&#8942;&#8942;</span>
+<div style="flex:1;font-weight:700">{{e.n}}. {{e.name}}<sc-if value="{{e.archived}}" hint-placeholder-val="{{false}}"><span style="font-size:11px;font-weight:600;color:#b45309;border:1px solid #b45309;border-radius:4px;padding:1px 5px;margin-left:4px">désactivé</span></sc-if></div>
+<sc-if value="{{e.restIdle}}" hint-placeholder-val="{{true}}"><button class="pill" onClick="{{e.editRest}}" aria-label="Modifier le temps de repos">Repos {{e.restLabel}} &#9998;</button></sc-if>
+<button class="x" style="width:32px" onClick="{{e.remove}}" aria-label="Retirer l'exercice">&times;</button>
+</div>
+<sc-if value="{{e.restEditing}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;align-items:center;gap:8px;background:#f0f0f0;border-radius:8px;padding:8px">
+<span style="font-size:14px;font-weight:600;flex:1">Repos</span>
+<button class="btn" style="min-width:44px;padding:0;font-size:20px" aria-label="Diminuer le repos" onClick="{{e.restDown}}">&minus;</button>
+<span style="font-size:18px;font-weight:700;min-width:52px;text-align:center;font-variant-numeric:tabular-nums">{{e.restLabel}}</span>
+<button class="btn" style="min-width:44px;padding:0;font-size:20px" aria-label="Augmenter le repos" onClick="{{e.restUp}}">+</button>
+<button class="btnp" style="min-height:44px" onClick="{{e.editRest}}">OK</button>
+</div>
+</sc-if>
+<div class="g5 hdr"><span>#</span><span>Kg</span><span>Reps</span><span>RPE</span><span></span></div>
+<sc-for list="{{e.sets}}" as="s" hint-placeholder-count="3">
+<div class="g5">
+<span style="text-align:center;font-weight:600">{{s.n}}</span>
+<input class="cell" type="number" inputmode="decimal" value="{{s.load}}" placeholder="0" onChange="{{s.setLoad}}" aria-label="Charge prévue en kg">
+<input class="cell" type="number" inputmode="numeric" value="{{s.reps}}" placeholder="0" onChange="{{s.setReps}}" aria-label="Répétitions prévues">
+<input class="cell" type="number" inputmode="decimal" value="{{s.rpe}}" placeholder="—" onChange="{{s.setRpe}}" aria-label="RPE prévu">
+<button class="x" onClick="{{s.remove}}" aria-label="Supprimer la série">&times;</button>
+</div>
+</sc-for>
+<button class="btn" style="border-style:dashed;border-color:#8a8a8a" onClick="{{e.addSet}}">+ Ajouter une série</button>
+</div>
+</sc-for>
+<button class="btn" style="border-style:dashed;border-color:#8a8a8a" onClick="{{rt.addExercise}}">+ Ajouter un exercice</button>
+<button class="btnp" onClick="{{rt.save}}">Enregistrer cette routine</button>
+<sc-if value="{{rt.existing}}" hint-placeholder-val="{{false}}"><button class="btn" style="border:0;color:#b91c1c" onClick="{{rt.del}}">Supprimer la routine</button></sc-if>
+</sc-if>
+
+<sc-if value="{{isMovs}}" hint-placeholder-val="{{false}}">
+<input class="cell field" placeholder="Rechercher un mouvement" aria-label="Rechercher un mouvement" defaultValue="{{movQuery}}" onInput="{{setMovQuery}}">
+<div class="row">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="6">
+<sc-if value="{{c.on}}" hint-placeholder-val="{{false}}"><button class="chip chon" onClick="{{c.pick}}">{{c.label}}</button></sc-if>
+<sc-if value="{{c.off}}" hint-placeholder-val="{{true}}"><button class="chip choff" onClick="{{c.pick}}">{{c.label}}</button></sc-if>
+</sc-for>
+</div>
+<sc-for list="{{movs}}" as="m" hint-placeholder-count="5">
+<button class="lb" onClick="{{m.open}}"><span style="display:flex;gap:12px;align-items:center"><span aria-hidden="true" style="width:40px;height:40px;border-radius:8px;background:#e5e5e5;flex-shrink:0"></span><span><span style="font-weight:600">{{m.name}}</span><br><span class="muted">{{m.muscle}} · {{m.type}}</span><sc-if value="{{m.archived}}" hint-placeholder-val="{{false}}"><span style="font-size:11px;font-weight:600;color:#b45309;border:1px solid #b45309;border-radius:4px;padding:1px 5px;margin-left:4px">désactivé</span></sc-if></span></span><span aria-hidden="true">&rsaquo;</span></button>
+</sc-for>
+<sc-if value="{{movsEmpty}}" hint-placeholder-val="{{false}}"><div class="card"><p class="muted">Aucun mouvement ne correspond.</p></div></sc-if>
+<button class="btn" onClick="{{newMov}}">+ Nouveau mouvement</button>
+</sc-if>
+
+<sc-if value="{{isMov}}" hint-placeholder-val="{{false}}">
+<div style="height:150px;border-radius:10px;background:#e5e5e5;display:flex;align-items:center;justify-content:center" class="muted">Image d'illustration</div>
+<h1 class="ttl">{{mov.name}}</h1>
+<sc-if value="{{mov.archived}}" hint-placeholder-val="{{false}}"><p style="margin:0;font-size:13px;font-weight:600;color:#b45309">Désactivé : masqué du sélecteur d'exercice, conservé dans l'historique et les routines.</p></sc-if>
+<p class="muted">Principal : {{mov.muscle}} · Secondaires : {{mov.secLabel}} · {{mov.type}}</p>
+<p class="sec">Notes réglage</p>
+<div class="card"><p style="margin:0;font-size:14px">{{mov.notes}}</p></div>
+<sc-if value="{{mov.hasNotes2}}" hint-placeholder-val="{{false}}"><p class="sec">Notes</p><div class="card"><p style="margin:0;font-size:14px">{{mov.notes2}}</p></div></sc-if>
+<p class="sec">Historique</p>
+<div class="card"><span style="font-weight:600">Meilleure série : {{mov.best}}</span>
+<sc-for list="{{mov.hist}}" as="h" hint-placeholder-count="3"><div style="display:flex;justify-content:space-between;font-size:14px;border-top:1px solid #e5e5e5;padding-top:8px"><span>{{h.d}}</span><span class="muted">{{h.v}}</span></div></sc-for>
+<sc-if value="{{mov.noHist}}" hint-placeholder-val="{{false}}"><p class="muted">Pas encore réalisé.</p></sc-if>
+</div>
+<button class="btn" onClick="{{mov.edit}}">Modifier le mouvement</button>
+<sc-if value="{{mov.active}}" hint-placeholder-val="{{true}}"><button class="btn" style="border:0;color:#b91c1c" onClick="{{mov.toggleArchive}}">Désactiver le mouvement</button></sc-if>
+<sc-if value="{{mov.archived}}" hint-placeholder-val="{{false}}"><button class="btn" onClick="{{mov.toggleArchive}}">Réactiver le mouvement</button></sc-if>
+</sc-if>
+
+<sc-if value="{{isMovForm}}" hint-placeholder-val="{{false}}">
+<button onClick="{{form.photo}}" style="height:120px;border:1.5px dashed #8a8a8a;border-radius:10px;background:#fafafa;color:#1a1a1a;font-size:15px;font-weight:600">+ Ajouter une photo</button>
+<label class="sec" for="mname">Nom</label>
+<input id="mname" class="cell field" placeholder="Ex. Développé incliné" value="{{form.name}}" onChange="{{form.setName}}">
+<p class="sec">Muscle principal</p>
+<div class="wrap">
+<sc-for list="{{form.muscles}}" as="c" hint-placeholder-count="10">
+<sc-if value="{{c.on}}" hint-placeholder-val="{{false}}"><button class="chip chon" onClick="{{c.pick}}">{{c.label}}</button></sc-if>
+<sc-if value="{{c.off}}" hint-placeholder-val="{{true}}"><button class="chip choff" onClick="{{c.pick}}">{{c.label}}</button></sc-if>
+</sc-for>
+</div>
+<p class="sec">Muscles secondaires</p>
+<div class="wrap">
+<sc-for list="{{form.secs}}" as="c" hint-placeholder-count="9">
+<sc-if value="{{c.on}}" hint-placeholder-val="{{false}}"><button class="chip chon" onClick="{{c.pick}}">{{c.label}}</button></sc-if>
+<sc-if value="{{c.off}}" hint-placeholder-val="{{true}}"><button class="chip choff" onClick="{{c.pick}}">{{c.label}}</button></sc-if>
+</sc-for>
+</div>
+<p class="sec">Type</p>
+<div class="wrap">
+<sc-for list="{{form.types}}" as="c" hint-placeholder-count="4">
+<sc-if value="{{c.on}}" hint-placeholder-val="{{false}}"><button class="chip chon" onClick="{{c.pick}}">{{c.label}}</button></sc-if>
+<sc-if value="{{c.off}}" hint-placeholder-val="{{true}}"><button class="chip choff" onClick="{{c.pick}}">{{c.label}}</button></sc-if>
+</sc-for>
+</div>
+<label class="sec" for="mnotes">Notes réglage</label>
+<textarea id="mnotes" class="cell ta" placeholder="Ex. banc cran 3, poulie au 5e trou" value="{{form.notes}}" onChange="{{form.setNotes}}"></textarea>
+<label class="sec" for="mnotes2">Notes</label>
+<textarea id="mnotes2" class="cell ta" placeholder="Consignes d'exécution, sensations…" value="{{form.notes2}}" onChange="{{form.setNotes2}}"></textarea>
+<sc-if value="{{form.canSave}}" hint-placeholder-val="{{false}}"><button class="btnp" onClick="{{form.save}}">Enregistrer le mouvement</button></sc-if>
+<sc-if value="{{form.cannotSave}}" hint-placeholder-val="{{true}}"><button class="btnp" disabled style="background:#e5e5e5;color:#737373;cursor:not-allowed">Enregistrer le mouvement</button><p class="muted" style="font-size:12px">Nom, muscle principal et type requis.</p></sc-if>
+</sc-if>
+
+</div>
+
+<sc-if value="{{conflict}}" hint-placeholder-val="{{false}}">
+<div style="position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:24px">
+<div role="dialog" aria-modal="true" aria-label="Entraînement déjà en cours" class="card" style="width:100%;gap:12px">
+<span style="font-weight:700;font-size:17px">Un entraînement est déjà en cours</span>
+<p class="muted">« {{pausedName}} » n'est pas terminé. Termine-le avant d'en lancer un autre.</p>
+<button class="btnp" onClick="{{conflictResume}}">Reprendre « {{pausedName}} »</button>
+<button class="btn" onClick="{{conflictClose}}">Fermer</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{picker}}" hint-placeholder-val="{{false}}">
+<div style="position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;flex-direction:column;justify-content:flex-end">
+<div role="dialog" aria-modal="true" aria-label="Ajouter un exercice" style="height:86%;background:#fff;border-radius:16px 16px 0 0;display:flex;flex-direction:column;overflow:hidden">
+<div style="display:flex;align-items:center;gap:8px;padding:14px 16px 8px">
+<div style="flex:1;font-size:17px;font-weight:700">Ajouter un exercice</div>
+<button class="ibtn" style="font-size:24px" aria-label="Fermer" onClick="{{closePicker}}">&times;</button>
+</div>
+<div style="padding:0 16px 8px;display:flex;flex-direction:column;gap:8px">
+<input class="cell field" placeholder="Rechercher (ex. développé, dos)" aria-label="Rechercher un mouvement" defaultValue="{{pickQuery}}" onInput="{{pickSearch}}">
+<p class="sec" style="margin:0">Muscle</p>
+<div class="row">
+<sc-for list="{{pickMuscles}}" as="c" hint-placeholder-count="6">
+<sc-if value="{{c.on}}" hint-placeholder-val="{{false}}"><button class="chip chon" onClick="{{c.pick}}">{{c.label}}</button></sc-if>
+<sc-if value="{{c.off}}" hint-placeholder-val="{{true}}"><button class="chip choff" onClick="{{c.pick}}">{{c.label}}</button></sc-if>
+</sc-for>
+</div>
+<p class="sec" style="margin:0">Type</p>
+<div class="row">
+<sc-for list="{{pickTypes}}" as="c" hint-placeholder-count="5">
+<sc-if value="{{c.on}}" hint-placeholder-val="{{false}}"><button class="chip chon" onClick="{{c.pick}}">{{c.label}}</button></sc-if>
+<sc-if value="{{c.off}}" hint-placeholder-val="{{true}}"><button class="chip choff" onClick="{{c.pick}}">{{c.label}}</button></sc-if>
+</sc-for>
+</div>
+<p class="muted">{{pickCount}}</p>
+</div>
+<div style="flex:1;overflow-y:auto;padding:0 16px 16px;display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{pickList}}" as="m" hint-placeholder-count="4">
+<div class="lb">
+<span style="display:flex;gap:12px;align-items:center"><span aria-hidden="true" style="width:40px;height:40px;border-radius:8px;background:#e5e5e5;flex-shrink:0"></span><span><span style="font-weight:600">{{m.name}}</span><br><span class="muted">{{m.muscle}} · {{m.type}}</span></span></span>
+<sc-if value="{{m.added}}" hint-placeholder-val="{{false}}"><button class="btn" style="border:0;background:#2563eb;color:#fff;animation:pop .35s ease-out;min-width:104px" onClick="{{m.toggle}}" aria-label="Enlever {{m.name}}">Enlever</button></sc-if>
+<sc-if value="{{m.notAdded}}" hint-placeholder-val="{{true}}"><button class="btn" style="min-width:104px" onClick="{{m.toggle}}" aria-label="Ajouter {{m.name}}">Ajouter</button></sc-if>
+</div>
+</sc-for>
+<sc-if value="{{pickEmpty}}" hint-placeholder-val="{{false}}"><div class="card"><p class="muted">Aucun mouvement ne correspond. Modifie la recherche ou les filtres.</p></div></sc-if>
+</div>
+<div style="padding:12px 16px;border-top:1.5px solid #d4d4d4;display:flex"><button class="btnp" style="flex:1" onClick="{{closePicker}}">{{pickDone}}</button></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}"><div role="status" style="position:absolute;left:16px;right:16px;bottom:16px;background:#1a1a1a;color:#fff;border-radius:8px;padding:12px 14px;font-size:14px">{{toast}}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { tab: 'home', view: null, workout: null, hideWorkout: false, rest: 0, restEdit: -1, filter: 'Tous', movQuery: '', selMov: 0, selHist: 0, selRoutine: -1, draft: null, histDraft: null, confirmDel: false, movForm: null, routines: this.baseRoutines(), movs: this.movsData(), history: this.seedHistory(), picker: false, pickTarget: 'workout', pickQuery: '', pickMuscle: 'Tous', pickType: 'Tous', pickAddedN: 0, importing: false, toast: '', summary: null, stack: [], menu: -1, menuConfirm: false, noteFlash: -1, confirmEmpty: false, conflict: false, bodyweight: '78', rtRestEdit: -1, bwFlash: false };
+  }
+  componentDidMount() { this.clock = setInterval(() => { if (this.state.workout) this.forceUpdate(); }, 1000); }
+  componentWillUnmount() { clearInterval(this.t); clearInterval(this.clock); clearTimeout(this.tt); clearTimeout(this.nt); }
+  chrono(ms) { const t = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), sec = t % 60, p = n => String(n).padStart(2, '0'); return h ? h + ':' + p(m) + ':' + p(sec) : p(m) + ':' + p(sec); }
+  clone(x) { return JSON.parse(JSON.stringify(x)); }
+  S(n, load, reps, rpe) { return Array.from({ length: n }, () => ({ load: '', reps: '', rpe: '', pLoad: load, pReps: reps, pRpe: rpe, done: false })); }
+  H(n, load, reps, rpe) { return Array.from({ length: n }, () => ({ load: load, reps: reps, rpe: rpe })); }
+  toLocal(ms) { const d = new Date(ms), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+  dl(s) { if (!s) return ''; const M = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.']; return Number(s.slice(8, 10)) + ' ' + M.at(Number(s.slice(5, 7)) - 1); }
+  du(a, b) { const m = Math.round((Date.parse(b) - Date.parse(a)) / 60000); if (!(m > 0)) return '—'; return m >= 60 ? Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') : m + ' min'; }
+  fmt(sec) { return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
+  group(m) { return ({ 'Pectoraux': 'Pectoraux', 'Dos': 'Dos', 'Épaules': 'Épaules', 'Biceps': 'Bras', 'Triceps': 'Bras', 'Quadriceps': 'Jambes', 'Ischios': 'Jambes', 'Fessiers': 'Jambes', 'Mollets': 'Jambes', 'Abdos': 'Abdos' })[m] || 'Autres'; }
+  norm(t) { return String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+  stepRest(r, up) {
+    if (up) return Math.min(600, r < 60 ? r + 5 : r < 180 ? r + 15 : r + 60);
+    return Math.max(5, r <= 60 ? r - 5 : r <= 180 ? r - 15 : r - 60);
+  }
+  baseRoutines() {
+    return [
+      { name: 'Push A', ex: [ { name: 'Développé couché', rest: 150, sets: this.S(3, 60, 8, 8) }, { name: 'Dips', rest: 120, sets: this.S(3, 0, 10, 8) }, { name: 'Élévations latérales', rest: 90, sets: this.S(3, 8, 15, 9) } ] },
+      { name: 'Pull A', ex: [ { name: 'Tractions', rest: 150, sets: this.S(4, 10, 6, 8) }, { name: 'Rowing haltère', rest: 120, sets: this.S(3, 30, 10, 8) } ] },
+      { name: 'Legs', ex: [ { name: 'Squat', rest: 180, sets: this.S(4, 90, 6, 8) } ] }
+    ];
+  }
+  movsData() {
+    return [
+      { name: 'Développé couché', muscle: 'Pectoraux', sec: ['Triceps', 'Épaules'], type: 'Poids libre', notes: 'Banc à plat, barre au 4e trou du rack.', notes2: '', best: '8 × 62,5 kg', hist: [{ d: '26 nov', v: '3 × 8 à 60 kg' }, { d: '19 nov', v: '3 × 8 à 60 kg' }, { d: '14 nov', v: '1 × 8 à 62,5 kg' }] },
+      { name: 'Dips', muscle: 'Pectoraux', sec: ['Triceps'], type: 'Poids du corps', notes: 'Barres parallèles, écartement large.', notes2: '', best: '12 reps', hist: [{ d: '26 nov', v: '3 × 10' }] },
+      { name: 'Tractions', muscle: 'Dos', sec: ['Biceps'], type: 'Lesté', notes: 'Prise pronation, ceinture de lest.', notes2: '', best: '6 × +12,5 kg', hist: [{ d: '28 nov', v: '4 × 6 à +10 kg' }] },
+      { name: 'Rowing haltère', muscle: 'Dos', sec: ['Biceps', 'Épaules'], type: 'Poids libre', notes: 'Genou sur le banc.', notes2: '', best: '10 × 32 kg', hist: [{ d: '28 nov', v: '3 × 10 à 30 kg' }] },
+      { name: 'Squat', muscle: 'Quadriceps', sec: ['Fessiers', 'Ischios'], type: 'Poids libre', notes: 'Sécurités du rack au 3e trou.', notes2: '', best: '6 × 92,5 kg', hist: [{ d: '24 nov', v: '4 × 6 à 90 kg' }] },
+      { name: 'Élévations latérales', muscle: 'Épaules', sec: [], type: 'Poids libre', notes: 'Haltères de 8 kg.', notes2: '', best: '15 × 10 kg', hist: [{ d: '26 nov', v: '3 × 15 à 8 kg' }] }
+    ];
+  }
+  seedHistory() {
+    return [
+      { name: 'Pull A', start: '2026-11-28T18:00', end: '2026-11-28T19:05', bodyweight: 78, ex: [{ name: 'Tractions', sets: this.H(4, 10, 6, 8) }, { name: 'Rowing haltère', sets: this.H(3, 30, 10, 8) }] },
+      { name: 'Push A', start: '2026-11-26T18:30', end: '2026-11-26T19:28', bodyweight: 78, ex: [{ name: 'Développé couché', sets: this.H(3, 60, 8, 8) }, { name: 'Dips', sets: this.H(3, 0, 10, 8) }, { name: 'Élévations latérales', sets: this.H(3, 8, 15, 9) }] },
+      { name: 'Legs', start: '2026-11-24T18:00', end: '2026-11-24T19:10', bodyweight: 78, ex: [{ name: 'Squat', sets: this.H(4, 90, 6, 8) }] }
+    ];
+  }
+  prevFor(name, i) {
+    const ex = this.baseRoutines().flatMap(r => r.ex).find(x => x.name === name);
+    const s = ex && ex.sets.at(i);
+    if (!s) return '—';
+    return (s.pLoad ? s.pLoad + ' kg' : 'PDC') + ' × ' + s.pReps;
+  }
+  nav(patch) {
+    const st = this.state;
+    const snap = { tab: st.tab, view: st.view, selMov: st.selMov, selHist: st.selHist, selRoutine: st.selRoutine, hideWorkout: st.hideWorkout };
+    this.setState({ ...patch, importing: false, stack: st.stack.concat([snap]).slice(-30) });
+  }
+  back() {
+    const st = this.state, stack = st.stack.slice();
+    const onWorkout = st.tab === 'home' && !st.view && !!st.workout && !st.hideWorkout;
+    if (!stack.length) {
+      if (onWorkout) this.setState({ hideWorkout: true });
+      else this.setState({ tab: 'home', view: null });
+      return;
+    }
+    const prev = stack.pop();
+    this.setState({ ...prev, hideWorkout: onWorkout ? true : prev.hideWorkout, stack, confirmDel: false, restEdit: -1 });
+  }
+  say(msg) { clearTimeout(this.tt); this.setState({ toast: msg }); this.tt = setTimeout(() => this.setState({ toast: '' }), 2200); }
+  start(r) {
+    if (this.state.workout) { this.setState({ conflict: true, menu: -1, menuConfirm: false }); return; }
+    const ex = r ? this.clone(r.ex).map(e => ({ ...e, sets: e.sets.map(s => ({ ...s, load: '', reps: '', rpe: '', done: false })) })) : [];
+    clearInterval(this.t);
+    this.nav({ workout: { name: r ? r.name : 'Entraînement libre', started: Date.now(), bodyweight: Number(this.state.bodyweight) || null, exercises: ex }, tab: 'home', view: null, rest: 0, restEdit: -1, hideWorkout: false });
+  }
+  upd(fn) { const w = this.clone(this.state.workout); fn(w); this.setState({ workout: w }); }
+  startRest(sec) {
+    clearInterval(this.t);
+    this.setState({ rest: sec });
+    this.t = setInterval(() => {
+      const r = this.state.rest - 1;
+      if (r <= 0) { clearInterval(this.t); try { if (navigator.vibrate) navigator.vibrate(400); } catch (e) {} this.setState({ rest: 0 }); this.say('Fin du repos'); }
+      else this.setState({ rest: r });
+    }, 1000);
+  }
+  finish() {
+    const w = this.state.workout, bw = w.bodyweight; let n = 0, vol = 0, volUnknown = false; const ex = [];
+    const typeOf = name => (this.state.movs.find(m => m.name === name) || {}).type;
+    w.exercises.forEach(e => {
+      const d = e.sets.filter(s => s.done).map(s => ({ load: Number(s.load) || 0, reps: Number(s.reps) || 0, rpe: s.rpe === '' ? '' : Number(s.rpe) }));
+      const t = typeOf(e.name);
+      n += d.length;
+      d.forEach(s => {
+        const base = t === 'Poids du corps' ? bw : t === 'Lesté' ? (bw == null ? null : bw + s.load) : t === 'Délesté' ? (bw == null ? null : Math.max(0, bw - s.load)) : s.load;
+        if (base == null) volUnknown = true; else vol += base * s.reps;
+      });
+      if (d.length) ex.push({ name: e.name, note: e.note || '', sets: d });
+    });
+    const mins = Math.max(1, Math.round((Date.now() - w.started) / 60000));
+    clearInterval(this.t);
+    this.setState({ stack: [], hideWorkout: false, workout: null, rest: 0, restEdit: -1, confirmEmpty: false, view: 'summary', summary: { dur: mins + ' min', sets: n, vol: volUnknown ? '—' : Math.round(vol), volUnknown }, history: [{ name: w.name, start: this.toLocal(w.started), end: this.toLocal(Date.now()), bodyweight: bw, ex: ex }].concat(this.state.history) });
+  }
+  fromHistory(h) { return h.ex.map(e => ({ name: e.name, rest: 120, sets: e.sets.map(s => ({ load: '', reps: '', rpe: '', pLoad: Number(s.load) || 0, pReps: Number(s.reps) || 0, pRpe: s.rpe === '' || s.rpe == null ? '' : Number(s.rpe), done: false })) })); }
+  fromWorkout(w) { return w.exercises.map(e => ({ name: e.name, rest: e.rest || 120, sets: e.sets.map(s => ({ load: '', reps: '', rpe: '', pLoad: s.load !== '' ? Number(s.load) : s.pLoad, pReps: s.reps !== '' ? Number(s.reps) : s.pReps, pRpe: s.rpe !== '' ? Number(s.rpe) : s.pRpe, done: false })) })); }
+  asRoutine(name, ex) { this.nav({ view: 'routineEdit', selRoutine: -1, draft: { name: name === 'Entraînement libre' ? '' : name, ex } }); this.say('Vérifie le nom, puis enregistre la routine'); }
+  openPicker(target) { this.setState({ picker: true, pickTarget: target, pickQuery: '', pickMuscle: 'Tous', pickType: 'Tous', pickAddedN: 0 }); }
+  pickToggle(name, added) {
+    const target = this.state.pickTarget;
+    const item = target === 'hist' ? { name, sets: [{ load: '', reps: '', rpe: '' }] } : { name, rest: 120, sets: target === 'routine' ? this.S(3, 0, 10, '') : this.S(1, 0, 0, '') };
+    const edit = arr => { if (added) { const i = arr.findIndex(e => e.name === name); if (i >= 0) arr.splice(i, 1); } else arr.push(item); };
+    if (target === 'workout') this.upd(x => edit(x.exercises));
+    else if (target === 'routine') { const d = this.clone(this.state.draft); edit(d.ex); this.setState({ draft: d }); }
+    else { const d = this.clone(this.state.histDraft); edit(d.ex); this.setState({ histDraft: d }); }
+    this.setState({ pickAddedN: Math.max(0, this.state.pickAddedN + (added ? -1 : 1)) });
+  }
+  renderVals() {
+    const st = this.state, w = st.workout, v = st.view;
+    const onWorkout = st.tab === 'home' && !v && !!w && !st.hideWorkout;
+    const isHome = st.tab === 'home' && !v && (!w || st.hideWorkout);
+    const GROUPS = ['Tous', 'Pectoraux', 'Dos', 'Épaules', 'Bras', 'Jambes', 'Abdos'];
+    const MUSCLES = ['Pectoraux', 'Dos', 'Épaules', 'Biceps', 'Triceps', 'Quadriceps', 'Ischios', 'Fessiers', 'Mollets', 'Abdos'];
+    const TYPES = ['Poids libre', 'Poids du corps', 'Lesté', 'Délesté'];
+    const nSets = h => h.ex.reduce((a, e) => a + e.sets.length, 0);
+
+    const routines = st.routines.map((r, i) => ({ name: r.name, sub: r.ex.length + ' exercice' + (r.ex.length > 1 ? 's' : ''),
+      launch: () => { this.setState({ menu: -1, menuConfirm: false }); this.start(r); },
+      open: () => this.nav({ view: 'routineEdit', selRoutine: i, draft: this.clone(r) }),
+      menuOpen: st.menu === i, menuIdle: !st.menuConfirm, menuConfirm: st.menuConfirm,
+      toggleMenu: () => this.setState({ menu: this.state.menu === i ? -1 : i, menuConfirm: false }),
+      closeMenu: () => this.setState({ menu: -1, menuConfirm: false }),
+      edit: () => { this.setState({ menu: -1, menuConfirm: false }); this.nav({ view: 'routineEdit', selRoutine: i, draft: this.clone(r) }); },
+      askDel: () => this.setState({ menuConfirm: true }),
+      del: () => { this.setState({ routines: this.state.routines.filter((_, k) => k !== i), menu: -1, menuConfirm: false }); this.say('Routine « ' + r.name + ' » supprimée'); } }));
+
+    const exercises = w ? w.exercises.map((e, ei) => {
+      const rest = e.rest || 120;
+      return {
+        name: e.name, noteSaved: st.noteFlash === ei, noteCls: st.noteFlash === ei ? 'saved' : '',
+        noteFocus: () => { this.noteAtFocus = e.note || ''; },
+        noteBlur: () => { const now = (this.state.workout && this.state.workout.exercises[ei] && this.state.workout.exercises[ei].note) || ''; if (now !== this.noteAtFocus) { clearTimeout(this.nt); this.setState({ noteFlash: ei }); this.nt = setTimeout(() => this.setState({ noteFlash: -1 }), 1600); } },
+        note: e.note || '', setNote: ev => { const val = ev.target.value; this.upd(x => { x.exercises[ei].note = val; }); }, restLabel: this.fmt(rest), restEditing: st.restEdit === ei, restIdle: st.restEdit !== ei,
+        editRest: () => this.setState({ restEdit: this.state.restEdit === ei ? -1 : ei }),
+        restDown: () => this.upd(x => { x.exercises[ei].rest = this.stepRest(x.exercises[ei].rest || 120, false); }),
+        restUp: () => this.upd(x => { x.exercises[ei].rest = this.stepRest(x.exercises[ei].rest || 120, true); }),
+        addSet: () => this.upd(x => { const s = x.exercises[ei].sets; const p = s[s.length - 1]; s.push(p ? { load: '', reps: '', rpe: '', pLoad: p.load !== '' ? p.load : p.pLoad, pReps: p.reps !== '' ? p.reps : p.pReps, pRpe: p.rpe !== '' ? p.rpe : p.pRpe, done: false } : this.S(1, 0, 0, 0)[0]); }),
+        sets: e.sets.map((s, si) => ({
+          n: si + 1, prev: this.prevFor(e.name, si), load: String(s.load), reps: String(s.reps), rpe: String(s.rpe), pLoad: String(s.pLoad), pReps: String(s.pReps), pRpe: String(s.pRpe), done: s.done, todo: !s.done,
+          setLoad: ev => { const val = ev.target.value; this.upd(x => { x.exercises[ei].sets[si].load = val; }); },
+          setReps: ev => { const val = ev.target.value; this.upd(x => { x.exercises[ei].sets[si].reps = val; }); },
+          setRpe: ev => { const val = ev.target.value; this.upd(x => { x.exercises[ei].sets[si].rpe = val; }); },
+          toggle: () => { const now = !s.done; this.upd(x => { const t = x.exercises[ei].sets[si]; t.done = now; if (now) { if (t.load === '') t.load = t.pLoad; if (t.reps === '') t.reps = t.pReps; } }); if (now) this.startRest(rest); },
+          remove: () => this.upd(x => { x.exercises[ei].sets.splice(si, 1); })
+        }))
+      };
+    }) : [];
+
+    const q1 = this.norm(st.movQuery.trim());
+    const movs = st.movs.map((m, i) => ({ name: m.name, muscle: m.muscle, type: m.type, archived: !!m.archived, g: this.group(m.muscle), hay: this.norm(m.name + ' ' + m.muscle + ' ' + m.sec.join(' ')), open: () => this.nav({ view: 'movement', selMov: i }) })).filter(m => (st.filter === 'Tous' || m.g === st.filter) && (!q1 || m.hay.includes(q1)));
+    const chips = GROUPS.map(c => ({ label: c, on: st.filter === c, off: st.filter !== c, pick: () => this.setState({ filter: c }) }));
+    const m0 = st.movs[st.selMov] || st.movs[0];
+    const mov = { name: m0.name, muscle: m0.muscle, type: m0.type, archived: !!m0.archived, active: !m0.archived,
+      toggleArchive: () => { const list = this.clone(this.state.movs); const k = this.state.selMov; list[k].archived = !list[k].archived; this.setState({ movs: list }); this.say(list[k].archived ? 'Mouvement désactivé' : 'Mouvement réactivé'); }, secLabel: m0.sec.length ? m0.sec.join(', ') : 'aucun', notes: m0.notes || '—', notes2: m0.notes2, hasNotes2: !!m0.notes2, best: m0.best || '—', hist: m0.hist, noHist: !m0.hist.length,
+      edit: () => this.nav({ view: 'movForm', movForm: { idx: st.selMov, name: m0.name, muscle: m0.muscle, sec: m0.sec.slice(), type: m0.type, notes: m0.notes, notes2: m0.notes2 } }) };
+
+    const f = st.movForm || { idx: -1, name: '', muscle: '', sec: [], type: '', notes: '', notes2: '' };
+    const setF = patch => this.setState({ movForm: { ...this.state.movForm, ...patch } });
+    const okForm = !!(f.name.trim() && f.muscle && f.type);
+    const form = {
+      name: f.name, notes: f.notes, notes2: f.notes2, canSave: okForm, cannotSave: !okForm,
+      muscles: MUSCLES.map(mu => ({ label: mu, on: f.muscle === mu, off: f.muscle !== mu, pick: () => setF({ muscle: mu, sec: this.state.movForm.sec.filter(x => x !== mu) }) })),
+      secs: MUSCLES.filter(mu => mu !== f.muscle).map(mu => { const on = f.sec.includes(mu); return { label: mu, on, off: !on, pick: () => { const cur = this.state.movForm.sec; setF({ sec: on ? cur.filter(x => x !== mu) : cur.concat([mu]) }); } }; }),
+      types: TYPES.map(t => ({ label: t, on: f.type === t, off: f.type !== t, pick: () => setF({ type: t }) })),
+      setName: ev => setF({ name: ev.target.value }), setNotes: ev => setF({ notes: ev.target.value }), setNotes2: ev => setF({ notes2: ev.target.value }),
+      photo: () => this.say('Choisir dans la galerie ou prendre une photo'),
+      save: () => {
+        const cur = this.state.movForm; const list = this.clone(this.state.movs);
+        const base = cur.idx >= 0 ? list[cur.idx] : { best: '—', hist: [] };
+        const m = { ...base, name: cur.name.trim(), muscle: cur.muscle, sec: cur.sec, type: cur.type, notes: cur.notes, notes2: cur.notes2 };
+        if (cur.idx >= 0) list[cur.idx] = m; else list.push(m);
+        this.setState({ movs: list }); this.back(); this.say(cur.idx >= 0 ? 'Mouvement mis à jour' : 'Mouvement « ' + m.name + ' » créé');
+      }
+    };
+
+    const d = st.draft || { name: '', ex: [] };
+    const rt = {
+      name: d.name, empty: !d.ex.length,
+      ex: d.ex.map((e, i) => {
+        const rest = e.rest || 120, mv = st.movs.find(m => m.name === e.name);
+        const setD = fn => { const dd = this.clone(this.state.draft); fn(dd.ex[i]); this.setState({ draft: dd }); };
+        return { n: i + 1, name: e.name, archived: !!(mv && mv.archived), restLabel: this.fmt(rest), restEditing: st.rtRestEdit === i, restIdle: st.rtRestEdit !== i,
+          editRest: () => this.setState({ rtRestEdit: this.state.rtRestEdit === i ? -1 : i }),
+          restDown: () => setD(x => { x.rest = this.stepRest(x.rest || 120, false); }),
+          restUp: () => setD(x => { x.rest = this.stepRest(x.rest || 120, true); }),
+          addSet: () => setD(x => { const p = x.sets[x.sets.length - 1]; x.sets.push(p ? { ...p, load: '', reps: '', rpe: '', done: false } : this.S(1, 0, 0, '')[0]); }),
+          remove: () => { const dd = this.clone(this.state.draft); dd.ex.splice(i, 1); this.setState({ draft: dd, rtRestEdit: -1 }); },
+          sets: e.sets.map((s, si) => ({ n: si + 1, load: String(s.pLoad ?? ''), reps: String(s.pReps ?? ''), rpe: String(s.pRpe ?? ''),
+            setLoad: ev => { const val = ev.target.value; setD(x => { x.sets[si].pLoad = val; }); },
+            setReps: ev => { const val = ev.target.value; setD(x => { x.sets[si].pReps = val; }); },
+            setRpe: ev => { const val = ev.target.value; setD(x => { x.sets[si].pRpe = val; }); },
+            remove: () => setD(x => { x.sets.splice(si, 1); }) })) };
+      }),
+      setName: ev => this.setState({ draft: { ...this.state.draft, name: ev.target.value } }),
+      addExercise: () => this.openPicker('routine'), existing: st.selRoutine >= 0,
+      del: () => { const list = this.state.routines.filter((_, i) => i !== this.state.selRoutine); const nm = this.state.draft ? this.state.draft.name : ''; this.setState({ routines: list }); this.back(); this.say('Routine « ' + nm + ' » supprimée'); },
+      save: () => {
+        const dd = this.state.draft;
+        if (!dd.ex.length) { this.say('Ajoute au moins un exercice'); return; }
+        const item = { ...this.clone(dd), name: dd.name.trim() || 'Routine sans nom' };
+        const list = this.clone(this.state.routines);
+        if (this.state.selRoutine >= 0) list[this.state.selRoutine] = item; else list.push(item);
+        this.setState({ routines: list }); this.back(); this.say('Routine « ' + item.name + ' » enregistrée');
+      }
+    };
+
+    const history = st.history.map((h, i) => ({ name: h.name, date: this.dl(h.start), dur: this.du(h.start, h.end), sets: nSets(h), open: () => this.nav({ tab: 'historique', view: 'historyDetail', selHist: i }) }));
+    const h0 = st.history[st.selHist] || { name: '', start: '', end: '', ex: [] };
+    const hist = { name: h0.name, date: this.dl(h0.start), dur: this.du(h0.start, h0.end), sets: nSets(h0),
+      ex: h0.ex.map(e => ({ name: e.name, note: e.note || '', hasNote: !!e.note, rows: e.sets.map((s, i) => ({ t: 'Série ' + (i + 1), v: (Number(s.load) ? s.load + ' kg' : 'PDC') + ' × ' + s.reps + (s.rpe !== '' && s.rpe != null ? ' · RPE ' + s.rpe : '') })) })),
+      edit: () => this.nav({ view: 'historyEdit', histDraft: this.clone(h0), confirmDel: false }), asRoutine: () => this.asRoutine(h0.name, this.fromHistory(h0)) };
+
+    const hd = st.histDraft || { name: '', start: '', end: '', ex: [] };
+    const hValid = Date.parse(hd.end) > Date.parse(hd.start);
+    const setH = fn => { const x = this.clone(this.state.histDraft); fn(x); this.setState({ histDraft: x }); };
+    const he = {
+      name: hd.name, start: hd.start, end: hd.end, durLabel: this.du(hd.start, hd.end), valid: hValid, invalid: !hValid, empty: !hd.ex.length, confirm: st.confirmDel, noConfirm: !st.confirmDel,
+      setName: ev => { const val = ev.target.value; setH(x => { x.name = val; }); },
+      setStart: ev => { const val = ev.target.value; setH(x => { x.start = val; }); },
+      setEnd: ev => { const val = ev.target.value; setH(x => { x.end = val; }); },
+      ex: hd.ex.map((e, ei) => ({
+        name: e.name, remove: () => setH(x => { x.ex.splice(ei, 1); }), addSet: () => setH(x => { x.ex[ei].sets.push({ load: '', reps: '', rpe: '' }); }),
+        sets: e.sets.map((s, si) => ({
+          n: si + 1, load: String(s.load ?? ''), reps: String(s.reps ?? ''), rpe: String(s.rpe ?? ''),
+          setLoad: ev => { const val = ev.target.value; setH(x => { x.ex[ei].sets[si].load = val; }); },
+          setReps: ev => { const val = ev.target.value; setH(x => { x.ex[ei].sets[si].reps = val; }); },
+          setRpe: ev => { const val = ev.target.value; setH(x => { x.ex[ei].sets[si].rpe = val; }); },
+          remove: () => setH(x => { x.ex[ei].sets.splice(si, 1); })
+        }))
+      })),
+      addExercise: () => this.openPicker('hist'),
+      save: () => {
+        const list = this.clone(this.state.history); const x = this.clone(this.state.histDraft);
+        x.ex = x.ex.map(e => ({ name: e.name, note: e.note || '', sets: e.sets.map(s => ({ load: s.load === '' ? 0 : Number(s.load), reps: s.reps === '' ? 0 : Number(s.reps), rpe: s.rpe })) })).filter(e => e.sets.length);
+        list[this.state.selHist] = x; this.setState({ history: list }); this.back(); this.say('Entraînement mis à jour');
+      },
+      askDel: () => this.setState({ confirmDel: true }), cancelDel: () => this.setState({ confirmDel: false }),
+      doDel: () => { const list = this.state.history.filter((_, i) => i !== this.state.selHist); this.setState({ history: list, confirmDel: false, tab: 'historique', view: null, selHist: 0, stack: [{ tab: 'home', view: null, selMov: 0, selHist: 0, selRoutine: -1, hideWorkout: this.state.hideWorkout }] }); this.say('Entraînement supprimé'); }
+    };
+
+    const q = this.norm(st.pickQuery.trim());
+    const tlist = st.pickTarget === 'routine' ? (st.draft ? st.draft.ex : []) : st.pickTarget === 'hist' ? (st.histDraft ? st.histDraft.ex : []) : (w ? w.exercises : []);
+    const pickList = st.movs.filter(m => !m.archived && (st.pickMuscle === 'Tous' || this.group(m.muscle) === st.pickMuscle) && (st.pickType === 'Tous' || m.type === st.pickType) && (!q || this.norm(m.name + ' ' + m.muscle + ' ' + m.sec.join(' ')).includes(q))).map(m => { const added = tlist.some(e => e.name === m.name); return { name: m.name, muscle: m.muscle, type: m.type, added, notAdded: !added, toggle: () => this.pickToggle(m.name, added) }; });
+    const pickMuscles = GROUPS.map(c => ({ label: c, on: st.pickMuscle === c, off: st.pickMuscle !== c, pick: () => this.setState({ pickMuscle: c }) }));
+    const pickTypes = ['Tous'].concat(TYPES).map(c => ({ label: c, on: st.pickType === c, off: st.pickType !== c, pick: () => this.setState({ pickType: c }) }));
+
+    const titles = { home: w && !st.hideWorkout ? w.name : 'Journal muscu', historique: 'Historique', reglages: 'Réglages', routines: 'Routines', mouvements: 'Mouvements' };
+    const vt = { summary: 'Bravo', routineEdit: st.selRoutine >= 0 ? 'Modifier la routine' : 'Nouvelle routine', movement: 'Mouvement', movForm: f.idx >= 0 ? 'Modifier le mouvement' : 'Nouveau mouvement', historyDetail: "Détail de l'entraînement", historyEdit: "Éditer l'entraînement" };
+    const mm = Math.floor(st.rest / 60), ss = st.rest % 60;
+    const lastH = st.history[0];
+    return {
+      headerTitle: v ? vt[v] : titles[st.tab], showBack: !isHome && v !== 'summary', goBack: () => this.back(),
+      isHome, onWorkout, showGear: isHome || onWorkout, isSummary: v === 'summary', isHist: st.tab === 'historique' && !v, isHistDetail: v === 'historyDetail', isHistEdit: v === 'historyEdit',
+      isSettings: st.tab === 'reglages' && !v, isRoutines: st.tab === 'routines' && !v, isRoutineEdit: v === 'routineEdit',
+      isMovs: st.tab === 'mouvements' && !v, isMov: v === 'movement', isMovForm: v === 'movForm',
+      openHistory: () => this.nav({ tab: 'historique', view: null }), openSettings: () => this.nav({ tab: 'reglages', view: null }),
+      openMovs: () => this.nav({ tab: 'mouvements', view: null }), openRoutines: () => this.nav({ tab: 'routines', view: null }),
+      movCount: st.movs.length, routineCount: st.routines.length,
+      elapsed: w ? this.chrono(Date.now() - w.started) : '',
+      paused: isHome && !!w, pausedName: w ? w.name : '', resume: () => this.nav({ hideWorkout: false }),
+      resting: st.rest > 0 && !!w, restLabel: mm + ':' + String(ss).padStart(2, '0'),
+      restMinus: () => this.setState({ rest: Math.max(1, st.rest - 15) }), restPlus: () => this.setState({ rest: st.rest + 15 }), restSkip: () => { clearInterval(this.t); this.setState({ rest: 0 }); },
+      routines, noRoutine: st.routines.length === 0, hasRoutine: st.routines.length > 0, exercises, noExercise: !!w && w.exercises.length === 0, canFinish: !!w && w.exercises.length > 0,
+      movs, movsEmpty: movs.length === 0, chips, mov, form, rt, history, histEmpty: history.length === 0, hist, he,
+      movQuery: st.movQuery, setMovQuery: ev => this.setState({ movQuery: ev.target.value }),
+      hasLast: !!lastH, last: lastH ? { name: lastH.name, date: this.dl(lastH.start), dur: this.du(lastH.start, lastH.end), sets: nSets(lastH) } : { name: '', date: '', dur: '', sets: 0 },
+      summary: st.summary || { dur: '', sets: 0, vol: 0, volUnknown: false },
+      confirmEmpty: st.confirmEmpty, noConfirmEmpty: !st.confirmEmpty,
+      finishTry: () => { const ww = this.state.workout; if (ww.exercises.some(e => e.sets.some(x => x.done))) this.finish(); else this.setState({ confirmEmpty: true }); },
+      cancelEmpty: () => this.setState({ confirmEmpty: false }),
+      discardEmpty: () => { clearInterval(this.t); this.setState({ workout: null, rest: 0, restEdit: -1, hideWorkout: false, stack: [], confirmEmpty: false, tab: 'home', view: null }); this.say('Entraînement vide supprimé'); },
+      conflict: st.conflict, conflictClose: () => this.setState({ conflict: false }),
+      conflictResume: () => { this.setState({ conflict: false }); this.nav({ tab: 'home', view: null, hideWorkout: false }); },
+      bodyweight: st.bodyweight, setBodyweight: ev => this.setState({ bodyweight: ev.target.value }),
+      bwSaved: st.bwFlash, bwCls: st.bwFlash ? 'saved' : '',
+      bwFocus: () => { this.bwAtFocus = this.state.bodyweight; },
+      bwBlur: () => { if (this.state.bodyweight !== this.bwAtFocus && this.state.bodyweight !== '') { clearTimeout(this.bt); this.setState({ bwFlash: true }); this.bt = setTimeout(() => this.setState({ bwFlash: false }), 1600); } },
+      startFree: () => this.start(null), openLast: () => this.nav({ tab: 'historique', view: 'historyDetail', selHist: 0 }),
+      createRoutine: () => this.nav({ view: 'routineEdit', selRoutine: -1, draft: { name: '', ex: [] } }),
+      addExercise: () => this.openPicker('workout'),
+      saveWorkoutAsRoutine: () => this.asRoutine(w.name, this.fromWorkout(w)),
+      saveLastAsRoutine: () => { const h = this.state.history[0]; if (h) this.asRoutine(h.name, this.fromHistory(h)); },
+      finish: () => this.finish(), abandon: () => { clearInterval(this.t); this.setState({ workout: null, rest: 0, restEdit: -1, hideWorkout: false, stack: [] }); this.say('Entraînement abandonné'); },
+      goHome: () => this.setState({ tab: 'home', view: null, stack: [] }),
+      goHistory: () => this.setState({ tab: 'historique', view: null, stack: [{ tab: 'home', view: null, selMov: 0, selHist: 0, selRoutine: -1, hideWorkout: false }] }),
+      newMov: () => this.nav({ view: 'movForm', movForm: { idx: -1, name: '', muscle: '', sec: [], type: '', notes: '', notes2: '' } }),
+      exportJson: () => this.say('journal-muscu-2026-12-01.json exporté'), exportCsv: () => this.say('historique.csv exporté'),
+      importing: st.importing, notImporting: !st.importing, pickFile: () => this.setState({ importing: true }), cancelImport: () => this.setState({ importing: false }),
+      confirmImport: () => {
+        const movsL = this.clone(this.state.movs), rts = this.clone(this.state.routines);
+        if (!movsL.some(m => m.name === 'Développé incliné haltères')) movsL.push({ name: 'Développé incliné haltères', muscle: 'Pectoraux', sec: ['Épaules', 'Triceps'], type: 'Poids libre', notes: '', notes2: '', best: '—', hist: [] });
+        if (!rts.some(r => r.name === 'Push B')) rts.push({ name: 'Push B', ex: [{ name: 'Développé incliné haltères', rest: 120, sets: this.S(3, 24, 10, 8) }, { name: 'Dips', rest: 120, sets: this.S(3, 0, 10, 8) }] });
+        this.setState({ importing: false, movs: movsL, routines: rts }); this.say('Import réussi : Push B ajoutée aux routines');
+      },
+      copyPrompt: () => this.say('Prompt de format copié'),
+      picker: st.picker, closePicker: () => this.setState({ picker: false }), pickQuery: st.pickQuery, pickSearch: ev => this.setState({ pickQuery: ev.target.value }),
+      pickMuscles, pickTypes, pickList, pickEmpty: pickList.length === 0, pickCount: pickList.length + ' mouvement' + (pickList.length > 1 ? 's' : ''),
+      pickDone: st.pickAddedN ? 'Terminé · ' + st.pickAddedN + ' ajouté' + (st.pickAddedN > 1 ? 's' : '') : 'Fermer',
+      hasToast: !!st.toast, toast: st.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

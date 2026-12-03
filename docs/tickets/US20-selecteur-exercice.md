@@ -34,6 +34,14 @@ En tant qu'utilisateur, je veux une modale pour chercher, filtrer et ajouter plu
 ## Notes techniques
 src/ui (composant partagé). Utilisé par US16, US22, US35.
 
+> **Note du lot 3** : partir de `BottomSheet` (`src/ui`). Trois points :
+>
+> - **Bouton retour Android** : aujourd'hui il ne ferme pas une modale, il revient à la page précédente (pendant un entraînement, il quitte l'écran). À régler ici pour toutes les modales : à l'ouverture, ajouter une entrée d'historique sans changer l'adresse, fermer sur `popstate`, et faire `history.back()` quand on ferme par un bouton. Mettre l'aide dans `src/app/router/navigation.ts`, qui tient le rang des entrées, pas dans le composant.
+> - **Compteur « Terminé · 2 ajoutés »** : `BottomSheet` n'a pas de pied fixe ; lui ajouter une prop `footer`.
+> - **« Bouton bleu »** : le thème est neutre et n'a pas de bleu. Ajouter une variable `--jm-accent` dans `src/ui/theme.css` (modes clair et sombre) et sa paire de contraste dans `src/ui/theme.test.ts`, jamais une couleur en dur. Le prototype emploie ce bleu ailleurs (série validée US25, bandeau de repos US28, carte « En cours » US24) : le premier ticket qui en a besoin crée la variable, les suivants la réutilisent.
+>
+> Recherche et filtres : `TextField`, `Chip`, et la normalisation sans accents d'US09 (`src/lib`). Confirmation de retrait : `ConfirmDialog` avec `danger`.
+
 ## Comment tester
 - Tests unitaires attendus : filtres combinés, état Ajouter/Enlever.
 - Test e2e mobile attendu : ajout de 2 exercices puis Terminé.

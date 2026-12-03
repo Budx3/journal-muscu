@@ -29,6 +29,8 @@ En tant qu'utilisateur, je veux renseigner mon poids de corps dans les Réglages
 ## Notes techniques
 Tables settings et workouts. Décision B2.
 
+> **Note du lot 3** : section « Profil » à ajouter dans `src/app/SettingsPage.tsx`. Champ : `NumberField` (`mode="decimal"`, `suffix="kg"`) et la fonction de conversion de `src/lib` d'US25 (la créer ici si US42 passe avant). Retour visuel : `` <SavedFeedback savedAt={savedAt} message={`✓ Poids enregistré : ${kg} kg`}> ``, avec `savedAt = Date.now()` seulement après une écriture réussie et si la valeur a changé.
+
 ## Comment tester
 - Tests unitaires attendus : copie au lancement, non-rétroactivité.
 - Test e2e mobile attendu : saisie du poids puis démarrage.
