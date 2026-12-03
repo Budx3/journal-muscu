@@ -34,7 +34,7 @@ En tant qu'utilisateur, je veux importer un fichier JSON de Claude avec un aper�
 ## Notes techniques
 src/features/exchange, schémas Zod d'US05. Décision B4. Review à froid obligatoire.
 
-> **Note du lot 2** : le fichier cite les mouvements par `movementKey` : son schéma se construit avec les briques de `src/data/schemas.ts`, pas avec les schémas de table tels quels. `formatIssuePath()` donne le chemin au format attendu (`routines[0].exercises[2].restSec`). Toute écriture est revalidée par le garde d'écriture, et une erreur dans une transaction Dexie annule tout (tout ou rien). Écrire les entraînements importés au statut `termine` : un second entraînement en cours est refusé par l'index unique `&inProgressLock` (`ConstraintError`).
+> **Note du lot 2** : le fichier cite les mouvements par `movementKey` : son schéma se construit avec les briques de `src/data/schemas.ts`, pas avec les schémas de table tels quels. Les dates stockées sont exactement au format `toISOString()` (millisecondes, UTC) : normaliser celles du fichier (`new Date(x).toISOString()`) avant validation et avant de comparer les dates de début, sinon `…00Z` et `…00.000Z` passeraient pour deux entraînements différents. `formatIssuePath()` donne le chemin au format attendu (`routines[0].exercises[2].restSec`). Toute écriture est revalidée par le garde d'écriture, et une erreur dans une transaction Dexie annule tout (tout ou rien). Écrire les entraînements importés au statut `termine` : un second entraînement en cours est refusé par l'index unique `&inProgressLock` (`ConstraintError`).
 
 ## Comment tester
 - Tests unitaires attendus : validation (cas invalides), fusion (3 règles), transaction, aller-retour export/import.

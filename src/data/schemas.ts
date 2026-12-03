@@ -38,8 +38,12 @@ export type WorkoutStatus = (typeof WORKOUT_STATUSES)[number];
 
 /** Identifiant interne : UUID généré par l'app (crypto.randomUUID). */
 export const idSchema = z.uuid();
-/** Date et heure ISO 8601 en UTC (format de Date.toISOString()). */
-export const isoDateTimeSchema = z.iso.datetime();
+/**
+ * Date et heure ISO 8601 en UTC, exactement au format de Date.toISOString() :
+ * 2026-12-02T18:30:00.000Z. Une seule écriture possible par instant : les dates se comparent et se
+ * trient comme du texte, et un import reconnaît un entraînement déjà présent (US40).
+ */
+export const isoDateTimeSchema = z.iso.datetime({ precision: 3 });
 /** Clé de mouvement : minuscules, chiffres et tirets, sans accent (ex. developpe-couche-2). */
 export const movementKeySchema = z
   .string()

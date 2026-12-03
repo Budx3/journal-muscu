@@ -62,6 +62,8 @@ describe('movementSchema', () => {
     ['id qui n’est pas un UUID', { id: '42' }, 'id'],
     ['date sans fuseau UTC', { createdAt: '2026-11-30 17:00' }, 'createdAt'],
     ['date avec décalage horaire', { updatedAt: '2026-11-30T18:00:00+01:00' }, 'updatedAt'],
+    ['date sans millisecondes', { createdAt: '2026-11-30T17:00:00Z' }, 'createdAt'],
+    ['date en microsecondes', { createdAt: '2026-11-30T17:00:00.000000Z' }, 'createdAt'],
     ['photo qui n’est pas un Blob', { image: 'data:image/png;base64,xx' }, 'image'],
     ['archived non booléen', { archived: 'non' }, 'archived'],
   ])('refuse : %s', (_label, overrides, path) => {
