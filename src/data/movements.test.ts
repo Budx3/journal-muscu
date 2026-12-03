@@ -113,6 +113,8 @@ describe('updateMovement', () => {
     const created = await createMovement({ ...BENCH, image: new Blob(['x']) });
     const updated = await updateMovement(created.id, { image: undefined });
     expect(updated.image).toBeUndefined();
+    // Le champ disparaît de la ligne stockée, il ne reste pas à `undefined` (US14).
+    expect('image' in updated).toBe(false);
   });
 
   it('refuse une modification invalide et laisse le mouvement intact', async () => {

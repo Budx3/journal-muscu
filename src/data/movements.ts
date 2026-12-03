@@ -48,18 +48,25 @@ export function createMovement(input: NewMovement): Promise<Movement> {
   });
 }
 
-/** Modifie un mouvement. La clé ne change jamais, même si le nom change (B4). */
+/**
+ * Modifie un mouvement. La clé ne change jamais, même si le nom change (B4). Un champ facultatif
+ * passé à `undefined` est retiré (ex. `{ image: undefined }` retire la photo, US14).
+ */
 export function updateMovement(id: string, changes: MovementChanges): Promise<Movement> {
   return db.transaction('rw', db.movements, async () => {
     const current = await getOrThrow(id);
-    await db.movements.put({
+    const next: Record<string, unknown> = {
       ...current,
       ...changes,
       id: current.id,
       key: current.key,
       createdAt: current.createdAt,
       updatedAt: nowIso(),
-    });
+    };
+    for (const [field, value] of Object.entries(next)) {
+      if (value === undefined) delete next[field];
+    }
+    await db.movements.put(next as Movement);
     return getOrThrow(id);
   });
 }

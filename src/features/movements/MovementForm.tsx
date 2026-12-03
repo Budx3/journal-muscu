@@ -5,6 +5,7 @@ import { Chip } from '../../ui/Chip';
 import { TextArea } from '../../ui/TextArea';
 import { TextField } from '../../ui/TextField';
 import { MOVEMENT_TYPE_LABELS, MUSCLE_LABELS } from './labels';
+import { PhotoField } from './PhotoField';
 import {
   choosePrimary,
   toggleSecondary,
@@ -31,18 +32,19 @@ interface MovementFormProps {
   onSave: (input: MovementInput) => Promise<void>;
 }
 
-/** Formulaire d'un mouvement, pour la création (US11) et la modification (US12). */
+/** Formulaire d'un mouvement, pour la création (US11), la modification (US12) et la photo (US14). */
 export function MovementForm({ initialDraft, onSave }: MovementFormProps) {
   const [draft, setDraft] = useState(initialDraft);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
   // Bloque un second appui avant que l'écran ait été redessiné.
   const busy = useRef(false);
   const input = toMovementInput(draft);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!input || busy.current) return;
+    if (!input || busy.current || photoBusy) return;
     busy.current = true;
     setSaving(true);
     setFailed(false);
@@ -58,10 +60,11 @@ export function MovementForm({ initialDraft, onSave }: MovementFormProps) {
 
   return (
     <form onSubmit={(event) => void submit(event)} className="flex flex-col gap-4">
-      {/* La photo arrive avec US14. */}
-      <Button variant="secondaire" fullWidth disabled className="h-28 border-dashed">
-        + Ajouter une photo
-      </Button>
+      <PhotoField
+        image={draft.image}
+        onChange={(image) => setDraft((current) => ({ ...current, image }))}
+        onBusyChange={setPhotoBusy}
+      />
       <TextField
         label="Nom"
         value={draft.name}
@@ -116,7 +119,7 @@ export function MovementForm({ initialDraft, onSave }: MovementFormProps) {
           Enregistrement impossible. Réessaie.
         </p>
       )}
-      <Button type="submit" fullWidth disabled={!input || saving}>
+      <Button type="submit" fullWidth disabled={!input || saving || photoBusy}>
         Enregistrer le mouvement
       </Button>
       {!input && <p className="text-sm text-ink-muted">Nom, muscle principal et type requis</p>}

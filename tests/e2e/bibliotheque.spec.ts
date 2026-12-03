@@ -155,3 +155,124 @@ test.describe('Désactiver un mouvement (US13)', () => {
     await expect(row).not.toContainText('Désactivé');
   });
 });
+
+/** Photo de test d'environ 4 Mo, 4 000 × 3 000 px, générée dans le navigateur (JPEG). */
+async function makePhoto(page: Page): Promise<Buffer> {
+  const base64 = await page.evaluate(async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 4000;
+    canvas.height = 3000;
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('canvas indisponible');
+    const gradient = context.createLinearGradient(0, 0, 4000, 3000);
+    gradient.addColorStop(0, '#4a6b8a');
+    gradient.addColorStop(1, '#c9a46b');
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, 4000, 3000);
+    // Grain d'appareil photo : rend l'image difficile à compresser, comme une vraie photo.
+    const pixels = context.getImageData(0, 0, 4000, 3000);
+    let seed = 42;
+    for (let i = 0; i < pixels.data.length; i += 4) {
+      for (let c = 0; c < 3; c++) {
+        seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+        pixels.data[i + c] = (pixels.data[i + c] ?? 0) + ((seed >> 16) % 48) - 24;
+      }
+    }
+    context.putImageData(pixels, 0, 0);
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, 'image/jpeg', 0.92),
+    );
+    if (!blob) throw new Error('encodage impossible');
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(binary);
+  });
+  return Buffer.from(base64, 'base64');
+}
+
+/** Taille et format de la photo stockée pour un mouvement. */
+function storedImage(page: Page, name: string) {
+  return page.evaluate(
+    ({ dbName, movementName }) =>
+      new Promise<{ size: number; type: string } | null>((resolve, reject) => {
+        const request = indexedDB.open(dbName);
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const database = request.result;
+          const all = database.transaction('movements').objectStore('movements').getAll();
+          all.onsuccess = () => {
+            database.close();
+            const movement = (all.result as { name: string; image?: Blob }[]).find(
+              (m) => m.name === movementName,
+            );
+            resolve(
+              movement?.image ? { size: movement.image.size, type: movement.image.type } : null,
+            );
+          };
+        };
+      }),
+    { dbName: DB_NAME, movementName: name },
+  );
+}
+
+test.describe('Photo d’un mouvement (US14)', () => {
+  test('ajout d’une photo de 4 Mo, affichage hors ligne, puis retrait', async ({
+    page,
+    context,
+  }) => {
+    await page.goto('./#/mouvements/nouveau');
+    // Service worker actif : l'app se rouvre hors ligne.
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+
+    const photo = await makePhoto(page);
+    expect(photo.length).toBeGreaterThanOrEqual(4_000_000);
+
+    const name = 'Presse photo';
+    await page.getByRole('textbox', { name: 'Nom' }).fill(name);
+    const chip = (group: string, label: string) =>
+      page.getByRole('group', { name: group }).getByRole('button', { name: label, exact: true });
+    await chip('Muscle principal', 'Quadriceps').tap();
+    await chip('Type', 'Poids libre').tap();
+
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: '+ Ajouter une photo' }).tap();
+    await (await chooser).setFiles({ name: 'machine.jpg', mimeType: 'image/jpeg', buffer: photo });
+    await expect(page.getByRole('img', { name: 'Photo du mouvement' })).toBeVisible();
+    await page.getByRole('button', { name: 'Enregistrer le mouvement' }).tap();
+    await expect(page.getByText(`Mouvement « ${name} » créé`)).toBeVisible();
+
+    const stored = await storedImage(page, name);
+    expect(stored?.type).toBe('image/webp');
+    expect(stored?.size).toBeLessThan(300_000);
+
+    // Vignette dans la liste, image dans la fiche.
+    const row = page.getByRole('link', { name: new RegExp(`^${name}`) });
+    await expect(row.locator('img')).toBeVisible();
+    await row.click();
+    const image = page.getByRole('img', { name: `Photo : ${name}` });
+    await expect(image).toBeVisible();
+
+    // Hors ligne, la photo vient de la base locale.
+    await context.setOffline(true);
+    await page.reload();
+    await expect(image).toBeVisible();
+    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1024);
+    await context.setOffline(false);
+
+    await page.getByRole('button', { name: 'Modifier le mouvement' }).tap();
+    await page.getByRole('button', { name: 'Retirer la photo' }).tap();
+    await expect(page.getByRole('button', { name: '+ Ajouter une photo' })).toBeVisible();
+    await page.getByRole('button', { name: 'Enregistrer le mouvement' }).tap();
+    await expect(page.getByText('Mouvement mis à jour')).toBeVisible();
+    await expect(page.getByText('Image d’illustration')).toBeVisible();
+    await expect(image).toHaveCount(0);
+    expect(await storedImage(page, name)).toBeNull();
+  });
+});
