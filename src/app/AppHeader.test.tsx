@@ -33,7 +33,7 @@ describe('AppHeader', () => {
     ['/reglages', 'Réglages'],
     ['/reglages/mouvements', 'Mouvements'],
     ['/mouvements/nouveau', 'Nouveau mouvement'],
-    ['/routines/r1', 'Routine'],
+    ['/routines/r1', 'Modifier la routine'],
   ])('sur la sous-page %s : flèche retour et titre « %s », sans icônes', (path, title) => {
     renderHeader(path);
     expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument();

@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { WorkoutInProgressError } from '../data/errors';
 import { useLiveQuery } from '../data/useLiveQuery';
 import { getInProgressWorkout } from '../data/workouts';
+import { HomeRoutines } from '../features/routines/HomeRoutines';
 import { InProgressCard } from '../features/workout/InProgressCard';
 import { startFreeWorkout } from '../features/workout/startFreeWorkout';
 import { Button } from '../ui/Button';
 import { useToast } from '../ui/toast';
 import { navigate } from './router/navigation';
 
-/** Accueil : entraînement en cours et démarrage libre (US22) ; les routines arrivent en US15. */
+/** Accueil : entraînement en cours, démarrage libre (US22) et routines (US15). */
 export function HomePage() {
   const showToast = useToast();
   const inProgress = useLiveQuery(getInProgressWorkout);
@@ -37,7 +38,7 @@ export function HomePage() {
       <Button fullWidth disabled={starting} onClick={() => void startFree()}>
         Démarrer un entraînement libre
       </Button>
-      <p className="text-ink-muted">Tes routines apparaîtront ici.</p>
+      <HomeRoutines />
     </main>
   );
 }

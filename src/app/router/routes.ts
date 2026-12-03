@@ -111,7 +111,7 @@ export const ROUTES: readonly RouteDefinition[] = [
   {
     id: 'routine-detail',
     pattern: '/routines/:id',
-    title: 'Routine',
+    title: 'Modifier la routine',
     header: 'sous-page',
     parent: '/reglages/routines',
   },

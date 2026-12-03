@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { clearDatabase, plannedSet } from '../test/dataFixtures';
+import { clearDatabase, plannedSet, routineFixture, T0, T1 } from '../test/dataFixtures';
 import { db } from './db';
 import { RecordNotFoundError, ValidationError } from './errors';
 import { createMovement } from './movements';
@@ -81,12 +81,15 @@ describe('routines', () => {
     expect(await getRoutine(created.id)).toEqual(created);
   });
 
-  it('liste par nom et supprime', async () => {
-    const pull = await createRoutine({ name: 'Pull' });
-    await createRoutine({ name: 'Jambes' });
-    expect((await listRoutines()).map((routine) => routine.name)).toEqual(['Jambes', 'Pull']);
+  it('liste dans l’ordre de création et supprime', async () => {
+    const movementId = await benchId();
+    // Ni l'ordre alphabétique, ni l'ordre d'écriture : seule la date de création compte.
+    const later = routineFixture(movementId, { name: 'Bras', createdAt: T1 });
+    const first = routineFixture(movementId, { name: 'Pull', createdAt: T0 });
+    await db.routines.bulkAdd([later, first]);
+    expect((await listRoutines()).map((routine) => routine.name)).toEqual(['Pull', 'Bras']);
 
-    await deleteRoutine(pull.id);
-    expect((await listRoutines()).map((routine) => routine.name)).toEqual(['Jambes']);
+    await deleteRoutine(first.id);
+    expect((await listRoutines()).map((routine) => routine.name)).toEqual(['Bras']);
   });
 });

@@ -33,3 +33,6 @@ export function stepRest(seconds: number, direction: 'up' | 'down'): number {
   const step = stepDown(seconds);
   return clamp(Math.ceil(seconds / step) * step - step);
 }
+
+/** Repos d'un exercice ajouté à la main (entraînement ou routine) : 2:00. */
+export const DEFAULT_REST_SEC = 120;

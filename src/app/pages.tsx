@@ -2,6 +2,9 @@ import { EditMovementPage } from '../features/movements/EditMovementPage';
 import { MovementPage } from '../features/movements/MovementPage';
 import { MovementsPage } from '../features/movements/MovementsPage';
 import { NewMovementPage } from '../features/movements/NewMovementPage';
+import { EditRoutinePage } from '../features/routines/EditRoutinePage';
+import { NewRoutinePage } from '../features/routines/NewRoutinePage';
+import { RoutinesPage } from '../features/routines/RoutinesPage';
 import { WorkoutPage } from '../features/workout/WorkoutPage';
 import { EmptyState } from '../ui/EmptyState';
 import { ComponentsPage } from './ComponentsPage';
@@ -35,6 +38,12 @@ export function RoutePage({ match }: { match: RouteMatch }) {
       return <MovementPage id={match.params.id ?? ''} />;
     case 'mouvement-editer':
       return <EditMovementPage id={match.params.id ?? ''} />;
+    case 'reglages-routines':
+      return <RoutinesPage />;
+    case 'routine-nouvelle':
+      return <NewRoutinePage />;
+    case 'routine-detail':
+      return <EditRoutinePage id={match.params.id ?? ''} />;
     case 'composants':
       return <ComponentsPage />;
     default:

@@ -23,10 +23,10 @@ En tant qu'utilisateur, je veux voir mes routines sur l'accueil avec un bouton L
 - Écran de référence : docs/prototype.dc.html, écran « Accueil ».
 
 ## Critères d'acceptation
-- [ ] Étant donné 3 routines, alors 3 cartes s'affichent avec Lancer et ⋯.
-- [ ] Quand je choisis Supprimer puis confirme, alors la carte disparaît et l'historique est intact.
-- [ ] Étant donné aucune routine, alors l'état vide s'affiche.
-- [ ] Éditer ouvre l'éditeur de la routine.
+- [x] Étant donné 3 routines, alors 3 cartes s'affichent avec Lancer et ⋯.
+- [x] Quand je choisis Supprimer puis confirme, alors la carte disparaît et l'historique est intact.
+- [x] Étant donné aucune routine, alors l'état vide s'affiche.
+- [x] Éditer ouvre l'éditeur de la routine.
 
 ## Notes techniques
 src/features/routines. Table routines.

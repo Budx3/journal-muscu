@@ -1,10 +1,7 @@
 import type { Workout } from '../../data/schemas';
-import { stepRest } from '../../lib/restSteps';
+import { DEFAULT_REST_SEC, stepRest } from '../../lib/restSteps';
 
 /** Modifications des exercices d'un entraînement : fonctions pures, à écrire avec `updateWorkout`. */
-
-/** Repos d'un exercice ajouté à la main : 2:00, comme sur l'écran de référence. */
-export const DEFAULT_REST_SEC = 120;
 
 /** Ajoute un exercice à la fin, avec une série vide. Un mouvement n'apparaît qu'une fois. */
 export function addExercise(workout: Workout, movementId: string): Workout {
