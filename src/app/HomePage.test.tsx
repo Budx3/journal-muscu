@@ -21,9 +21,9 @@ const renderHome = () =>
 const startButton = () => screen.getByRole('button', { name: 'Démarrer un entraînement libre' });
 
 describe('HomePage', () => {
-  it('affiche un contenu provisoire sans titre (le titre est dans l’en-tête)', () => {
+  it('affiche les routines sous le démarrage libre, sans titre de page (US15)', async () => {
     renderHome();
-    expect(screen.getByRole('main')).toHaveTextContent('Tes routines apparaîtront ici.');
+    expect(await screen.findByText('Aucune routine enregistrée')).toBeInTheDocument();
     expect(screen.queryByRole('heading')).not.toBeInTheDocument();
   });
 

@@ -46,10 +46,10 @@ export function getRoutine(id: string): Promise<Routine | undefined> {
   return db.routines.get(id);
 }
 
-/** Routines triées par nom. */
+/** Routines dans l'ordre de création (US15) ; les dates ISO se trient comme du texte. */
 export async function listRoutines(): Promise<Routine[]> {
   const routines = await db.routines.toArray();
-  return routines.sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+  return routines.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
 /** Supprime une routine. Les entraînements lancés depuis elle restent intacts (copie, US23). */

@@ -1,4 +1,4 @@
-import { openModalEntry } from './navigation';
+import { navigateFromModal, openModalEntry } from './navigation';
 
 /** Attend l'événement popstate qui suit un retour dans l'historique. */
 function nextPopState(): Promise<void> {
@@ -80,6 +80,29 @@ describe('openModalEntry (US20, retour Android)', () => {
     const popped = nextPopState();
     second.release();
     await popped;
+    expect(modalDepth()).toBe(0);
+  });
+});
+
+describe('navigateFromModal (US15)', () => {
+  beforeEach(() => {
+    window.history.replaceState({ rang: 0 }, '', '#/composants');
+  });
+
+  it('la nouvelle page remplace l’entrée de la modale : un seul retour ramène en arrière', async () => {
+    const entry = openModalEntry(() => {});
+    const length = window.history.length;
+    const replaced = nextPopState();
+    navigateFromModal('/routines/r1');
+    await replaced;
+    entry.release();
+    expect(window.location.hash).toBe('#/routines/r1');
+    expect(window.history.length).toBe(length);
+
+    const popped = nextPopState();
+    window.history.back();
+    await popped;
+    expect(window.location.hash).toBe('#/composants');
     expect(modalDepth()).toBe(0);
   });
 });

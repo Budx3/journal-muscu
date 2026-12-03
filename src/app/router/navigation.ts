@@ -111,6 +111,16 @@ export function goBack(fallbackPath: string) {
   }
 }
 
+/**
+ * Va vers une page depuis une modale ouverte (menu ⋯, US15) : la nouvelle page prend la place de
+ * l'entrée de la modale. Avec `navigate`, cette entrée resterait derrière et le retour suivant ne
+ * ferait rien de visible. La modale doit se fermer dans la foulée.
+ */
+export function navigateFromModal(path: string) {
+  if (readModalDepth(window.history.state) > 0) window.location.replace(`#${path}`);
+  else navigate(path);
+}
+
 /** Entrée d'historique tenue par une modale ouverte. */
 export interface ModalEntry {
   /** Vrai si cette modale est celle du dessus (Échap ne ferme qu'elle). */
