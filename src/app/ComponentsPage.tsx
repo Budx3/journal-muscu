@@ -9,6 +9,7 @@ import { ExercisePicker } from '../ui/ExercisePicker';
 import { ListRow } from '../ui/ListRow';
 import { NumberField } from '../ui/NumberField';
 import { SavedFeedback } from '../ui/SavedFeedback';
+import { TextArea } from '../ui/TextArea';
 import { TextField } from '../ui/TextField';
 import { useToast } from '../ui/toast';
 
@@ -32,6 +33,8 @@ export function ComponentsPage() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [name, setName] = useState('');
   const [weight, setWeight] = useState('');
+  const [notes, setNotes] = useState('');
+  const [note, setNote] = useState('');
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [picked, setPicked] = useState<{ id: string; name: string }[]>([]);
@@ -79,6 +82,15 @@ export function ComponentsPage() {
           onChange={setWeight}
           suffix="kg"
           error={weight !== '' && !/^\d+([.,]\d+)?$/.test(weight) ? 'Nombre attendu' : undefined}
+        />
+        <TextArea label="Notes" value={notes} onChange={setNotes} />
+        <TextArea
+          label="Note discrète"
+          hideLabel
+          discreet
+          placeholder="Note pour l’exercice (une ligne, s’agrandit)"
+          value={note}
+          onChange={setNote}
         />
       </Demo>
 

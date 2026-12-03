@@ -22,9 +22,9 @@ En tant qu'utilisateur, je veux voir sur chaque ligne ce que j'ai fait à la mê
 - Seules les séries validées comptent ; l'entraînement en cours est ignoré.
 
 ## Critères d'acceptation
-- [ ] Étant donné un dernier entraînement avec 3 séries de développé couché, alors les lignes 1 à 3 affichent ces séries et la ligne 4 affiche « — ».
-- [ ] Étant donné un mouvement jamais réalisé, alors toutes les lignes affichent « — ».
-- [ ] La requête utilise l'index *movementIds.
+- [x] Étant donné un dernier entraînement avec 3 séries de développé couché, alors les lignes 1 à 3 affichent ces séries et la ligne 4 affiche « — ».
+- [x] Étant donné un mouvement jamais réalisé, alors toutes les lignes affichent « — ».
+- [x] La requête utilise l'index *movementIds.
 
 ## Notes techniques
 Table workouts (index *movementIds) en lecture. Décision A4.

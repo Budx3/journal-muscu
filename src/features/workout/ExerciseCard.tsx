@@ -1,0 +1,73 @@
+import { useCallback, useId } from 'react';
+import type { MovementType, Workout, WorkoutExercise } from '../../data/schemas';
+import { useLiveQuery } from '../../data/useLiveQuery';
+import { Button } from '../../ui/Button';
+import { Card } from '../../ui/Card';
+import { ExerciseNote } from './ExerciseNote';
+import { formatLastTime, getLastSets } from './lastTime';
+import { SetRow, SET_GRID } from './SetRow';
+import { addSet, removeSet, setNote, setSetField, toggleSet } from './sets';
+
+interface ExerciseCardProps {
+  exercise: WorkoutExercise;
+  name: string;
+  /** Type du mouvement, pour la colonne « Dernière fois » (US26) ; absent tant qu'il n'est pas lu. */
+  type: MovementType | undefined;
+  /** Écrit une modification de l'entraînement en base ; `false` si l'écriture a échoué. */
+  save: (change: (current: Workout) => Workout) => Promise<boolean>;
+}
+
+/** Carte d'un exercice de l'entraînement en cours (US25) : nom, note (US27), séries, ajout. */
+export function ExerciseCard({ exercise, name, type, save }: ExerciseCardProps) {
+  const headingId = useId();
+  const { movementId } = exercise;
+  const lastSets = useLiveQuery(useCallback(() => getLastSets(movementId), [movementId]));
+  const sets = [...exercise.sets].sort((a, b) => a.order - b.order);
+
+  return (
+    <Card>
+      <section aria-labelledby={headingId} className="flex flex-col gap-2">
+        <h2 id={headingId} className="font-semibold">
+          {name}
+        </h2>
+        <ExerciseNote
+          exerciseName={name}
+          initial={exercise.note}
+          onSave={(note) => save((current) => setNote(current, movementId, note))}
+        />
+        <div aria-hidden="true" className={`${SET_GRID} text-center text-xs text-ink-muted`}>
+          <span>#</span>
+          <span>Dernière fois</span>
+          <span>Kg</span>
+          <span>Reps</span>
+          <span>RPE</span>
+          <span>OK</span>
+          <span />
+        </div>
+        <ol aria-label={`Séries de ${name}`} className="flex flex-col gap-1">
+          {sets.map((set) => (
+            <SetRow
+              // Une ligne ajoutée ou supprimée renumérote les suivantes : on repart de la base.
+              key={`${sets.length}-${set.order}`}
+              set={set}
+              lastTime={type && lastSets ? formatLastTime(lastSets.value[set.order], type) : '—'}
+              onChange={(field, value) =>
+                save((current) => setSetField(current, movementId, set.order, field, value))
+              }
+              onToggle={() => save((current) => toggleSet(current, movementId, set.order))}
+              onRemove={() => save((current) => removeSet(current, movementId, set.order))}
+            />
+          ))}
+        </ol>
+        <Button
+          variant="secondaire"
+          fullWidth
+          className="border-dashed"
+          onClick={() => save((current) => addSet(current, movementId))}
+        >
+          + Ajouter une série
+        </Button>
+      </section>
+    </Card>
+  );
+}

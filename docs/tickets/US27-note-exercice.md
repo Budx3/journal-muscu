@@ -22,8 +22,8 @@ En tant qu'utilisateur, je veux écrire une note libre sur un exercice pendant l
 - La note s'affiche en italique dans le détail d'historique (US34).
 
 ## Critères d'acceptation
-- [ ] Quand je saisis une note et sors du champ, alors l'animation et le message s'affichent et la note est en base.
-- [ ] Quand je sors du champ sans changer la note, alors aucune animation.
+- [x] Quand je saisis une note et sors du champ, alors l'animation et le message s'affichent et la note est en base.
+- [x] Quand je sors du champ sans changer la note, alors aucune animation.
 - [ ] La note apparaît dans le détail de l'entraînement terminé.
 
 ## Notes techniques

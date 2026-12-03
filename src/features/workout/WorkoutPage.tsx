@@ -8,6 +8,7 @@ import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { ExercisePicker } from '../../ui/ExercisePicker';
 import { useToast } from '../../ui/toast';
+import { ExerciseCard } from './ExerciseCard';
 import { addExercise, hasValidatedSets, removeExercise } from './exercises';
 import { useWakeLock } from './useWakeLock';
 
@@ -33,15 +34,19 @@ function WorkoutScreen({ workout }: { workout: WorkoutRecord }) {
   const showToast = useToast();
   const [pickerOpen, setPickerOpen] = useState(false);
   const movements = useLiveQuery(allMovements);
-  const names = new Map(movements?.value.map((movement) => [movement.id, movement.name]));
+  const byId = new Map(movements?.value.map((movement) => [movement.id, movement]));
   const exercises = [...workout.exercises].sort((a, b) => a.order - b.order);
 
-  /** Chaque modification est écrite en base immédiatement. */
-  function save(change: (current: Workout) => Workout) {
-    updateWorkout(workout.id, change).catch((error: unknown) => {
-      console.error('Enregistrement de l’entraînement impossible', error);
-      showToast('Enregistrement impossible');
-    });
+  /** Chaque modification est écrite en base immédiatement ; `false` si l'écriture a échoué. */
+  function save(change: (current: Workout) => Workout): Promise<boolean> {
+    return updateWorkout(workout.id, change).then(
+      () => true,
+      (error: unknown) => {
+        console.error('Enregistrement de l’entraînement impossible', error);
+        showToast('Enregistrement impossible');
+        return false;
+      },
+    );
   }
 
   return (
@@ -54,9 +59,12 @@ function WorkoutScreen({ workout }: { workout: WorkoutRecord }) {
         <ul aria-label="Exercices" className="flex flex-col gap-3">
           {exercises.map((exercise) => (
             <li key={exercise.movementId}>
-              <Card>
-                <h2 className="font-semibold">{names.get(exercise.movementId)}</h2>
-              </Card>
+              <ExerciseCard
+                exercise={exercise}
+                name={byId.get(exercise.movementId)?.name ?? ''}
+                type={byId.get(exercise.movementId)?.type}
+                save={save}
+              />
             </li>
           ))}
         </ul>
