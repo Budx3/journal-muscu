@@ -100,6 +100,16 @@ export function addSet(workout: Workout, movementId: string): Workout {
   });
 }
 
+/** Note libre de l'exercice (US27). */
+export function setNote(workout: Workout, movementId: string, note: string): Workout {
+  return {
+    ...workout,
+    exercises: workout.exercises.map((exercise) =>
+      exercise.movementId === movementId ? { ...exercise, note } : exercise,
+    ),
+  };
+}
+
 /** Supprime une série ; les suivantes remontent d'un rang. */
 export function removeSet(workout: Workout, movementId: string, order: number): Workout {
   return changeExercise(workout, movementId, (sets) => sets.filter((set) => set.order !== order));

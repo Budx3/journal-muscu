@@ -37,12 +37,16 @@ function WorkoutScreen({ workout }: { workout: WorkoutRecord }) {
   const names = new Map(movements?.value.map((movement) => [movement.id, movement.name]));
   const exercises = [...workout.exercises].sort((a, b) => a.order - b.order);
 
-  /** Chaque modification est écrite en base immédiatement. */
-  function save(change: (current: Workout) => Workout) {
-    updateWorkout(workout.id, change).catch((error: unknown) => {
-      console.error('Enregistrement de l’entraînement impossible', error);
-      showToast('Enregistrement impossible');
-    });
+  /** Chaque modification est écrite en base immédiatement ; `false` si l'écriture a échoué. */
+  function save(change: (current: Workout) => Workout): Promise<boolean> {
+    return updateWorkout(workout.id, change).then(
+      () => true,
+      (error: unknown) => {
+        console.error('Enregistrement de l’entraînement impossible', error);
+        showToast('Enregistrement impossible');
+        return false;
+      },
+    );
   }
 
   return (
