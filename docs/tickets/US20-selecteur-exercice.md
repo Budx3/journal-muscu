@@ -30,6 +30,7 @@ En tant qu'utilisateur, je veux une modale pour chercher, filtrer et ajouter plu
 - [ ] Un exercice déjà présent affiche « Enlever ».
 - [ ] Un mouvement désactivé n'apparaît jamais.
 - [ ] Retirer un exercice avec des séries validées demande confirmation.
+- [ ] (reporté de US13) Étant donné un mouvement désactivé depuis sa fiche puis réactivé, alors il réapparaît dans le sélecteur.
 
 ## Notes techniques
 src/ui (composant partagé). Utilisé par US16, US22, US35.
@@ -46,6 +47,7 @@ src/ui (composant partagé). Utilisé par US16, US22, US35.
 - Tests unitaires attendus : filtres combinés, état Ajouter/Enlever.
 - Test e2e mobile attendu : ajout de 2 exercices puis Terminé.
 - Vérification manuelle sur téléphone : modale au doigt.
+- Reporté de US13 : test e2e « désactiver depuis la fiche puis vérifier l'absence dans le sélecteur », puis réactiver et vérifier le retour. Le filtre à utiliser est `listMovements({ includeArchived: false })` (`src/data/movements.ts`). Cocher ensuite les 2 critères « sélecteur » de US13.
 
 ## Questions ouvertes
 Aucune.

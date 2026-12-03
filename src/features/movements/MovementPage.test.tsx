@@ -1,8 +1,10 @@
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { db } from '../../data/db';
 import { saveWorkout, startWorkout } from '../../data/workouts';
 import { newId } from '../../lib/ids';
 import { clearDatabase, doneSet, movementFixture, workoutFixture } from '../../test/dataFixtures';
+import { ToastProvider } from '../../ui/ToastProvider';
 import { MovementPage } from './MovementPage';
 
 const bench = movementFixture({ setupNotes: 'Barre au 4e trou.', notes: '' });
@@ -22,7 +24,11 @@ async function addWorkout(day: number, load: number, reps: number) {
 }
 
 async function openPage(id: string = bench.id) {
-  render(<MovementPage id={id} />);
+  render(
+    <ToastProvider>
+      <MovementPage id={id} />
+    </ToastProvider>,
+  );
   await screen.findByText(/Historique|Mouvement introuvable/);
 }
 
@@ -40,7 +46,7 @@ describe('MovementPage (US10)', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Image d’illustration')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Modifier le mouvement' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Désactiver le mouvement' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Désactiver le mouvement' })).toBeEnabled();
   });
 
   it('affiche 3 réalisations, la plus récente en premier, et la meilleure série', async () => {
@@ -89,5 +95,30 @@ describe('MovementPage (US10)', () => {
   it('id inconnu : « Mouvement introuvable »', async () => {
     await openPage(newId());
     expect(screen.getByText('Mouvement introuvable')).toBeInTheDocument();
+  });
+});
+
+describe('Désactiver et réactiver (US13)', () => {
+  const MESSAGE = /^Désactivé : masqué du sélecteur d’exercice/;
+
+  it('bascule dans les deux sens, avec message et toast, sans rien supprimer', async () => {
+    await addWorkout(14, 60, 8);
+    await openPage();
+    const user = userEvent.setup();
+    expect(screen.queryByText(MESSAGE)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Désactiver le mouvement' }));
+    expect(await screen.findByText(MESSAGE)).toBeInTheDocument();
+    expect(screen.getByText('Mouvement désactivé')).toBeInTheDocument();
+    expect(await db.movements.get(bench.id)).toMatchObject({ archived: true, key: bench.key });
+    // L'historique de la fiche reste affiché.
+    expect(screen.getByText('Meilleure série : 8 × 60 kg')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Réactiver le mouvement' }));
+    expect(await screen.findByText('Mouvement réactivé')).toBeInTheDocument();
+    expect(screen.queryByText(MESSAGE)).not.toBeInTheDocument();
+    expect(await db.movements.get(bench.id)).toMatchObject({ archived: false });
+    expect(await db.movements.count()).toBe(1);
+    expect(await db.workouts.count()).toBe(1);
   });
 });

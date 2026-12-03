@@ -21,9 +21,9 @@ En tant qu'utilisateur, je veux modifier un mouvement existant, afin de garder m
 - Toast « Mouvement mis à jour » et retour à la fiche.
 
 ## Critères d'acceptation
-- [ ] Étant donné un mouvement renommé, alors sa clé est inchangée.
-- [ ] Étant donné un mouvement renommé et utilisé dans une routine, alors la routine affiche le nouveau nom.
-- [ ] Les champs sont pré-remplis à l'ouverture.
+- [x] Étant donné un mouvement renommé, alors sa clé est inchangée.
+- [ ] Étant donné un mouvement renommé et utilisé dans une routine, alors la routine affiche le nouveau nom. *(Écran vérifié dans US16 ; historique dans US34.)*
+- [x] Les champs sont pré-remplis à l'ouverture.
 
 ## Notes techniques
 Réutilise le formulaire d'US11. Table movements en écriture.

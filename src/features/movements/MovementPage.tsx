@@ -1,7 +1,7 @@
 import { useCallback, type ReactNode } from 'react';
 import { navigate } from '../../app/router/navigation';
 import { buildPath } from '../../app/router/routes';
-import { getMovement } from '../../data/movements';
+import { getMovement, updateMovement } from '../../data/movements';
 import type { Movement } from '../../data/schemas';
 import { useLiveQuery } from '../../data/useLiveQuery';
 import { listWorkoutsByMovement } from '../../data/workouts';
@@ -10,6 +10,7 @@ import { formatSingleSet, summarizeSets } from '../../lib/formatSet';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { EmptyState } from '../../ui/EmptyState';
+import { useToast } from '../../ui/toast';
 import { bestSet, listRealizations, type Realization } from './history';
 import { MOVEMENT_TYPE_LABELS, MUSCLE_LABELS } from './labels';
 import { MovementImage } from './MovementImage';
@@ -68,6 +69,33 @@ function History({ movement, realizations }: { movement: Movement; realizations:
   );
 }
 
+/** Désactiver ou réactiver (US13). Un mouvement n'est jamais supprimé (A1). */
+function ArchiveButton({ movement }: { movement: Movement }) {
+  const toast = useToast();
+
+  async function toggle() {
+    const archived = !movement.archived;
+    try {
+      await updateMovement(movement.id, { archived });
+      toast(archived ? 'Mouvement désactivé' : 'Mouvement réactivé');
+    } catch (error) {
+      console.error('Changement d’état du mouvement impossible', error);
+      toast('Enregistrement impossible. Réessaie.');
+    }
+  }
+
+  return (
+    <Button
+      variant={movement.archived ? 'secondaire' : 'discret'}
+      className={movement.archived ? '' : 'text-danger!'}
+      fullWidth
+      onClick={() => void toggle()}
+    >
+      {movement.archived ? 'Réactiver le mouvement' : 'Désactiver le mouvement'}
+    </Button>
+  );
+}
+
 /** Fiche d'un mouvement (US10). */
 export function MovementPage({ id }: { id: string }) {
   const query = useCallback(async () => {
@@ -100,6 +128,11 @@ export function MovementPage({ id }: { id: string }) {
         Principal : {MUSCLE_LABELS[movement.primaryMuscle]} · Secondaires : {secondary || 'aucun'} ·{' '}
         {MOVEMENT_TYPE_LABELS[movement.type]}
       </p>
+      {movement.archived && (
+        <p className="text-sm font-semibold text-warning">
+          Désactivé : masqué du sélecteur d’exercice, conservé dans l’historique et les routines.
+        </p>
+      )}
       <Notes title="Notes réglage" text={movement.setupNotes} />
       <Notes title="Notes" text={movement.notes} />
       <History movement={movement} realizations={realizations} />
@@ -110,10 +143,7 @@ export function MovementPage({ id }: { id: string }) {
       >
         Modifier le mouvement
       </Button>
-      {/* L'action arrive avec US13. */}
-      <Button variant="discret" fullWidth disabled>
-        {movement.archived ? 'Réactiver le mouvement' : 'Désactiver le mouvement'}
-      </Button>
+      <ArchiveButton movement={movement} />
     </main>
   );
 }

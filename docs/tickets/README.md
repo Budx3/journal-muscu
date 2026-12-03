@@ -15,7 +15,6 @@ Phrase de lancement (remplacer USxx et le nom de fichier) :
 
 ## Questions ouvertes à trancher
 
-- US13 : Confirmer la précision proposée (badge dans les routines).
 - US31 : Confirmer la précision proposée (volume délesté jamais négatif).
 - US40 : Que faire d'une movementKey inconnue (rejet du fichier proposé) ?
 - US43 : La liste exacte des mouvements est générée avec Claude et relue par l'utilisateur avant le merge.

@@ -22,21 +22,21 @@ En tant qu'utilisateur, je veux désactiver un mouvement que je ne fais plus, et
 - Toast « Mouvement désactivé » / « Mouvement réactivé ».
 
 ## Critères d'acceptation
-- [ ] Étant donné un mouvement désactivé, alors il n'apparaît pas dans le sélecteur d'exercice.
-- [ ] Étant donné un mouvement désactivé utilisé dans l'historique, alors l'historique l'affiche normalement.
-- [ ] Quand je réactive, alors il réapparaît dans le sélecteur.
-- [ ] Aucune action ne supprime un mouvement de la base.
+- [ ] Étant donné un mouvement désactivé, alors il n'apparaît pas dans le sélecteur d'exercice. *(Vérifié dans US20.)*
+- [ ] Étant donné un mouvement désactivé utilisé dans l'historique, alors l'historique l'affiche normalement. *(Vérifié dans US34.)*
+- [ ] Quand je réactive, alors il réapparaît dans le sélecteur. *(Vérifié dans US20.)*
+- [x] Aucune action ne supprime un mouvement de la base.
 
 ## Notes techniques
 Champ archived de movements. Décision A1.
 
 ## Comment tester
 - Tests unitaires attendus : filtre des mouvements actifs.
-- Test e2e mobile attendu : désactiver puis vérifier l'absence dans le sélecteur.
+- Test e2e mobile attendu : désactiver puis réactiver depuis la fiche, badge dans la liste. L'absence dans le sélecteur est testée dans US20, qui le crée.
 - Vérification manuelle sur téléphone : désactiver/réactiver depuis la fiche.
 
 ## Questions ouvertes
-Confirmer la précision proposée (badge dans les routines).
+Aucune. Précision confirmée : badge « désactivé » dans les routines, qui restent lançables (codé et testé dans US16 et US23).
 
 ## Règles de travail
 - Tu choisis l'architecture et les outils.
