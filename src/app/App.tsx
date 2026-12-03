@@ -5,6 +5,7 @@ import { RoutePage } from './pages';
 import { replace, useCurrentPath } from './router/navigation';
 import { matchRoute } from './router/routes';
 import { UpdatePrompt } from './UpdatePrompt';
+import { ToastProvider } from '../ui/ToastProvider';
 
 export function App() {
   const path = useCurrentPath();
@@ -16,7 +17,7 @@ export function App() {
   }, [match]);
 
   return (
-    <>
+    <ToastProvider>
       {match && (
         <>
           <AppHeader match={match} />
@@ -25,6 +26,6 @@ export function App() {
       )}
       <UpdatePrompt onWorkoutScreen={match?.route.id === 'entrainement'} />
       <DatabaseBanner />
-    </>
+    </ToastProvider>
   );
 }

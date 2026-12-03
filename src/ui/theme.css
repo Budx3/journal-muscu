@@ -1,0 +1,81 @@
+/*
+ * Thème neutre (US08). Toutes les couleurs de l'app viennent des variables --jm-* ci-dessous :
+ * changer une valeur ici change tous les composants qui l'utilisent, sans toucher aux écrans.
+ * Les couleurs par défaut de Tailwind sont retirées : seules ces variables existent.
+ * Contraste texte/fond ≥ 4,5:1 vérifié par src/ui/theme.test.ts (modes clair et sombre).
+ */
+:root {
+  color-scheme: light dark;
+  --jm-page: #f5f5f4;
+  --jm-surface: #ffffff;
+  --jm-surface-muted: #e7e5e4;
+  --jm-ink: #1c1917;
+  --jm-ink-muted: #57534e;
+  --jm-line: #a8a29e;
+  --jm-primary: #1c1917;
+  --jm-on-primary: #fafaf9;
+  --jm-danger: #b91c1c;
+  --jm-on-danger: #ffffff;
+  --jm-success: #15803d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --jm-page: #1c1917;
+    --jm-surface: #292524;
+    --jm-surface-muted: #44403c;
+    --jm-ink: #f5f5f4;
+    --jm-ink-muted: #a8a29e;
+    --jm-line: #78716c;
+    --jm-primary: #f5f5f4;
+    --jm-on-primary: #1c1917;
+    --jm-danger: #f87171;
+    --jm-on-danger: #1c1917;
+    --jm-success: #4ade80;
+  }
+}
+
+@theme {
+  --color-*: initial;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --animate-saved: jm-saved 1.5s ease-out forwards;
+
+  @keyframes jm-saved {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+}
+
+/* `inline` : les utilitaires (bg-primary…) pointent directement sur les variables --jm-*. */
+@theme inline {
+  --color-page: var(--jm-page);
+  --color-surface: var(--jm-surface);
+  --color-surface-muted: var(--jm-surface-muted);
+  --color-ink: var(--jm-ink);
+  --color-ink-muted: var(--jm-ink-muted);
+  --color-line: var(--jm-line);
+  --color-primary: var(--jm-primary);
+  --color-on-primary: var(--jm-on-primary);
+  --color-danger: var(--jm-danger);
+  --color-on-danger: var(--jm-on-danger);
+  --color-success: var(--jm-success);
+}
+
+@layer base {
+  body {
+    margin: 0;
+    background: var(--jm-page);
+    color: var(--jm-ink);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--jm-ink);
+    outline-offset: 2px;
+  }
+}

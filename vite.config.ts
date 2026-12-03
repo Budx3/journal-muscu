@@ -1,6 +1,7 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 /** Sous-chemin GitHub Pages : https://<pseudo>.github.io/journal-muscu/ */
@@ -15,6 +16,7 @@ export default defineConfig(({ command, isPreview }) => {
     base,
     plugins: [
       react(),
+      tailwindcss(),
       VitePWA({
         // Mode « prompt » : la nouvelle version attend l'accord de l'utilisateur (bandeau, US04).
         registerType: 'prompt',

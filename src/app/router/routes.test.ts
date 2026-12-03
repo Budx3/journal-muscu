@@ -27,12 +27,13 @@ describe('matchRoute', () => {
     ['/reglages/routines', 'reglages-routines'],
     ['/routines/nouvelle', 'routine-nouvelle'],
     ['/routines/r1', 'routine-detail'],
+    ['/composants', 'composants'],
   ])('%s correspond à la route %s', (path, id) => {
     expect(matchRoute(path)?.route.id).toBe(id);
   });
 
-  it('couvre les 13 routes de la spécification', () => {
-    expect(ROUTES).toHaveLength(13);
+  it('couvre les 13 routes de la spécification, plus la démonstration des composants', () => {
+    expect(ROUTES).toHaveLength(14);
   });
 
   it('extrait et décode les paramètres', () => {

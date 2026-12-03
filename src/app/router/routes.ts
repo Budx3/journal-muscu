@@ -21,7 +21,8 @@ export type RouteId =
   | 'mouvement-editer'
   | 'reglages-routines'
   | 'routine-nouvelle'
-  | 'routine-detail';
+  | 'routine-detail'
+  | 'composants';
 
 export interface RouteDefinition {
   id: RouteId;
@@ -113,6 +114,14 @@ export const ROUTES: readonly RouteDefinition[] = [
     title: 'Routine',
     header: 'sous-page',
     parent: '/reglages/routines',
+  },
+  // Démonstration des composants partagés (US08), reliée à aucun écran.
+  {
+    id: 'composants',
+    pattern: '/composants',
+    title: 'Composants',
+    header: 'sous-page',
+    parent: '/',
   },
 ];
 

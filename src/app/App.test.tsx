@@ -90,4 +90,26 @@ describe('App (navigation, US07)', () => {
     const section = screen.getByRole('region', { name: 'Sauvegarde' });
     expect(section).toHaveTextContent('Stockage protégé');
   });
+
+  it('la page de démonstration (US08) présente chaque composant partagé', async () => {
+    const user = userEvent.setup();
+    openAt('#/composants');
+    for (const section of [
+      'Boutons',
+      'Chips',
+      'Carte',
+      'Champs',
+      'Lignes de liste',
+      'État vide',
+      'Fenêtres et messages',
+      'Retour « enregistré »',
+    ]) {
+      expect(screen.getByRole('region', { name: section })).toBeInTheDocument();
+    }
+    expect(screen.getByRole('button', { name: 'Désactivé' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Afficher un toast' }));
+    expect(screen.getByText('Toast de démonstration')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Ouvrir la modale du bas' }));
+    expect(screen.getByRole('dialog', { name: 'Modale du bas' })).toBeInTheDocument();
+  });
 });
