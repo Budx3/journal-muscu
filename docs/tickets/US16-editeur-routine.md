@@ -27,6 +27,8 @@ En tant qu'utilisateur, je veux nommer une routine et y ajouter ou retirer des e
 - [ ] Un même mouvement ne peut pas être ajouté deux fois.
 - [ ] Étant donné une routine existante, quand j'appuie sur Supprimer la routine puis confirme, alors elle disparaît de l'accueil et les entraînements passés faits avec elle sont conservés.
 - [ ] Étant donné une routine ouverte dans l'éditeur, quand je retire un exercice puis quitte sans enregistrer, alors la routine en base est inchangée.
+- [ ] (reporté de US12) Étant donné un mouvement utilisé dans une routine puis renommé, alors la routine affiche le nouveau nom.
+- [ ] (reporté de US13) Étant donné un mouvement désactivé utilisé dans une routine, alors l'éditeur l'affiche avec le badge « désactivé ».
 
 ## Notes techniques
 src/features/routines. Table routines.
@@ -37,6 +39,7 @@ src/features/routines. Table routines.
 - Tests unitaires attendus : ajout/retrait, unicité.
 - Test e2e mobile attendu : création d'une routine de 2 exercices.
 - Vérification manuelle sur téléphone : éditeur sur le téléphone.
+- Reporté de US12 et US13 : tests des deux critères ci-dessus sur l'éditeur. Cocher ensuite le critère « routine » de US12.
 
 ## Questions ouvertes
 Aucune.

@@ -25,6 +25,8 @@ En tant qu'utilisateur, je veux voir le détail d'un entraînement, afin de revo
 - [ ] La note de l'exercice s'affiche sous son nom.
 - [ ] Les boutons Éditer et Enregistrer comme routine sont présents.
 - [ ] Quand j'appuie sur Enregistrer comme routine, alors l'éditeur de routine s'ouvre pré-rempli avec les exercices de cet entraînement (même conversion que US21).
+- [ ] (reporté de US13) Étant donné un mouvement désactivé, alors le détail d'un entraînement qui l'utilise l'affiche normalement.
+- [ ] (reporté de US12) Étant donné un mouvement renommé, alors le détail d'un entraînement passé affiche le nouveau nom.
 
 ## Notes techniques
 Table workouts en lecture.
@@ -33,6 +35,7 @@ Table workouts en lecture.
 - Tests unitaires attendus : formatage des séries.
 - Test e2e mobile attendu : ouverture d'un détail depuis la liste.
 - Vérification manuelle sur téléphone : —
+- Reporté de US12 et US13 : tests des deux critères ci-dessus sur l'écran de détail.
 
 ## Questions ouvertes
 Aucune.

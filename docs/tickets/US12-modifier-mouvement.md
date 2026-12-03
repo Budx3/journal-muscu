@@ -22,7 +22,7 @@ En tant qu'utilisateur, je veux modifier un mouvement existant, afin de garder m
 
 ## Critères d'acceptation
 - [ ] Étant donné un mouvement renommé, alors sa clé est inchangée.
-- [ ] Étant donné un mouvement renommé et utilisé dans une routine, alors la routine affiche le nouveau nom.
+- [ ] Étant donné un mouvement renommé et utilisé dans une routine, alors la routine affiche le nouveau nom. *(Écran vérifié dans US16 ; historique dans US34.)*
 - [ ] Les champs sont pré-remplis à l'ouverture.
 
 ## Notes techniques

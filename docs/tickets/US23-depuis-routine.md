@@ -24,6 +24,7 @@ En tant qu'utilisateur, je veux lancer une routine, afin d'avoir mes exercices e
 - [ ] Étant donné Push A (3 exercices), quand je lance, alors l'entraînement contient ces 3 exercices avec leurs séries prévues en grisé.
 - [ ] Quand je modifie Push A pendant l'entraînement, alors l'entraînement en cours ne change pas.
 - [ ] Le workout porte le routineId.
+- [ ] (reporté de US13) Étant donné une routine contenant un mouvement désactivé, quand je la lance, alors cet exercice est copié comme les autres.
 
 ## Notes techniques
 Tables routines (lecture) et workouts (écriture).
@@ -34,6 +35,7 @@ Tables routines (lecture) et workouts (écriture).
 - Tests unitaires attendus : copie routine → workout.
 - Test e2e mobile attendu : lancer Push A.
 - Vérification manuelle sur téléphone : —
+- Reporté de US13 : test unitaire de copie avec un mouvement désactivé (la routine reste lançable).
 
 ## Questions ouvertes
 Aucune.
