@@ -85,9 +85,10 @@ export async function openDatabase(
   for (let attempt = 1; attempt <= attempts; attempt++) {
     try {
       await database.open();
-      // Dexie enregistre la version N sous le numéro N × 10 dans IndexedDB ; s'il trouve une base
-      // plus récente, il l'ouvre quand même sans changer verno, d'où la lecture du numéro natif.
-      if (database.backendDB().version / 10 > database.codeVersion) {
+      // Dexie enregistre la version N sous un numéro natif de N × 10 à N × 10 + 9 : il ajoute 1 quand
+      // il complète seul un schéma (ex. index ajouté sans changer de version, 10 → 11). S'il trouve
+      // une base plus récente, il l'ouvre sans changer verno, d'où la lecture du numéro natif.
+      if (Math.floor(database.backendDB().version / 10) > database.codeVersion) {
         // Base déjà migrée par une version plus récente de l'app : cet ancien code ne doit pas
         // y écrire au format précédent.
         database.close({ disableAutoOpen: true });

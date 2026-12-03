@@ -107,6 +107,26 @@ describe('base locale au démarrage', () => {
     });
   });
 
+  it('reste ouverte quand Dexie a ajouté seul un index à la v1 (numéro natif 11)', async () => {
+    const name = `test-${newId()}`;
+    // Base v1 créée par un build antérieur, sans l'index inProgressLock.
+    const earlier = new JournalDb(name, [
+      {
+        version: 1,
+        stores: { ...MIGRATIONS[0]?.stores, workouts: 'id, status, startedAt, *movementIds' },
+      },
+    ]);
+    await earlier.open();
+    earlier.close();
+
+    const current = new JournalDb(name);
+    expect(await openDatabase(current)).toBe(true);
+    expect(current.backendDB().version).toBe(11);
+    expect(current.connectionStatus).toBe('ouverte');
+    expect(current.workouts.schema.idxByName.inProgressLock?.unique).toBe(true);
+    current.close();
+  });
+
   it('se ferme pour de bon quand une version plus récente migre la base ailleurs', async () => {
     const name = `test-${newId()}`;
     const current = new JournalDb(name);
