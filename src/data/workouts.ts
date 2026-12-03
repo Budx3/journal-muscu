@@ -61,6 +61,19 @@ export function saveWorkout(workout: Workout): Promise<WorkoutRecord> {
   return db.transaction('rw', [db.workouts, db.movements], async () => write(workout));
 }
 
+/**
+ * Modifie un entraînement : lecture, changement et écriture dans la même transaction, pour que deux
+ * saisies rapprochées ne s'écrasent pas. `change` doit être synchrone.
+ */
+export function updateWorkout(
+  id: string,
+  change: (workout: Workout) => Workout,
+): Promise<WorkoutRecord> {
+  return db.transaction('rw', [db.workouts, db.movements], async () =>
+    write(change(await getOrThrow(id))),
+  );
+}
+
 export function getWorkout(id: string): Promise<WorkoutRecord | undefined> {
   return db.workouts.get(id);
 }

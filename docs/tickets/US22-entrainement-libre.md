@@ -21,10 +21,10 @@ En tant qu'utilisateur, je veux démarrer un entraînement vide et ajouter mes e
 - Un seul entraînement en cours (US24).
 
 ## Critères d'acceptation
-- [ ] Quand j'appuie sur « Démarrer un entraînement libre », alors un workout en_cours est créé et l'écran d'entraînement s'ouvre.
-- [ ] Le bouton « + Ajouter un exercice » ouvre le sélecteur.
-- [ ] L'entraînement créé a pour début l'heure actuelle et apparaît dans la carte « En cours » de l'accueil.
-- [ ] Étant donné un entraînement libre juste démarré, quand je ferme l'app puis la rouvre, alors il est toujours là (écrit en base, pas gardé en mémoire).
+- [x] Quand j'appuie sur « Démarrer un entraînement libre », alors un workout en_cours est créé et l'écran d'entraînement s'ouvre.
+- [x] Le bouton « + Ajouter un exercice » ouvre le sélecteur.
+- [x] L'entraînement créé a pour début l'heure actuelle et apparaît dans la carte « En cours » de l'accueil.
+- [x] Étant donné un entraînement libre juste démarré, quand je ferme l'app puis la rouvre, alors il est toujours là (écrit en base, pas gardé en mémoire).
 
 ## Notes techniques
 src/features/workout. Table workouts.
