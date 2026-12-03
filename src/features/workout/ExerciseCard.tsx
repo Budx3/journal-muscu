@@ -4,7 +4,9 @@ import { useLiveQuery } from '../../data/useLiveQuery';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { ExerciseNote } from './ExerciseNote';
+import { stepExerciseRest } from './exercises';
 import { formatLastTime, getLastSets } from './lastTime';
+import { RestSetting } from './RestSetting';
 import { SetRow, SET_GRID } from './SetRow';
 import { addSet, removeSet, setNote, setSetField, toggleSet } from './sets';
 
@@ -19,7 +21,7 @@ interface ExerciseCardProps {
   onSetValidated: () => void;
 }
 
-/** Carte d'un exercice de l'entraînement en cours (US25) : nom, note (US27), séries, ajout. */
+/** Carte d’un exercice de l’entraînement en cours (US25) : nom, repos (US29), note (US27), séries. */
 export function ExerciseCard({ exercise, name, type, save, onSetValidated }: ExerciseCardProps) {
   const headingId = useId();
   const { movementId } = exercise;
@@ -29,9 +31,17 @@ export function ExerciseCard({ exercise, name, type, save, onSetValidated }: Exe
   return (
     <Card>
       <section aria-labelledby={headingId} className="flex flex-col gap-2">
-        <h2 id={headingId} className="font-semibold">
-          {name}
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id={headingId} className="font-semibold">
+            {name}
+          </h2>
+          <RestSetting
+            restSec={exercise.restSec}
+            onStep={(direction) =>
+              void save((current) => stepExerciseRest(current, movementId, direction))
+            }
+          />
+        </div>
         <ExerciseNote
           exerciseName={name}
           initial={exercise.note}

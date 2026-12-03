@@ -20,10 +20,10 @@ En tant qu'utilisateur, je veux ajuster le repos d'un exercice pendant l'entraî
 - Le nouveau repos s'applique au prochain minuteur de cet exercice ; la routine d'origine n'est pas modifiée.
 
 ## Critères d'acceptation
-- [ ] Étant donné 1:00, quand j'appuie sur +, alors 1:15 ; sur − depuis 1:00, alors 0:55.
-- [ ] Étant donné 3:00, quand j'appuie sur +, alors 4:00.
-- [ ] Le maximum est 10:00 et le minimum 0:05.
-- [ ] La routine d'origine garde son repos.
+- [x] Étant donné 1:00, quand j'appuie sur +, alors 1:15 ; sur − depuis 1:00, alors 0:55.
+- [x] Étant donné 3:00, quand j'appuie sur +, alors 4:00.
+- [x] Le maximum est 10:00 et le minimum 0:05.
+- [x] La routine d'origine garde son repos.
 
 ## Notes techniques
 Fonction de paliers partagée avec US18.
