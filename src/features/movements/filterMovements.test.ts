@@ -60,4 +60,30 @@ describe('filterMovements', () => {
     expect(filterMovements(all, 'epaules', 'epaules')).toEqual([raise]);
     expect(filterMovements(all, 'curl', 'dos')).toEqual([]);
   });
+
+  describe('filtre par type (US20)', () => {
+    const row = movementFixture({
+      name: 'Rowing barre',
+      primaryMuscle: 'dos',
+      secondaryMuscles: ['biceps'],
+      type: 'poids_libre',
+    });
+    const pullUp = movementFixture({
+      name: 'Traction',
+      primaryMuscle: 'dos',
+      secondaryMuscles: ['biceps'],
+      type: 'poids_du_corps',
+    });
+    const library = [...all, row, pullUp];
+
+    it('« dos » et Poids libre : seuls les mouvements de dos en poids libre', () => {
+      expect(filterMovements(library, 'dos', 'tous', 'poids_libre')).toEqual([row]);
+    });
+
+    it('type, groupe et recherche se combinent', () => {
+      expect(filterMovements(library, '', 'dos', 'poids_du_corps')).toEqual([pullUp]);
+      expect(filterMovements(library, 'traction', 'dos', 'poids_libre')).toEqual([]);
+      expect(filterMovements(library, '', 'tous', 'tous')).toEqual(library);
+    });
+  });
 });

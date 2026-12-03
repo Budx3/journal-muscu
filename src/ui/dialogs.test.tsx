@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { BottomSheet } from './BottomSheet';
@@ -55,6 +55,53 @@ describe('BottomSheet', () => {
     await userEvent.type(input, 'abc');
     expect(input).toHaveFocus();
     expect(input).toHaveValue('abc');
+  });
+});
+
+describe('BottomSheet : pied et retour Android (US20)', () => {
+  it('affiche un pied fixe hors de la zone qui défile', async () => {
+    render(
+      <BottomSheet open title="Ajouter" onClose={() => {}} footer={<button>Terminé</button>}>
+        <p>Liste</p>
+      </BottomSheet>,
+    );
+    const footer = screen.getByRole('button', { name: 'Terminé' }).parentElement;
+    expect(footer).not.toContainElement(screen.getByText('Liste'));
+    expect(screen.getByText('Liste').parentElement).toHaveClass('overflow-y-auto');
+  });
+
+  it('le retour du téléphone ferme la modale sans quitter la page', async () => {
+    window.history.replaceState({ rang: 0 }, '', '#/entrainement');
+    render(<SheetDemo />);
+    await userEvent.click(screen.getByRole('button', { name: 'Ouvrir' }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    window.history.back();
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(window.location.hash).toBe('#/entrainement');
+  });
+
+  it('Échap ne ferme que la confirmation ouverte par-dessus la modale du bas', async () => {
+    const onCloseSheet = vi.fn();
+    const onCancel = vi.fn();
+    render(
+      <>
+        <BottomSheet open title="Ajouter" onClose={onCloseSheet}>
+          x
+        </BottomSheet>
+        <ConfirmDialog
+          open
+          title="Retirer ?"
+          message="Séries validées."
+          confirmLabel="Retirer"
+          onConfirm={() => {}}
+          onCancel={onCancel}
+        />
+      </>,
+    );
+    await userEvent.keyboard('{Escape}');
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(onCloseSheet).not.toHaveBeenCalled();
   });
 });
 

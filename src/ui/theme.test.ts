@@ -48,6 +48,7 @@ const PAIRS: [text: string, background: string][] = [
   ['warning', 'surface-muted'],
   ['warning', 'page'],
   ['page', 'ink'],
+  ['on-accent', 'accent'],
 ];
 
 describe('thème neutre', () => {
