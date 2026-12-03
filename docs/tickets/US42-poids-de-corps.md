@@ -22,9 +22,9 @@ En tant qu'utilisateur, je veux renseigner mon poids de corps dans les Réglages
 - Écran de référence : docs/prototype.dc.html, écran « Réglages », section Profil.
 
 ## Critères d'acceptation
-- [ ] Quand je saisis 78 et sors du champ, alors le message s'affiche et settings.bodyweightKg vaut 78.
-- [ ] Quand je démarre un entraînement, alors son bodyweightKg vaut 78.
-- [ ] Quand je passe à 80 ensuite, alors l'entraînement déjà démarré garde 78.
+- [x] Quand je saisis 78 et sors du champ, alors le message s'affiche et settings.bodyweightKg vaut 78.
+- [x] Quand je démarre un entraînement, alors son bodyweightKg vaut 78.
+- [x] Quand je passe à 80 ensuite, alors l'entraînement déjà démarré garde 78.
 
 ## Notes techniques
 Tables settings et workouts. Décision B2.

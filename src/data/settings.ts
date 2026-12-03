@@ -16,6 +16,8 @@ export function updateSettings(changes: SettingsChanges): Promise<Settings> {
   return db.transaction('rw', db.settings, async () => {
     const current = (await db.settings.get(SETTINGS_ID)) ?? DEFAULT_SETTINGS;
     const next: Settings = { ...current, ...changes, id: SETTINGS_ID, unit: 'kg' };
+    // Poids effacé (US42) : la clé disparaît au lieu de rester à `undefined`.
+    if (next.bodyweightKg === undefined) delete next.bodyweightKg;
     await db.settings.put(next);
     return next;
   });

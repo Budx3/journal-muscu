@@ -1,11 +1,18 @@
 import { Card } from '../ui/Card';
 import { ListRow } from '../ui/ListRow';
+import { BodyweightField } from './BodyweightField';
 import { StorageStatus } from './StorageStatus';
 
-/** Réglages (US07) : accès aux mouvements et aux routines, état du stockage (US06). */
+/** Réglages (US07) : profil (US42), mouvements, routines et état du stockage (US06). */
 export function SettingsPage() {
   return (
     <main className="flex flex-col gap-6 p-4">
+      <section aria-labelledby="reglages-profil" className="flex flex-col gap-2">
+        <h2 id="reglages-profil" className="px-1 text-sm font-semibold text-ink-muted">
+          Profil
+        </h2>
+        <BodyweightField />
+      </section>
       <nav aria-label="Réglages">
         <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
           <li>

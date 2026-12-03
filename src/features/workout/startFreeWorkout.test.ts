@@ -2,6 +2,7 @@
 import { db } from '../../data/db';
 import { WorkoutInProgressError } from '../../data/errors';
 import { createMovement } from '../../data/movements';
+import { updateSettings } from '../../data/settings';
 import { getInProgressWorkout, updateWorkout } from '../../data/workouts';
 import { clearDatabase, T0 } from '../../test/dataFixtures';
 import { addExercise } from './exercises';
@@ -10,6 +11,26 @@ import { startFreeWorkout } from './startFreeWorkout';
 beforeEach(clearDatabase);
 afterEach(() => {
   vi.useRealTimers();
+});
+
+describe('poids de corps (US42)', () => {
+  it('copie le poids des réglages au démarrage', async () => {
+    await updateSettings({ bodyweightKg: 78 });
+    await startFreeWorkout();
+    expect((await getInProgressWorkout())?.bodyweightKg).toBe(78);
+  });
+
+  it('sans poids renseigné, l’entraînement n’en porte pas', async () => {
+    await startFreeWorkout();
+    expect(await getInProgressWorkout()).not.toHaveProperty('bodyweightKg');
+  });
+
+  it('changer le poids ensuite ne change pas l’entraînement déjà démarré', async () => {
+    await updateSettings({ bodyweightKg: 78 });
+    await startFreeWorkout();
+    await updateSettings({ bodyweightKg: 80 });
+    expect((await getInProgressWorkout())?.bodyweightKg).toBe(78);
+  });
 });
 
 describe('startFreeWorkout (US22)', () => {
