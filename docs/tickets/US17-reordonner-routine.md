@@ -13,7 +13,7 @@ En tant qu'utilisateur, je veux déplacer un exercice en le faisant glisser par 
 
 ## Périmètre
 - Inclus : poignée ⋮⋮ sur chaque exercice, glisser-déposer tactile et souris, mise à jour des numéros.
-- Hors périmètre : réordonner pendant l'entraînement (après le MVP).
+- Hors périmètre : réordonner pendant l'entraînement (après le MVP, [US44](US44-reordonner-entrainement.md), qui reprend le même principe).
 
 ## Spécifications
 - Le glissement démarre seulement depuis la poignée ; ailleurs, la page défile normalement.
