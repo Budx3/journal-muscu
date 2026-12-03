@@ -5,6 +5,7 @@ import { Card } from '../ui/Card';
 import { Chip } from '../ui/Chip';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { EmptyState } from '../ui/EmptyState';
+import { ExercisePicker } from '../ui/ExercisePicker';
 import { ListRow } from '../ui/ListRow';
 import { NumberField } from '../ui/NumberField';
 import { SavedFeedback } from '../ui/SavedFeedback';
@@ -32,6 +33,9 @@ export function ComponentsPage() {
   const [name, setName] = useState('');
   const [weight, setWeight] = useState('');
   const [savedAt, setSavedAt] = useState<number | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [picked, setPicked] = useState<{ id: string; name: string }[]>([]);
+  const [validatedSets, setValidatedSets] = useState(false);
 
   return (
     <main className="flex flex-col gap-8 p-4 pb-24">
@@ -120,6 +124,28 @@ export function ComponentsPage() {
         </div>
       </Demo>
 
+      <Demo title="Sélecteur d’exercice">
+        <label className="flex min-h-11 items-center gap-3">
+          <input
+            type="checkbox"
+            checked={validatedSets}
+            onChange={(event) => setValidatedSets(event.target.checked)}
+            className="size-5"
+          />
+          Simuler des séries validées
+        </label>
+        <Button variant="secondaire" onClick={() => setPickerOpen(true)}>
+          + Ajouter un exercice
+        </Button>
+        {picked.length > 0 && (
+          <ul aria-label="Exercices choisis" className="list-disc pl-6">
+            {picked.map((exercise) => (
+              <li key={exercise.id}>{exercise.name}</li>
+            ))}
+          </ul>
+        )}
+      </Demo>
+
       <Demo title="Retour « enregistré »">
         <SavedFeedback savedAt={savedAt}>
           <Card>
@@ -136,6 +162,20 @@ export function ComponentsPage() {
           Valider
         </Button>
       </BottomSheet>
+
+      <ExercisePicker
+        open={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        target="entrainement"
+        selectedIds={picked.map((exercise) => exercise.id)}
+        onAdd={(movement) =>
+          setPicked((list) => [...list, { id: movement.id, name: movement.name }])
+        }
+        onRemove={(movementId) =>
+          setPicked((list) => list.filter((exercise) => exercise.id !== movementId))
+        }
+        hasValidatedSets={() => validatedSets}
+      />
 
       <ConfirmDialog
         open={confirmOpen}

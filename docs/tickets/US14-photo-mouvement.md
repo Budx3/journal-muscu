@@ -22,10 +22,10 @@ En tant qu'utilisateur, je veux prendre ou choisir une photo pour un mouvement, 
 - Si la compression échoue, message clair et mouvement enregistré sans photo.
 
 ## Critères d'acceptation
-- [ ] Étant donné une photo de 4 Mo, quand je l'ajoute, alors l'image stockée fait moins de 300 Ko.
+- [x] Étant donné une photo de 4 Mo, quand je l'ajoute, alors l'image stockée fait moins de 300 Ko.
 - [ ] Sur Android, le choix propose l'appareil photo et la galerie.
-- [ ] La photo s'affiche hors ligne.
-- [ ] Je peux remplacer ou retirer la photo.
+- [x] La photo s'affiche hors ligne.
+- [x] Je peux remplacer ou retirer la photo.
 
 ## Notes techniques
 src/features/movements, src/lib (compression). Table movements (image).

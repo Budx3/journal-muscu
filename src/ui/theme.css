@@ -18,6 +18,9 @@
   --jm-on-danger: #ffffff;
   --jm-success: #15803d;
   --jm-warning: #92400e;
+  /* Bleu d'accent (US20) : bouton « Enlever » ; repris par la série validée, le repos… */
+  --jm-accent: #1d4ed8;
+  --jm-on-accent: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -34,6 +37,8 @@
     --jm-on-danger: #1c1917;
     --jm-success: #4ade80;
     --jm-warning: #fbbf24;
+    --jm-accent: #60a5fa;
+    --jm-on-accent: #1c1917;
   }
 }
 
@@ -41,6 +46,7 @@
   --color-*: initial;
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --animate-saved: jm-saved 1.5s ease-out forwards;
+  --animate-pop: jm-pop 0.35s ease-out;
 
   @keyframes jm-saved {
     from {
@@ -48,6 +54,19 @@
     }
     to {
       opacity: 0;
+    }
+  }
+
+  /* Petit rebond d'un bouton qui change d'état (« Ajouter » → « Enlever », US20). */
+  @keyframes jm-pop {
+    0% {
+      transform: scale(0.85);
+    }
+    60% {
+      transform: scale(1.06);
+    }
+    100% {
+      transform: scale(1);
     }
   }
 }
@@ -66,6 +85,8 @@
   --color-on-danger: var(--jm-on-danger);
   --color-success: var(--jm-success);
   --color-warning: var(--jm-warning);
+  --color-accent: var(--jm-accent);
+  --color-on-accent: var(--jm-on-accent);
 }
 
 @layer base {

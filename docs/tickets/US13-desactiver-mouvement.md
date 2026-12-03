@@ -22,9 +22,9 @@ En tant qu'utilisateur, je veux désactiver un mouvement que je ne fais plus, et
 - Toast « Mouvement désactivé » / « Mouvement réactivé ».
 
 ## Critères d'acceptation
-- [ ] Étant donné un mouvement désactivé, alors il n'apparaît pas dans le sélecteur d'exercice. *(Vérifié dans US20.)*
+- [x] Étant donné un mouvement désactivé, alors il n'apparaît pas dans le sélecteur d'exercice. *(Vérifié dans US20.)*
 - [ ] Étant donné un mouvement désactivé utilisé dans l'historique, alors l'historique l'affiche normalement. *(Vérifié dans US34.)*
-- [ ] Quand je réactive, alors il réapparaît dans le sélecteur. *(Vérifié dans US20.)*
+- [x] Quand je réactive, alors il réapparaît dans le sélecteur. *(Vérifié dans US20.)*
 - [x] Aucune action ne supprime un mouvement de la base.
 
 ## Notes techniques

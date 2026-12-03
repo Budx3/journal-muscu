@@ -10,6 +10,8 @@ import { pathFromHash } from './routes';
  */
 interface NavigationState {
   rang: number;
+  /** Entrée ajoutée par une modale ouverte (US20) : 1 pour la première, 2 au-dessus… */
+  modale?: number;
 }
 
 function readRank(state: unknown): number | null {
@@ -18,6 +20,15 @@ function readRank(state: unknown): number | null {
     if (typeof rank === 'number') return rank;
   }
   return null;
+}
+
+/** Profondeur de modale de l'entrée courante : 0 quand aucune modale n'a ajouté cette entrée. */
+function readModalDepth(state: unknown): number {
+  if (typeof state === 'object' && state !== null && 'modale' in state) {
+    const depth = (state as NavigationState).modale;
+    if (typeof depth === 'number') return depth;
+  }
+  return 0;
 }
 
 const listeners = new Set<() => void>();
@@ -98,4 +109,70 @@ export function goBack(fallbackPath: string) {
   } else {
     replace(fallbackPath);
   }
+}
+
+/** Entrée d'historique tenue par une modale ouverte. */
+export interface ModalEntry {
+  /** Vrai si cette modale est celle du dessus (Échap ne ferme qu'elle). */
+  isTop: () => boolean;
+  /** À appeler quand la modale se ferme : retire son entrée si elle est encore là. */
+  release: () => void;
+}
+
+/** Retour différé d'une modale qui vient de se fermer ; `keep` est la profondeur à retrouver. */
+let pendingBack: { keep: number; timer: ReturnType<typeof setTimeout> } | null = null;
+
+/**
+ * Bouton retour Android et modales (US20). À l'ouverture, ajoute une entrée d'historique sans
+ * changer l'adresse : le retour Android ferme alors la modale (`onBack`) au lieu de quitter la page.
+ * Fermer par un bouton appelle `release`, qui fait `history.back()` pour retirer l'entrée.
+ *
+ * Le retour est différé d'un instant : une modale rouverte aussitôt (double montage de React en
+ * développement) reprend son entrée au lieu d'en empiler une nouvelle.
+ */
+export function openModalEntry(onBack: () => void): ModalEntry {
+  const current = readModalDepth(window.history.state);
+  let depth: number;
+  if (pendingBack) {
+    // Une modale vient de se fermer et son retour n'a pas encore eu lieu : la nouvelle reprend
+    // l'entrée courante au lieu d'empiler. (Si plusieurs modales se sont fermées d'un coup, des
+    // entrées sans modale restent derrière : cas rare, sans autre effet qu'un retour à vide.)
+    clearTimeout(pendingBack.timer);
+    depth = pendingBack.keep + 1;
+    pendingBack = null;
+    if (depth !== current) {
+      const rang = readRank(window.history.state) ?? currentRank;
+      window.history.replaceState({ rang, modale: depth } satisfies NavigationState, '');
+    }
+  } else {
+    depth = current + 1;
+    const rang = readRank(window.history.state) ?? currentRank;
+    window.history.pushState({ rang, modale: depth } satisfies NavigationState, '');
+  }
+
+  const onPopState = () => {
+    if (readModalDepth(window.history.state) < depth) {
+      window.removeEventListener('popstate', onPopState);
+      onBack();
+    }
+  };
+  window.addEventListener('popstate', onPopState);
+
+  return {
+    isTop: () => readModalDepth(window.history.state) === depth,
+    release: () => {
+      window.removeEventListener('popstate', onPopState);
+      if (readModalDepth(window.history.state) < depth) return;
+      const keep = Math.min(depth - 1, pendingBack?.keep ?? depth - 1);
+      if (pendingBack) clearTimeout(pendingBack.timer);
+      pendingBack = {
+        keep,
+        timer: setTimeout(() => {
+          pendingBack = null;
+          const steps = readModalDepth(window.history.state) - keep;
+          if (steps > 0) window.history.go(-steps);
+        }, 0),
+      };
+    },
+  };
 }

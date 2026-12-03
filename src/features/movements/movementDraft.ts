@@ -9,6 +9,8 @@ export interface MovementDraft {
   type?: MovementType;
   setupNotes: string;
   notes: string;
+  /** Photo déjà compressée (US14). */
+  image?: Blob;
 }
 
 export const EMPTY_DRAFT: MovementDraft = {
@@ -19,8 +21,8 @@ export const EMPTY_DRAFT: MovementDraft = {
 };
 
 export function draftFromMovement(movement: Movement): MovementDraft {
-  const { name, primaryMuscle, secondaryMuscles, type, setupNotes, notes } = movement;
-  return { name, primaryMuscle, secondaryMuscles, type, setupNotes, notes };
+  const { name, primaryMuscle, secondaryMuscles, type, setupNotes, notes, image } = movement;
+  return { name, primaryMuscle, secondaryMuscles, type, setupNotes, notes, image };
 }
 
 /** Choisit le muscle principal, qui ne peut pas rester aussi secondaire. */
@@ -40,12 +42,23 @@ export function toggleSecondary(draft: MovementDraft, muscle: Muscle): MovementD
   return { ...draft, secondaryMuscles };
 }
 
-/** Données à enregistrer, ou `null` tant que le nom, le muscle principal ou le type manque. */
+/**
+ * Données à enregistrer, ou `null` tant que le nom, le muscle principal ou le type manque.
+ * `image` vaut toujours une clé : `undefined` retire la photo à la modification (US14).
+ */
 export function toMovementInput(draft: MovementDraft) {
   const name = draft.name.trim();
-  const { primaryMuscle, type, secondaryMuscles, setupNotes, notes } = draft;
+  const { primaryMuscle, type, secondaryMuscles, setupNotes, notes, image } = draft;
   if (!name || !primaryMuscle || !type) return null;
-  return { name, primaryMuscle, type, secondaryMuscles, setupNotes, notes } satisfies NewMovement;
+  return {
+    name,
+    primaryMuscle,
+    type,
+    secondaryMuscles,
+    setupNotes,
+    notes,
+    image,
+  } satisfies NewMovement;
 }
 
 export type MovementInput = NonNullable<ReturnType<typeof toMovementInput>>;

@@ -1,0 +1,85 @@
+import { openModalEntry } from './navigation';
+
+/** Attend l'événement popstate qui suit un retour dans l'historique. */
+function nextPopState(): Promise<void> {
+  return new Promise((resolve) =>
+    window.addEventListener('popstate', () => resolve(), { once: true }),
+  );
+}
+
+const modalDepth = () => (window.history.state as { modale?: number } | null)?.modale ?? 0;
+
+describe('openModalEntry (US20, retour Android)', () => {
+  beforeEach(() => {
+    window.history.replaceState({ rang: 0 }, '', '#/composants');
+  });
+
+  it('ajoute une entrée sans changer l’adresse', () => {
+    const length = window.history.length;
+    const entry = openModalEntry(() => {});
+    expect(window.history.length).toBe(length + 1);
+    expect(window.location.hash).toBe('#/composants');
+    expect(modalDepth()).toBe(1);
+    expect(entry.isTop()).toBe(true);
+    entry.release();
+  });
+
+  it('le retour ferme la modale et reste sur la page', async () => {
+    const onBack = vi.fn();
+    openModalEntry(onBack);
+    const popped = nextPopState();
+    window.history.back();
+    await popped;
+    expect(onBack).toHaveBeenCalledTimes(1);
+    expect(window.location.hash).toBe('#/composants');
+    expect(modalDepth()).toBe(0);
+  });
+
+  it('fermer par un bouton retire l’entrée de la modale', async () => {
+    const onBack = vi.fn();
+    const entry = openModalEntry(onBack);
+    const popped = nextPopState();
+    entry.release();
+    await popped;
+    expect(modalDepth()).toBe(0);
+    expect(onBack).not.toHaveBeenCalled();
+  });
+
+  it('modales empilées : le retour ne ferme que celle du dessus', async () => {
+    const closeSheet = vi.fn();
+    const closeConfirm = vi.fn();
+    const sheet = openModalEntry(closeSheet);
+    const confirm = openModalEntry(closeConfirm);
+    expect(sheet.isTop()).toBe(false);
+    expect(confirm.isTop()).toBe(true);
+
+    const popped = nextPopState();
+    window.history.back();
+    await popped;
+    expect(closeConfirm).toHaveBeenCalledTimes(1);
+    expect(closeSheet).not.toHaveBeenCalled();
+    expect(sheet.isTop()).toBe(true);
+
+    const poppedAgain = nextPopState();
+    sheet.release();
+    await poppedAgain;
+    expect(modalDepth()).toBe(0);
+  });
+
+  it('modale refermée puis rouverte aussitôt : elle reprend son entrée', async () => {
+    const onBack = vi.fn();
+    const first = openModalEntry(() => {});
+    first.release();
+    const second = openModalEntry(onBack);
+    // Laisse passer le retour différé : il a été annulé, la modale reste ouverte.
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(onBack).not.toHaveBeenCalled();
+    expect(modalDepth()).toBe(1);
+    expect(second.isTop()).toBe(true);
+    // Une seule entrée pour la modale : un retour suffit à revenir à la page.
+    const popped = nextPopState();
+    second.release();
+    await popped;
+    expect(modalDepth()).toBe(0);
+  });
+});

@@ -122,6 +122,7 @@ export function MovementPage({ id }: { id: string }) {
         image={movement.image}
         className="h-40 w-full rounded-xl"
         placeholder="Image d’illustration"
+        alt={`Photo : ${movement.name}`}
       />
       <h2 className="text-2xl font-semibold break-words">{movement.name}</h2>
       <p className="text-ink-muted">

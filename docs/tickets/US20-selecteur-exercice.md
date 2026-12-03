@@ -25,12 +25,12 @@ En tant qu'utilisateur, je veux une modale pour chercher, filtrer et ajouter plu
 - Écran de référence : docs/prototype.dc.html, modale « Ajouter un exercice ».
 
 ## Critères d'acceptation
-- [ ] Étant donné « dos » et le filtre Poids libre, alors seuls les mouvements de dos en poids libre apparaissent.
-- [ ] Quand j'ajoute 2 exercices, alors la modale reste ouverte et affiche « Terminé · 2 ajoutés ».
-- [ ] Un exercice déjà présent affiche « Enlever ».
-- [ ] Un mouvement désactivé n'apparaît jamais.
-- [ ] Retirer un exercice avec des séries validées demande confirmation.
-- [ ] (reporté de US13) Étant donné un mouvement désactivé depuis sa fiche puis réactivé, alors il réapparaît dans le sélecteur.
+- [x] Étant donné « dos » et le filtre Poids libre, alors seuls les mouvements de dos en poids libre apparaissent.
+- [x] Quand j'ajoute 2 exercices, alors la modale reste ouverte et affiche « Terminé · 2 ajoutés ».
+- [x] Un exercice déjà présent affiche « Enlever ».
+- [x] Un mouvement désactivé n'apparaît jamais.
+- [x] Retirer un exercice avec des séries validées demande confirmation.
+- [x] (reporté de US13) Étant donné un mouvement désactivé depuis sa fiche puis réactivé, alors il réapparaît dans le sélecteur.
 
 ## Notes techniques
 src/ui (composant partagé). Utilisé par US16, US22, US35.

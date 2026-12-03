@@ -5,10 +5,12 @@ interface MovementImageProps {
   className: string;
   /** Texte de l'emplacement sans photo ; sans lui, l'emplacement est purement décoratif. */
   placeholder?: string;
+  /** Texte de remplacement de la photo ; vide (décorative) par défaut. */
+  alt?: string;
 }
 
 /** Photo d'un mouvement (ajoutée en US14), ou emplacement vide. */
-export function MovementImage({ image, className, placeholder }: MovementImageProps) {
+export function MovementImage({ image, className, placeholder, alt = '' }: MovementImageProps) {
   // L'adresse temporaire de la photo vit aussi longtemps que la balise.
   const attach = useCallback(
     (element: HTMLImageElement | null) => {
@@ -20,7 +22,7 @@ export function MovementImage({ image, className, placeholder }: MovementImagePr
     [image],
   );
 
-  if (image) return <img ref={attach} alt="" className={`object-cover ${className}`} />;
+  if (image) return <img ref={attach} alt={alt} className={`object-cover ${className}`} />;
   return (
     <span
       aria-hidden={placeholder ? undefined : true}
