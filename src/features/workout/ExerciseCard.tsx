@@ -4,9 +4,11 @@ import { useLiveQuery } from '../../data/useLiveQuery';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { ExerciseNote } from './ExerciseNote';
+import { stepExerciseRest } from './exercises';
 import { formatLastTime, getLastSets } from './lastTime';
+import { RestSetting } from './RestSetting';
 import { SetRow, SET_GRID } from './SetRow';
-import { addSet, removeSet, setNote, setSetField, toggleSet } from './sets';
+import { addSet, isSetDone, removeSet, setNote, setSetField, toggleSet } from './sets';
 
 interface ExerciseCardProps {
   exercise: WorkoutExercise;
@@ -15,10 +17,12 @@ interface ExerciseCardProps {
   type: MovementType | undefined;
   /** Écrit une modification de l'entraînement en base ; `false` si l'écriture a échoué. */
   save: (change: (current: Workout) => Workout) => Promise<boolean>;
+  /** Une série vient d'être validée et enregistrée : le repos démarre (US28). */
+  onSetValidated: () => void;
 }
 
-/** Carte d'un exercice de l'entraînement en cours (US25) : nom, note (US27), séries, ajout. */
-export function ExerciseCard({ exercise, name, type, save }: ExerciseCardProps) {
+/** Carte d’un exercice de l’entraînement en cours (US25) : nom, repos (US29), note (US27), séries. */
+export function ExerciseCard({ exercise, name, type, save, onSetValidated }: ExerciseCardProps) {
   const headingId = useId();
   const { movementId } = exercise;
   const lastSets = useLiveQuery(useCallback(() => getLastSets(movementId), [movementId]));
@@ -27,9 +31,17 @@ export function ExerciseCard({ exercise, name, type, save }: ExerciseCardProps) 
   return (
     <Card>
       <section aria-labelledby={headingId} className="flex flex-col gap-2">
-        <h2 id={headingId} className="font-semibold">
-          {name}
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id={headingId} className="font-semibold">
+            {name}
+          </h2>
+          <RestSetting
+            restSec={exercise.restSec}
+            onStep={(direction) =>
+              void save((current) => stepExerciseRest(current, movementId, direction))
+            }
+          />
+        </div>
         <ExerciseNote
           exerciseName={name}
           initial={exercise.note}
@@ -54,7 +66,18 @@ export function ExerciseCard({ exercise, name, type, save }: ExerciseCardProps) 
               onChange={(field, value) =>
                 save((current) => setSetField(current, movementId, set.order, field, value))
               }
-              onToggle={() => save((current) => toggleSet(current, movementId, set.order))}
+              onToggle={() => {
+                // Validée ou annulée selon la base, pas l'écran (deux appuis rapides).
+                // Annuler une validation n'arrête pas le repos en cours.
+                let validated = false;
+                void save((current) => {
+                  const next = toggleSet(current, movementId, set.order);
+                  validated = isSetDone(next, movementId, set.order);
+                  return next;
+                }).then((saved) => {
+                  if (saved && validated) onSetValidated();
+                });
+              }}
               onRemove={() => save((current) => removeSet(current, movementId, set.order))}
             />
           ))}

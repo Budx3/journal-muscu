@@ -10,6 +10,8 @@ import { ExercisePicker } from '../../ui/ExercisePicker';
 import { useToast } from '../../ui/toast';
 import { ExerciseCard } from './ExerciseCard';
 import { addExercise, hasValidatedSets, removeExercise } from './exercises';
+import { RestBanner } from './RestBanner';
+import { useRestTimer } from './restTimerContext';
 import { useWakeLock } from './useWakeLock';
 
 /** Mouvements désactivés compris : un exercice déjà ajouté garde son nom. */
@@ -32,6 +34,8 @@ function WorkoutScreen({ workout }: { workout: WorkoutRecord }) {
   // Écran allumé pendant la saisie (US32), libéré en quittant la page ou à la fin.
   useWakeLock();
   const showToast = useToast();
+  // Minuteur de repos (US28), tenu par l'app : relancé à chaque série validée.
+  const rest = useRestTimer();
   const [pickerOpen, setPickerOpen] = useState(false);
   const movements = useLiveQuery(allMovements);
   const byId = new Map(movements?.value.map((movement) => [movement.id, movement]));
@@ -50,37 +54,43 @@ function WorkoutScreen({ workout }: { workout: WorkoutRecord }) {
   }
 
   return (
-    <main className="flex flex-col gap-3 p-4 pb-24">
-      {exercises.length === 0 ? (
-        <Card>
-          <p className="text-ink-muted">Entraînement libre : ajoute ton premier exercice.</p>
-        </Card>
-      ) : (
-        <ul aria-label="Exercices" className="flex flex-col gap-3">
-          {exercises.map((exercise) => (
-            <li key={exercise.movementId}>
-              <ExerciseCard
-                exercise={exercise}
-                name={byId.get(exercise.movementId)?.name ?? ''}
-                type={byId.get(exercise.movementId)?.type}
-                save={save}
-              />
-            </li>
-          ))}
-        </ul>
+    <>
+      {rest.remaining !== undefined && (
+        <RestBanner remaining={rest.remaining} onShift={rest.shift} onSkip={rest.skip} />
       )}
-      <Button variant="secondaire" fullWidth onClick={() => setPickerOpen(true)}>
-        + Ajouter un exercice
-      </Button>
-      <ExercisePicker
-        open={pickerOpen}
-        onClose={() => setPickerOpen(false)}
-        target="entrainement"
-        selectedIds={exercises.map((exercise) => exercise.movementId)}
-        onAdd={(movement) => save((current) => addExercise(current, movement.id))}
-        onRemove={(movementId) => save((current) => removeExercise(current, movementId))}
-        hasValidatedSets={(movementId) => hasValidatedSets(workout, movementId)}
-      />
-    </main>
+      <main className="flex flex-col gap-3 p-4 pb-24">
+        {exercises.length === 0 ? (
+          <Card>
+            <p className="text-ink-muted">Entraînement libre : ajoute ton premier exercice.</p>
+          </Card>
+        ) : (
+          <ul aria-label="Exercices" className="flex flex-col gap-3">
+            {exercises.map((exercise) => (
+              <li key={exercise.movementId}>
+                <ExerciseCard
+                  exercise={exercise}
+                  name={byId.get(exercise.movementId)?.name ?? ''}
+                  type={byId.get(exercise.movementId)?.type}
+                  save={save}
+                  onSetValidated={() => rest.start(workout.id, exercise.restSec)}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+        <Button variant="secondaire" fullWidth onClick={() => setPickerOpen(true)}>
+          + Ajouter un exercice
+        </Button>
+        <ExercisePicker
+          open={pickerOpen}
+          onClose={() => setPickerOpen(false)}
+          target="entrainement"
+          selectedIds={exercises.map((exercise) => exercise.movementId)}
+          onAdd={(movement) => save((current) => addExercise(current, movement.id))}
+          onRemove={(movementId) => save((current) => removeExercise(current, movementId))}
+          hasValidatedSets={(movementId) => hasValidatedSets(workout, movementId)}
+        />
+      </main>
+    </>
   );
 }

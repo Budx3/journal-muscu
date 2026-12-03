@@ -1,7 +1,7 @@
 import { workoutSchema, type Workout, type WorkoutSet } from '../../data/schemas';
 import { doneSet, emptySet, plannedSet, workoutFixture } from '../../test/dataFixtures';
 import { newId } from '../../lib/ids';
-import { addSet, removeSet, setSetField, toggleSet } from './sets';
+import { addSet, isSetDone, removeSet, setSetField, toggleSet } from './sets';
 
 const movementId = newId();
 
@@ -96,5 +96,15 @@ describe('removeSet', () => {
       1,
     );
     expect(setsOf(workout)).toEqual([doneSet(0, 60, 8), doneSet(1, 65, 6)]);
+  });
+});
+
+describe('isSetDone', () => {
+  it('suit la série dans l’entraînement donné : deux appuis rapides valident puis annulent', () => {
+    const once = toggleSet(workoutWith([emptySet(0)]), movementId, 0);
+    expect(isSetDone(once, movementId, 0)).toBe(true);
+    const twice = toggleSet(once, movementId, 0);
+    expect(isSetDone(twice, movementId, 0)).toBe(false);
+    expect(isSetDone(once, newId(), 0)).toBe(false);
   });
 });

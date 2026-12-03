@@ -4,6 +4,7 @@ import { clearDatabase } from '../../test/dataFixtures';
 import { ToastProvider } from '../../ui/ToastProvider';
 import { startFreeWorkout } from './startFreeWorkout';
 import { useWakeLock } from './useWakeLock';
+import { RestTimerProvider } from './RestTimerProvider';
 import { WorkoutPage } from './WorkoutPage';
 
 /** Verrou simulé : `released` passe à vrai à la libération, comme dans le navigateur. */
@@ -126,7 +127,9 @@ describe('écran allumé selon la page (US32)', () => {
     await startFreeWorkout();
     const view = render(
       <ToastProvider>
-        <WorkoutPage />
+        <RestTimerProvider>
+          <WorkoutPage />
+        </RestTimerProvider>
       </ToastProvider>,
     );
     await screen.findByRole('button', { name: '+ Ajouter un exercice' });

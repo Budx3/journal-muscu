@@ -5,6 +5,7 @@ import { RoutePage } from './pages';
 import { replace, useCurrentPath } from './router/navigation';
 import { matchRoute } from './router/routes';
 import { UpdatePrompt } from './UpdatePrompt';
+import { RestTimerProvider } from '../features/workout/RestTimerProvider';
 import { ToastProvider } from '../ui/ToastProvider';
 
 export function App() {
@@ -18,12 +19,14 @@ export function App() {
 
   return (
     <ToastProvider>
-      {match && (
-        <>
-          <AppHeader match={match} />
-          <RoutePage match={match} />
-        </>
-      )}
+      <RestTimerProvider>
+        {match && (
+          <>
+            <AppHeader match={match} />
+            <RoutePage match={match} />
+          </>
+        )}
+      </RestTimerProvider>
       <UpdatePrompt onWorkoutScreen={match?.route.id === 'entrainement'} />
       <DatabaseBanner />
     </ToastProvider>

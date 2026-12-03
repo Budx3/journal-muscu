@@ -1,4 +1,5 @@
 import type { Workout } from '../../data/schemas';
+import { stepRest } from '../../lib/restSteps';
 
 /** Modifications des exercices d'un entraînement : fonctions pures, à écrire avec `updateWorkout`. */
 
@@ -29,4 +30,23 @@ export function hasValidatedSets(workout: Workout, movementId: string): boolean 
   return workout.exercises.some(
     (exercise) => exercise.movementId === movementId && exercise.sets.some((set) => set.done),
   );
+}
+
+/**
+ * Règle le repos d'un exercice d'un palier (US29), à partir de la valeur en base : deux appuis
+ * rapides comptent deux paliers. Seul l'entraînement change, jamais la routine d'origine.
+ */
+export function stepExerciseRest(
+  workout: Workout,
+  movementId: string,
+  direction: 'up' | 'down',
+): Workout {
+  return {
+    ...workout,
+    exercises: workout.exercises.map((exercise) =>
+      exercise.movementId === movementId
+        ? { ...exercise, restSec: stepRest(exercise.restSec, direction) }
+        : exercise,
+    ),
+  };
 }
