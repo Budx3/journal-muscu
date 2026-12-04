@@ -1,8 +1,8 @@
 import { expect, type Page } from '@playwright/test';
 
 /**
- * Accès direct à la base locale pour préparer ou vérifier les e2e du lot 12 (US23, US24, US31,
- * US21). Écrire hors de Dexie : l'écran ne voit le changement qu'au rechargement.
+ * Accès direct à la base locale pour préparer ou vérifier les e2e des lots 12 et 13 (US23, US24,
+ * US31, US21, US34, US35). Écrire hors de Dexie : l'écran ne voit le changement qu'au rechargement.
  */
 
 const DB_NAME = 'journal-muscu';
@@ -123,4 +123,74 @@ export function storedWorkouts(page: Page): Promise<StoredWorkout[]> {
       }),
     DB_NAME,
   );
+}
+
+export interface SeedFinishedWorkout {
+  name: string;
+  startedAt: string;
+  endedAt: string;
+  exercises: { key: string; note?: string; sets: { load: number; reps: number; rpe?: number }[] }[];
+}
+
+/**
+ * Écrit un entraînement terminé en base (mouvements repérés par leur clé), puis recharge la page.
+ * La garde d'écriture de Dexie n'intervient pas ici : movementIds est rempli à la main.
+ */
+export async function seedFinishedWorkout(
+  page: Page,
+  workout: SeedFinishedWorkout,
+): Promise<string> {
+  await openHomeWithLibrary(page);
+  const id = await page.evaluate(
+    ({ database, workout }) =>
+      new Promise<string>((resolve, reject) => {
+        const open = indexedDB.open(database);
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const connection = open.result;
+          const tx = connection.transaction(['movements', 'workouts'], 'readwrite');
+          const workoutId = crypto.randomUUID();
+          tx.onerror = () => reject(tx.error);
+          tx.oncomplete = () => {
+            connection.close();
+            resolve(workoutId);
+          };
+          const index = tx.objectStore('movements').index('key');
+          const ids: string[] = [];
+          let found = 0;
+          workout.exercises.forEach((exercise, position) => {
+            const request = index.get(exercise.key);
+            request.onsuccess = () => {
+              ids[position] = (request.result as { id: string }).id;
+              found++;
+              if (found < workout.exercises.length) return;
+              tx.objectStore('workouts').put({
+                id: workoutId,
+                name: workout.name,
+                status: 'termine',
+                startedAt: workout.startedAt,
+                endedAt: workout.endedAt,
+                exercises: workout.exercises.map((item, order) => ({
+                  movementId: ids[order],
+                  order,
+                  restSec: 120,
+                  note: item.note ?? '',
+                  sets: item.sets.map((set, setOrder) => ({
+                    order: setOrder,
+                    load: set.load,
+                    reps: set.reps,
+                    ...(set.rpe === undefined ? {} : { rpe: set.rpe }),
+                    done: true,
+                  })),
+                })),
+                movementIds: [...new Set(ids)],
+              });
+            };
+          });
+        };
+      }),
+    { database: DB_NAME, workout },
+  );
+  await page.reload();
+  return id;
 }
