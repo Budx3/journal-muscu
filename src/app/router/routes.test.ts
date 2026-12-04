@@ -16,6 +16,7 @@ describe('matchRoute', () => {
   it.each([
     ['/', 'accueil'],
     ['/entrainement', 'entrainement'],
+    ['/entrainement/termine/w1', 'entrainement-resume'],
     ['/historique', 'historique'],
     ['/historique/42', 'historique-detail'],
     ['/historique/42/editer', 'historique-editer'],
@@ -26,14 +27,15 @@ describe('matchRoute', () => {
     ['/mouvements/abc/editer', 'mouvement-editer'],
     ['/reglages/routines', 'reglages-routines'],
     ['/routines/nouvelle', 'routine-nouvelle'],
+    ['/routines/depuis-entrainement/w1', 'routine-depuis-entrainement'],
     ['/routines/r1', 'routine-detail'],
     ['/composants', 'composants'],
   ])('%s correspond à la route %s', (path, id) => {
     expect(matchRoute(path)?.route.id).toBe(id);
   });
 
-  it('couvre les 13 routes de la spécification, plus la démonstration des composants', () => {
-    expect(ROUTES).toHaveLength(14);
+  it('couvre les 13 routes de la spécification, celles du lot 12 et la démonstration', () => {
+    expect(ROUTES).toHaveLength(16);
   });
 
   it('extrait et décode les paramètres', () => {
@@ -62,6 +64,7 @@ describe('parentPath', () => {
   it.each([
     ['/', null],
     ['/entrainement', '/'],
+    ['/entrainement/termine/w1', '/'],
     ['/historique', '/'],
     ['/historique/7', '/historique'],
     ['/historique/7/editer', '/historique/7'],
@@ -69,6 +72,7 @@ describe('parentPath', () => {
     ['/mouvements/m1', '/reglages/mouvements'],
     ['/mouvements/m1/editer', '/mouvements/m1'],
     ['/routines/r1', '/reglages/routines'],
+    ['/routines/depuis-entrainement/w1', '/'],
   ])('la parente de %s est %s', (path, parent) => {
     expect(parentOf(path)).toBe(parent);
   });

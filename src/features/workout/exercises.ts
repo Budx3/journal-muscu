@@ -29,6 +29,11 @@ export function hasValidatedSets(workout: Workout, movementId: string): boolean 
   );
 }
 
+/** Au moins une série validée dans tout l'entraînement (Terminer, US24). */
+export function hasAnyValidatedSet(workout: Workout): boolean {
+  return workout.exercises.some((exercise) => exercise.sets.some((set) => set.done));
+}
+
 /**
  * Règle le repos d'un exercice d'un palier (US29), à partir de la valeur en base : deux appuis
  * rapides comptent deux paliers. Seul l'entraînement change, jamais la routine d'origine.

@@ -25,10 +25,13 @@ beforeEach(async () => {
   window.history.replaceState({ rang: 0 }, '', '#/');
 });
 
+const onLaunch = vi.fn();
+
 function renderRoutines() {
+  onLaunch.mockClear();
   render(
     <ToastProvider>
-      <HomeRoutines />
+      <HomeRoutines onLaunch={onLaunch} />
     </ToastProvider>,
   );
   return userEvent.setup();
@@ -76,11 +79,12 @@ describe('HomeRoutines (US15)', () => {
     await waitFor(() => expect(window.location.hash).toBe(`#/routines/${pushA.id}`));
   });
 
-  it('Lancer ouvre l’écran d’entraînement', async () => {
-    await db.routines.add(pushA);
+  it('Lancer transmet la routine choisie (US23)', async () => {
+    await db.routines.bulkAdd([pushA, pull]);
     const user = renderRoutines();
-    await user.click(await screen.findByRole('button', { name: 'Lancer' }));
-    expect(window.location.hash).toBe('#/entrainement');
+    const card = await screen.findByRole('article', { name: 'Pull A' });
+    await user.click(within(card).getByRole('button', { name: 'Lancer' }));
+    expect(onLaunch).toHaveBeenCalledExactlyOnceWith(pull);
   });
 
   it('Supprimer puis confirmer retire la carte sans toucher à l’historique', async () => {

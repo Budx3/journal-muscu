@@ -11,6 +11,7 @@ export type HeaderKind = 'accueil' | 'entrainement' | 'sous-page';
 export type RouteId =
   | 'accueil'
   | 'entrainement'
+  | 'entrainement-resume'
   | 'historique'
   | 'historique-detail'
   | 'historique-editer'
@@ -21,6 +22,7 @@ export type RouteId =
   | 'mouvement-editer'
   | 'reglages-routines'
   | 'routine-nouvelle'
+  | 'routine-depuis-entrainement'
   | 'routine-detail'
   | 'composants';
 
@@ -42,6 +44,14 @@ export const ROUTES: readonly RouteDefinition[] = [
     pattern: '/entrainement',
     title: 'Entraînement en cours',
     header: 'entrainement',
+    parent: '/',
+  },
+  // Écran « Bravo » après Terminer (US31) ; on y arrive en remplaçant l'écran d'entraînement.
+  {
+    id: 'entrainement-resume',
+    pattern: '/entrainement/termine/:id',
+    title: 'Bravo',
+    header: 'sous-page',
     parent: '/',
   },
   {
@@ -107,6 +117,14 @@ export const ROUTES: readonly RouteDefinition[] = [
     title: 'Nouvelle routine',
     header: 'sous-page',
     parent: '/reglages/routines',
+  },
+  // Enregistrer un entraînement comme routine (US21) : depuis l'entraînement ou son résumé.
+  {
+    id: 'routine-depuis-entrainement',
+    pattern: '/routines/depuis-entrainement/:id',
+    title: 'Nouvelle routine',
+    header: 'sous-page',
+    parent: '/',
   },
   {
     id: 'routine-detail',

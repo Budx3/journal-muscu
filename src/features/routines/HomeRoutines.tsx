@@ -15,8 +15,13 @@ import { ListRow } from '../../ui/ListRow';
 import { useToast } from '../../ui/toast';
 import { exerciseCountLabel } from './labels';
 
+interface HomeRoutinesProps {
+  /** Lancer (US23) : démarrer un entraînement depuis la routine. */
+  onLaunch: (routine: Routine) => void;
+}
+
 /** Routines de l'accueil (US15) : une carte par routine, Lancer en un appui, menu ⋯. */
-export function HomeRoutines() {
+export function HomeRoutines({ onLaunch }: HomeRoutinesProps) {
   const showToast = useToast();
   const routines = useLiveQuery(listRoutines);
   const [menu, setMenu] = useState<Routine | null>(null);
@@ -54,7 +59,12 @@ export function HomeRoutines() {
       ) : (
         <div className="flex flex-col gap-3">
           {routines.value.map((routine) => (
-            <RoutineCard key={routine.id} routine={routine} onMenu={() => setMenu(routine)} />
+            <RoutineCard
+              key={routine.id}
+              routine={routine}
+              onMenu={() => setMenu(routine)}
+              onLaunch={() => onLaunch(routine)}
+            />
           ))}
           <Button variant="discret" className="self-end text-sm text-ink-muted!" onClick={create}>
             + Créer une routine
@@ -98,7 +108,13 @@ export function HomeRoutines() {
   );
 }
 
-function RoutineCard({ routine, onMenu }: { routine: Routine; onMenu: () => void }) {
+interface RoutineCardProps {
+  routine: Routine;
+  onMenu: () => void;
+  onLaunch: () => void;
+}
+
+function RoutineCard({ routine, onMenu, onLaunch }: RoutineCardProps) {
   const headingId = useId();
   return (
     <article aria-labelledby={headingId}>
@@ -114,8 +130,7 @@ function RoutineCard({ routine, onMenu }: { routine: Routine; onMenu: () => void
             <MoreIcon />
           </IconButton>
         </div>
-        {/* Le démarrage depuis la routine arrive avec US23. */}
-        <Button fullWidth onClick={() => navigate('/entrainement')}>
+        <Button fullWidth onClick={onLaunch}>
           Lancer
         </Button>
       </Card>

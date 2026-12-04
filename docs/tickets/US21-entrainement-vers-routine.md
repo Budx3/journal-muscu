@@ -22,9 +22,9 @@ En tant qu'utilisateur, je veux transformer un entraînement en routine, afin de
 - Après enregistrement, retour à l'écran d'origine.
 
 ## Critères d'acceptation
-- [ ] Étant donné un entraînement de 3 exercices, quand je l'enregistre comme routine, alors l'éditeur montre ces 3 exercices avec les charges et reps réalisées.
-- [ ] Les 2 points d'entrée ouvrent le même éditeur.
-- [ ] Étant donné un entraînement libre, alors le nom est vide.
+- [x] Étant donné un entraînement de 3 exercices, quand je l'enregistre comme routine, alors l'éditeur montre ces 3 exercices avec les charges et reps réalisées.
+- [x] Les 2 points d'entrée ouvrent le même éditeur.
+- [x] Étant donné un entraînement libre, alors le nom est vide.
 
 ## Notes techniques
 Conversion workout → routine dans src/features/routines.

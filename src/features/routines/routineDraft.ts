@@ -1,6 +1,7 @@
-import type { PlannedSet, Routine, RoutineExercise } from '../../data/schemas';
+import type { PlannedSet, Routine, RoutineExercise, Workout } from '../../data/schemas';
 import { DEFAULT_REST_SEC, stepRest } from '../../lib/restSteps';
 import type { SetField } from '../../lib/setFields';
+import { FREE_WORKOUT_NAME } from '../workout/names';
 
 /** Brouillon de l'éditeur de routine (US16) : fonctions pures, rien n'est écrit en base. */
 export interface RoutineDraft {
@@ -18,6 +19,36 @@ export function draftFromRoutine(routine: Routine): RoutineDraft {
   return {
     name: routine.name,
     exercises: [...routine.exercises].sort((a, b) => a.order - b.order),
+  };
+}
+
+/**
+ * Brouillon tiré d'un entraînement (US21), en cours ou terminé : mêmes exercices dans le même ordre,
+ * repos conservés, chaque série devenue une série prévue. Une valeur saisie l'emporte sur la valeur
+ * grisée, à défaut 0 (la base exige des nombres) ; le RPE suit la même règle, sinon il est absent.
+ * Un entraînement terminé ne garde que ses séries validées (US31). Nom vide pour un entraînement
+ * libre, à choisir avant d'enregistrer.
+ */
+export function draftFromWorkout(workout: Workout): RoutineDraft {
+  return {
+    name: workout.name === FREE_WORKOUT_NAME ? '' : workout.name,
+    exercises: [...workout.exercises]
+      .sort((a, b) => a.order - b.order)
+      .map((exercise, order) => ({
+        movementId: exercise.movementId,
+        order,
+        restSec: exercise.restSec,
+        plannedSets: [...exercise.sets]
+          .sort((a, b) => a.order - b.order)
+          .map((set) => {
+            const rpe = set.rpe ?? set.planned?.rpe;
+            const planned: PlannedSet = {
+              reps: set.reps ?? set.planned?.reps ?? 0,
+              load: set.load ?? set.planned?.load ?? 0,
+            };
+            return rpe === undefined ? planned : { ...planned, rpe };
+          }),
+      })),
   };
 }
 

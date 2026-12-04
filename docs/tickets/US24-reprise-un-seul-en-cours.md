@@ -24,10 +24,10 @@ En tant qu'utilisateur, je veux retrouver mon entraînement en cours après avoi
 - Écran de référence : docs/prototype.dc.html, écrans « Accueil » (carte En cours) et « Entraînement ».
 
 ## Critères d'acceptation
-- [ ] Étant donné un entraînement en cours avec 2 séries saisies, quand je ferme puis rouvre l'app, alors la carte « En cours » s'affiche et Reprendre retrouve les 2 séries.
-- [ ] Étant donné un entraînement en cours, quand j'appuie sur Lancer d'une routine, alors la fenêtre de blocage s'affiche et aucun second workout n'est créé.
-- [ ] Étant donné aucune série validée, quand j'appuie sur Terminer puis Supprimer, alors le workout est supprimé et n'apparaît pas dans l'historique.
-- [ ] La flèche retour depuis l'entraînement ne perd aucune donnée.
+- [x] Étant donné un entraînement en cours avec 2 séries saisies, quand je ferme puis rouvre l'app, alors la carte « En cours » s'affiche et Reprendre retrouve les 2 séries.
+- [x] Étant donné un entraînement en cours, quand j'appuie sur Lancer d'une routine, alors la fenêtre de blocage s'affiche et aucun second workout n'est créé.
+- [x] Étant donné aucune série validée, quand j'appuie sur Terminer puis Supprimer, alors le workout est supprimé et n'apparaît pas dans l'historique.
+- [x] La flèche retour depuis l'entraînement ne perd aucune donnée.
 
 ## Notes techniques
 Règle « un seul en_cours » appliquée en base (US05). Décision A5.
