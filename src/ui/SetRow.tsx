@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   formatDecimal,
   parseLoad,
@@ -52,6 +52,13 @@ interface SetRowProps {
   onRemove: () => void;
   /** Ligne d'entraînement ; absent : série prévue d'une routine (US18), sans validation. */
   workout?: WorkoutPart;
+  /**
+   * Série réalisée d'un entraînement passé (US35) : grille sans validation, comme une série prévue,
+   * mais avec les libellés de l'entraînement. Ignoré quand `workout` est fourni.
+   */
+  performed?: boolean;
+  /** Une saisie refusée est affichée (`true`) ou ne l'est plus (`false`, aussi au démontage). */
+  onInvalidChange?: (invalid: boolean) => void;
 }
 
 const LABELS: Record<'entrainement' | 'routine', Record<SetField, string>> = {
@@ -95,9 +102,18 @@ function useFieldText(stored: number | null, field: SetField) {
  * saisie valide est transmise tout de suite (`onChange`) : rien n'est perdu si l'app est fermée.
  * Une saisie refusée reste affichée, marquée `aria-invalid`, sans être transmise.
  */
-export function SetRow({ number, values, placeholder, onChange, onRemove, workout }: SetRowProps) {
+export function SetRow({
+  number,
+  values,
+  placeholder,
+  onChange,
+  onRemove,
+  workout,
+  performed = false,
+  onInvalidChange,
+}: SetRowProps) {
   const done = workout?.done ?? false;
-  const labels = LABELS[workout ? 'entrainement' : 'routine'];
+  const labels = LABELS[workout || performed ? 'entrainement' : 'routine'];
   const messageId = useId();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<SetField, string>>>({});
@@ -107,6 +123,20 @@ export function SetRow({ number, values, placeholder, onChange, onRemove, workou
     rpe: useFieldText(values.rpe, 'rpe'),
   };
   const message = errors.load ?? errors.reps ?? errors.rpe;
+  const invalid = message !== undefined;
+
+  // Le parent (US35) bloque Enregistrer tant qu'une saisie est refusée : il ne verrait sinon que la
+  // dernière valeur acceptée, pas celle affichée.
+  const invalidListener = useRef(onInvalidChange);
+  useEffect(() => {
+    invalidListener.current = onInvalidChange;
+  });
+  useEffect(() => {
+    if (!invalid) return;
+    const listener = invalidListener.current;
+    listener?.(true);
+    return () => listener?.(false);
+  }, [invalid]);
 
   function change(field: SetField, text: string) {
     texts[field].setText(text);

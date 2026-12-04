@@ -1,3 +1,4 @@
+import { EditWorkoutPage } from '../features/history/EditWorkoutPage';
 import { HistoryPage } from '../features/history/HistoryPage';
 import { WorkoutDetailPage } from '../features/history/WorkoutDetailPage';
 import { EditMovementPage } from '../features/movements/EditMovementPage';
@@ -38,6 +39,8 @@ export function RoutePage({ match }: { match: RouteMatch }) {
       return <HistoryPage />;
     case 'historique-detail':
       return <WorkoutDetailPage id={match.params.id ?? ''} />;
+    case 'historique-editer':
+      return <EditWorkoutPage id={match.params.id ?? ''} />;
     case 'reglages':
       return <SettingsPage />;
     case 'reglages-mouvements':
