@@ -19,17 +19,17 @@ En tant qu'utilisateur, je veux importer un fichier JSON de Claude avec un aper�
 - Validation Zod stricte : champ inconnu ou valeur hors liste = fichier rejeté, avec l'endroit de l'erreur (ex. « routines[0].exercises[2].restSec : 900 > 600 »).
 - Aperçu : nombre de mouvements (dont nouveaux), routines et entraînements, avant toute écriture. Boutons Annuler / Importer.
 - Fusion : mouvement de clé connue gardé tel quel (pas écrasé) ; routine de même nom importée avec « (2) » ; entraînement de même date de début ignoré.
-- Une movementKey citée ni dans le fichier ni en base rejette le fichier (précision à confirmer).
+- Une movementKey citée ni dans le fichier ni en base rejette le fichier (confirmé au lot 15).
 - Import en une seule transaction : tout ou rien.
 - Rapport final : « 2 mouvements ajoutés, 1 routine ajoutée, 0 entraînement ignoré ».
 
 ## Critères d'acceptation
-- [ ] Étant donné un fichier avec un muscle « cou », alors il est rejeté et l'erreur indique le chemin du champ.
-- [ ] Étant donné un fichier valide, alors l'aperçu s'affiche et rien n'est écrit avant Importer.
-- [ ] Étant donné une routine « Push A » déjà présente, alors la routine importée s'appelle « Push A (2) ».
-- [ ] Étant donné un mouvement de clé connue avec un autre nom, alors le mouvement en base est inchangé.
-- [ ] Étant donné une erreur au milieu de l'écriture, alors aucune donnée n'est écrite.
-- [ ] Un fichier exporté par US37 se réimporte sans erreur (entraînements ignorés car déjà présents).
+- [x] Étant donné un fichier avec un muscle « cou », alors il est rejeté et l'erreur indique le chemin du champ.
+- [x] Étant donné un fichier valide, alors l'aperçu s'affiche et rien n'est écrit avant Importer.
+- [x] Étant donné une routine « Push A » déjà présente, alors la routine importée s'appelle « Push A (2) ».
+- [x] Étant donné un mouvement de clé connue avec un autre nom, alors le mouvement en base est inchangé.
+- [x] Étant donné une erreur au milieu de l'écriture, alors aucune donnée n'est écrite.
+- [x] Un fichier exporté par US37 se réimporte sans erreur (entraînements ignorés car déjà présents).
 
 ## Notes techniques
 src/features/exchange, schémas Zod d'US05. Décision B4. Review à froid obligatoire.
@@ -42,7 +42,7 @@ src/features/exchange, schémas Zod d'US05. Décision B4. Review à froid obliga
 - Vérification manuelle sur téléphone : import d'un fichier généré par Claude sur le téléphone.
 
 ## Questions ouvertes
-Que faire d'une movementKey inconnue (rejet du fichier proposé) ?
+Tranchée au lot 15 : une movementKey inconnue rejette tout le fichier, avec le chemin du champ.
 
 ## Règles de travail
 - Tu choisis l'architecture et les outils.
