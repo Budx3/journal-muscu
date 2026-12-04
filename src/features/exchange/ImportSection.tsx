@@ -2,6 +2,7 @@ import { useRef, useState, type ChangeEvent } from 'react';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { useToast } from '../../ui/toast';
+import { copyText } from './copyText';
 import { FORMAT_PROMPT } from './formatPrompt';
 import {
   applyImport,
@@ -19,7 +20,7 @@ function CopyPromptButton() {
   const showToast = useToast();
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(FORMAT_PROMPT);
+      await copyText(FORMAT_PROMPT);
       showToast('Prompt de format copié');
     } catch (error) {
       console.error('Copie impossible', error);

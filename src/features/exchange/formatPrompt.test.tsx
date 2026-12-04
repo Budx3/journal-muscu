@@ -95,9 +95,10 @@ describe('Prompt de format pour Claude (US41)', () => {
     vi.restoreAllMocks();
   });
 
-  it('copie refusée : le dit', async () => {
+  it('copie refusée par les deux méthodes : le dit', async () => {
     const user = userEvent.setup();
     vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValueOnce(new Error('Refus'));
+    Object.defineProperty(document, 'execCommand', { value: () => false, configurable: true });
     vi.spyOn(console, 'error').mockImplementation(() => {});
     render(
       <ToastProvider>
