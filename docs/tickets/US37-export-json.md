@@ -23,10 +23,10 @@ En tant qu'utilisateur, je veux exporter toutes mes données dans un fichier JSO
 - Message : « Les photos ne sont pas incluses ».
 
 ## Critères d'acceptation
-- [ ] Le fichier exporté valide le schéma Zod de l'import.
-- [ ] Aucun id interne n'apparaît dans routines et workouts.
-- [ ] Après export, Réglages affiche « Dernière sauvegarde : aujourd'hui ».
-- [ ] L'entraînement en cours n'est pas exporté.
+- [x] Le fichier exporté valide le schéma Zod de l'import.
+- [x] Aucun id interne n'apparaît dans routines et workouts.
+- [x] Après export, Réglages affiche « Dernière sauvegarde : aujourd'hui ».
+- [x] L'entraînement en cours n'est pas exporté.
 
 ## Notes techniques
 src/features/exchange, schémas Zod d'US05. Décision B4.
