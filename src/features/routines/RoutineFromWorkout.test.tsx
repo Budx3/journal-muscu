@@ -68,12 +68,13 @@ const editorPath = (id: string) => `#/routines/depuis-entrainement/${id}`;
 /** Vérifie que l'éditeur montre les 3 exercices avec les charges et reps réalisées. */
 async function expectPrefilledEditor() {
   const list = await screen.findByRole('list', { name: 'Exercices de la routine' });
+  // La liste vient du brouillon, les noms d'une seconde lecture de la base : on les attend.
+  const benchCard = await within(list).findByRole('region', { name: 'Développé couché' });
   expect(
     within(list)
       .getAllByRole('heading', { level: 3 })
       .map((h) => h.textContent),
   ).toEqual(['1. Développé couché', '2. Développé militaire', '3. Dips']);
-  const benchCard = within(list).getByRole('region', { name: 'Développé couché' });
   const field = (label: string) => within(benchCard).getByRole('textbox', { name: label });
   expect(field('Charge prévue en kg, série 1')).toHaveValue('60');
   expect(field('Répétitions prévues, série 1')).toHaveValue('8');

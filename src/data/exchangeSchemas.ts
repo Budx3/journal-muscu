@@ -1,17 +1,21 @@
 /**
- * Format d'échange JSON v1 « journal-muscu » (décision B4) : bibliothèque initiale (US43), puis
- * export (US37) et import (US40), qui y ajouteront routines et entraînements.
+ * Format d'échange JSON v1 « journal-muscu » (décision B4) : bibliothèque initiale (US43), export
+ * (US37) et import (US40).
  *
- * Un mouvement y est cité par sa clé, jamais par un id interne ; ni dates ni photo.
+ * Un mouvement y est cité par sa clé, jamais par un id interne ; ni dates de mouvement ni photo.
+ * L'ordre des tableaux donne l'ordre des exercices et des séries.
  */
 import { z } from 'zod';
 import {
   checkSecondaryMuscles,
   isoDateTimeSchema,
+  kgSchema,
   movementKeySchema,
   movementTypeSchema,
   muscleSchema,
   nameSchema,
+  plannedSetSchema,
+  restSecSchema,
 } from './schemas';
 
 export const EXCHANGE_FORMAT = 'journal-muscu';
@@ -53,3 +57,50 @@ export const libraryFileSchema = z.strictObject({
   movements: movementListSchema,
 });
 export type LibraryFile = z.infer<typeof libraryFileSchema>;
+
+export const exchangeRoutineSchema = z.strictObject({
+  name: nameSchema,
+  exercises: z.array(
+    z.strictObject({
+      movementKey: movementKeySchema,
+      restSec: restSecSchema,
+      plannedSets: z.array(plannedSetSchema),
+    }),
+  ),
+});
+export type ExchangeRoutine = z.infer<typeof exchangeRoutineSchema>;
+
+/** Entraînement terminé : toutes ses séries sont validées, reps et charge sont donc renseignées. */
+export const exchangeWorkoutSchema = z
+  .strictObject({
+    name: nameSchema,
+    startedAt: isoDateTimeSchema,
+    endedAt: isoDateTimeSchema,
+    bodyweightKg: kgSchema.optional(),
+    exercises: z.array(
+      z.strictObject({
+        movementKey: movementKeySchema,
+        restSec: restSecSchema,
+        note: z.string(),
+        // Mêmes champs et mêmes bornes qu'une série prévue : reps, load, rpe facultatif.
+        sets: z.array(plannedSetSchema),
+      }),
+    ),
+  })
+  .superRefine((workout, ctx) => {
+    if (Date.parse(workout.endedAt) < Date.parse(workout.startedAt)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['endedAt'],
+        message: 'La fin ne peut pas précéder le début',
+      });
+    }
+  });
+export type ExchangeWorkout = z.infer<typeof exchangeWorkoutSchema>;
+
+/** Fichier complet : ce que l'export écrit (US37) et que l'import valide (US40). */
+export const exchangeFileSchema = libraryFileSchema.extend({
+  routines: z.array(exchangeRoutineSchema),
+  workouts: z.array(exchangeWorkoutSchema),
+});
+export type ExchangeFile = z.infer<typeof exchangeFileSchema>;

@@ -119,3 +119,8 @@ export async function listWorkoutsByMovement(movementId: string): Promise<Workou
 export function deleteWorkout(id: string): Promise<void> {
   return db.workouts.delete(id);
 }
+
+/** Nombre d'entraînements terminés (rappel de sauvegarde, US39). */
+export function countFinishedWorkouts(): Promise<number> {
+  return db.workouts.where('status').equals('termine').count();
+}

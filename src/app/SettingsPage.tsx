@@ -1,9 +1,10 @@
+import { BackupSection } from '../features/exchange/BackupSection';
 import { Card } from '../ui/Card';
 import { ListRow } from '../ui/ListRow';
 import { BodyweightField } from './BodyweightField';
 import { StorageStatus } from './StorageStatus';
 
-/** Réglages (US07) : profil (US42), mouvements, routines et état du stockage (US06). */
+/** Réglages (US07) : profil (US42), mouvements, routines, stockage (US06) et sauvegarde (US37). */
 export function SettingsPage() {
   return (
     <main className="flex flex-col gap-6 p-4">
@@ -30,6 +31,7 @@ export function SettingsPage() {
         <Card>
           <StorageStatus />
         </Card>
+        <BackupSection />
       </section>
     </main>
   );

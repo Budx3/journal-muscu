@@ -22,8 +22,8 @@ En tant qu'utilisateur, je veux exporter mon historique en CSV, afin de l'analys
 
 ## Critères d'acceptation
 - [ ] Le fichier s'ouvre dans Excel et Google Sheets avec les accents corrects.
-- [ ] Une série de 62,5 kg apparaît « 62,5 ».
-- [ ] Il y a une ligne par série validée.
+- [x] Une série de 62,5 kg apparaît « 62,5 ».
+- [x] Il y a une ligne par série validée.
 
 ## Notes techniques
 src/features/exchange.

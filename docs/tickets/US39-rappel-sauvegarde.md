@@ -21,9 +21,9 @@ En tant qu'utilisateur, je veux être prévenu quand je n'ai pas sauvegardé dep
 - Le rappel disparaît après un export.
 
 ## Critères d'acceptation
-- [ ] Étant donné un dernier export il y a 16 jours, alors la carte affiche « il y a 16 jours ».
-- [ ] Après un export, le rappel disparaît.
-- [ ] Étant donné aucun entraînement, alors aucun rappel.
+- [x] Étant donné un dernier export il y a 16 jours, alors la carte affiche « il y a 16 jours ».
+- [x] Après un export, le rappel disparaît.
+- [x] Étant donné aucun entraînement, alors aucun rappel.
 
 ## Notes techniques
 Table settings (lastExportAt).
