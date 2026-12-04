@@ -1,8 +1,13 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { db } from '../data/db';
-import { getInProgressWorkout, startWorkout } from '../data/workouts';
-import { clearDatabase, movementFixture, routineFixture } from '../test/dataFixtures';
+import { getInProgressWorkout, saveWorkout, startWorkout } from '../data/workouts';
+import {
+  clearDatabase,
+  movementFixture,
+  routineFixture,
+  workoutFixture,
+} from '../test/dataFixtures';
 import { ToastProvider } from '../ui/ToastProvider';
 import { HomePage } from './HomePage';
 
@@ -53,6 +58,39 @@ describe('HomePage', () => {
     await userEvent.setup().click(await screen.findByRole('button', { name: 'Lancer' }));
     await waitFor(() => expect(window.location.hash).toBe('#/entrainement'));
     expect(await getInProgressWorkout()).toMatchObject({ name: 'Push A', routineId: pushA.id });
+  });
+});
+
+describe('dernier entraînement (US33)', () => {
+  it('affiche le dernier entraînement terminé, qui ouvre son détail', async () => {
+    await db.movements.add(bench);
+    await saveWorkout(
+      workoutFixture([bench.id], {
+        name: 'Ancien',
+        startedAt: '2026-11-20T17:00:00.000Z',
+        endedAt: '2026-11-20T18:00:00.000Z',
+      }),
+    );
+    const last = await saveWorkout(
+      workoutFixture([bench.id], {
+        name: 'Push A',
+        startedAt: '2026-11-28T17:00:00.000Z',
+        endedAt: '2026-11-28T18:05:00.000Z',
+      }),
+    );
+    await startWorkout({ name: 'En cours' });
+    renderHome();
+    const section = await screen.findByRole('region', { name: 'Dernier entraînement' });
+    const row = within(section).getByRole('link');
+    expect(row).toHaveTextContent('Push A');
+    expect(row).toHaveTextContent('28 nov. · 1 h 05 · 1 série');
+    expect(row).toHaveAttribute('href', `#/historique/${last.id}`);
+  });
+
+  it('rien tant qu’aucun entraînement n’est terminé', async () => {
+    renderHome();
+    await screen.findByText('Aucune routine enregistrée');
+    expect(screen.queryByRole('region', { name: 'Dernier entraînement' })).not.toBeInTheDocument();
   });
 });
 

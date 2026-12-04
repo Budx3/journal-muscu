@@ -1,3 +1,4 @@
+import { HistoryPage } from '../features/history/HistoryPage';
 import { EditMovementPage } from '../features/movements/EditMovementPage';
 import { MovementPage } from '../features/movements/MovementPage';
 import { MovementsPage } from '../features/movements/MovementsPage';
@@ -32,6 +33,8 @@ export function RoutePage({ match }: { match: RouteMatch }) {
       return <WorkoutPage />;
     case 'entrainement-resume':
       return <SummaryPage id={match.params.id ?? ''} />;
+    case 'historique':
+      return <HistoryPage />;
     case 'reglages':
       return <SettingsPage />;
     case 'reglages-mouvements':
