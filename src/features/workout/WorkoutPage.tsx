@@ -26,22 +26,22 @@ export function WorkoutPage() {
   const current = useLiveQuery(getInProgressWorkout);
   const none = current !== undefined && current.value === undefined;
   /** Vrai quand l'écran se ferme lui-même (Terminer) : il choisit alors où aller. */
-  const leaving = useRef(false);
+  const leavingRef = useRef(false);
 
   // Adresse tapée sans entraînement en cours : retour à l'accueil.
   useEffect(() => {
-    if (none && !leaving.current) replace('/');
+    if (none && !leavingRef.current) replace('/');
   }, [none]);
 
-  return current?.value ? <WorkoutScreen workout={current.value} leaving={leaving} /> : null;
+  return current?.value ? <WorkoutScreen workout={current.value} leavingRef={leavingRef} /> : null;
 }
 
 interface WorkoutScreenProps {
   workout: WorkoutRecord;
-  leaving: RefObject<boolean>;
+  leavingRef: RefObject<boolean>;
 }
 
-function WorkoutScreen({ workout, leaving }: WorkoutScreenProps) {
+function WorkoutScreen({ workout, leavingRef }: WorkoutScreenProps) {
   // Écran allumé pendant la saisie (US32), libéré en quittant la page ou à la fin.
   useWakeLock();
   const showToast = useToast();
@@ -76,15 +76,15 @@ function WorkoutScreen({ workout, leaving }: WorkoutScreenProps) {
 
   /** Fige l'entraînement (statut termine, séries validées seules) puis ouvre le résumé. */
   async function complete() {
-    if (leaving.current) return;
-    leaving.current = true;
+    if (leavingRef.current) return;
+    leavingRef.current = true;
     try {
       rest.skip();
       await updateWorkout(workout.id, (current) => finishWorkout(current, nowIso()));
       // Le résumé prend la place de l'entraînement : le retour Android n'y ramène pas.
       replace(summaryPath(workout.id));
     } catch (error) {
-      leaving.current = false;
+      leavingRef.current = false;
       console.error('Fin de l’entraînement impossible', error);
       showToast('Enregistrement impossible');
     }
@@ -92,8 +92,8 @@ function WorkoutScreen({ workout, leaving }: WorkoutScreenProps) {
 
   /** Entraînement vide terminé : il est supprimé et n'apparaîtra pas dans l'historique (A5). */
   async function discard() {
-    if (leaving.current) return;
-    leaving.current = true;
+    if (leavingRef.current) return;
+    leavingRef.current = true;
     try {
       rest.skip();
       await deleteWorkout(workout.id);
@@ -101,7 +101,7 @@ function WorkoutScreen({ workout, leaving }: WorkoutScreenProps) {
       // retour Android ne ramène pas à l'entraînement supprimé.
       goBackFromModal('/');
     } catch (error) {
-      leaving.current = false;
+      leavingRef.current = false;
       setConfirmingEmpty(false);
       console.error('Suppression de l’entraînement impossible', error);
       showToast('Suppression impossible');

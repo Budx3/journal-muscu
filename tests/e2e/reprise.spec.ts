@@ -36,7 +36,9 @@ test.describe('Reprendre l’entraînement en cours (US24)', () => {
 
     // Flèche retour : accueil avec la carte « En cours », rien n'est perdu.
     await page.getByRole('button', { name: 'Retour' }).tap();
-    await expect(page.getByRole('heading', { level: 1, name: 'Entraînement' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Entraînement', exact: true }),
+    ).toBeVisible();
     await expect(page.getByText('En cours : Entraînement libre')).toBeVisible();
 
     // Fermer l'app puis la rouvrir.
@@ -90,7 +92,9 @@ test.describe('Reprendre l’entraînement en cours (US24)', () => {
     const dialog = page.getByRole('alertdialog', { name: 'Aucune série validée' });
     await dialog.getByRole('button', { name: 'Supprimer' }).tap();
 
-    await expect(page.getByRole('heading', { level: 1, name: 'Entraînement' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Entraînement', exact: true }),
+    ).toBeVisible();
     await expect(page.getByText(/^En cours :/)).toHaveCount(0);
     expect(await storedWorkouts(page)).toEqual([]);
     // Le retour Android ne ramène pas à l'entraînement supprimé.

@@ -48,7 +48,9 @@ test.describe('Terminer l’entraînement (US31)', () => {
     expect(workout?.exercises[0]?.sets).toHaveLength(3);
 
     await page.getByRole('button', { name: 'Retour à l’accueil' }).tap();
-    await expect(page.getByRole('heading', { level: 1, name: 'Entraînement' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Entraînement', exact: true }),
+    ).toBeVisible();
     await expect(page.getByText(/^En cours :/)).toHaveCount(0);
   });
 });
