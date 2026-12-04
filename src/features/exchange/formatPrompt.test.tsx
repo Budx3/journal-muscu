@@ -6,7 +6,9 @@ import { EXCHANGE_VERSION } from '../../data/exchangeSchemas';
 import { MOVEMENT_TYPES, MUSCLES } from '../../data/schemas';
 import { ToastProvider } from '../../ui/ToastProvider';
 import { FORMAT_PROMPT } from './formatPrompt';
-import { parseImportText } from './importJson';
+import { libraryFileSchema } from '../../data/exchangeSchemas';
+import { movementFixture } from '../../test/dataFixtures';
+import { parseImportText, planImport } from './importJson';
 import { ImportSection } from './ImportSection';
 
 /** Codes listés sur la ligne « <titre> (liste fermée) : a, b, c ». */
@@ -21,7 +23,25 @@ function listedCodes(title: string): string[] {
     .map((code) => code.trim());
 }
 
+/** Mouvements de public/bibliotheque-initiale.json (US43). */
+function library() {
+  const raw: unknown = JSON.parse(
+    readFileSync(resolve(process.cwd(), 'public/bibliotheque-initiale.json'), 'utf8'),
+  );
+  return libraryFileSchema.parse(raw).movements;
+}
+
 describe('Prompt de format pour Claude (US41)', () => {
+  it('liste la bibliothèque de départ, identique à public/bibliotheque-initiale.json', () => {
+    const lines = FORMAT_PROMPT.split('\n');
+    const start = lines.indexOf('BIBLIOTHÈQUE DE DÉPART (clé : nom)') + 1;
+    const end = lines.indexOf('', start);
+    expect(start).toBeGreaterThan(0);
+    expect(lines.slice(start, end)).toEqual(
+      library().map((movement) => `- ${movement.key} : ${movement.name}`),
+    );
+  });
+
   it('contient la version du format (1)', () => {
     expect(EXCHANGE_VERSION).toBe(1);
     expect(FORMAT_PROMPT).toContain('VERSION 1');
@@ -39,7 +59,18 @@ describe('Prompt de format pour Claude (US41)', () => {
     const example = FORMAT_PROMPT.slice(
       FORMAT_PROMPT.indexOf('{', FORMAT_PROMPT.indexOf('EXEMPLE')),
     );
-    expect(parseImportText(example).ok).toBe(true);
+    const parsed = parseImportText(example);
+    if (!parsed.ok) throw new Error(parsed.errors.join('\n'));
+    // Il cite des mouvements de la bibliothèque de départ sans les déclarer : accepté une fois
+    // la bibliothèque en base.
+    const existing = {
+      movementsByKey: new Map(
+        library().map((movement) => [movement.key, movementFixture({ key: movement.key })]),
+      ),
+      routines: [],
+      workoutStarts: new Set<string>(),
+    };
+    expect(planImport(parsed.value, existing).ok).toBe(true);
   });
 
   it('docs/format-echange.md contient exactement le même texte', () => {

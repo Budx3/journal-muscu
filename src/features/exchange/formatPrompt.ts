@@ -2,7 +2,8 @@
  * Prompt de format pour Claude (US41) : décrit le format d'échange v1 que l'import accepte (US40).
  *
  * Le même texte est dans docs/format-echange.md. Les tests vérifient que les deux sont identiques,
- * que les listes de codes sont celles du schéma Zod et que l'exemple s'importe.
+ * que les listes de codes sont celles du schéma Zod, que la bibliothèque de départ est celle de
+ * public/bibliotheque-initiale.json (US43) et que l'exemple s'importe.
  */
 export const FORMAT_PROMPT = `Tu vas produire un fichier JSON pour mon application de musculation « Journal Muscu ». Réponds uniquement avec le JSON, sans texte autour et sans bloc de code, pour que je l'enregistre tel quel dans un fichier .json.
 
@@ -33,8 +34,47 @@ L'ordre des listes donne l'ordre des exercices et des séries.
 
 RÈGLES DE CLÉ
 - Chaque "movementKey" d'une routine ou d'un entraînement est la clé d'un mouvement déclaré dans "movements" du même fichier, ou d'un mouvement déjà présent dans mon application. Sinon, tout le fichier est refusé.
-- Dans le doute, déclare le mouvement dans "movements" : si sa clé existe déjà dans mon application, le mouvement existant est gardé tel quel.
-- Si je t'ai donné un export de mes données, réutilise exactement ses clés, sans les modifier.
+- Les mouvements de la bibliothèque de départ ci-dessous sont déjà dans mon application : cite-les avec exactement leur clé, sans les déclarer dans "movements".
+- Si je t'ai donné un export de mes données, ses mouvements sont aussi déjà présents : réutilise exactement leurs clés.
+- Ne crée un nouveau mouvement (déclaré dans "movements", avec une nouvelle clé) que s'il n'existe ni dans cette liste ni dans mon export, même sous un autre nom : une variante inventée d'un mouvement existant (ex. "developpe-couche-barre" pour "developpe-couche") crée un doublon dans mon application.
+- Un mouvement déclaré dont la clé existe déjà dans mon application est gardé tel quel.
+
+BIBLIOTHÈQUE DE DÉPART (clé : nom)
+- developpe-couche : Développé couché
+- developpe-incline-halteres : Développé incliné haltères
+- ecarte-halteres : Écarté haltères
+- pompes : Pompes
+- dips : Dips
+- tractions : Tractions
+- tractions-assistees : Tractions assistées
+- rowing-barre : Rowing barre
+- rowing-haltere : Rowing haltère
+- tirage-vertical : Tirage vertical
+- souleve-de-terre : Soulevé de terre
+- developpe-militaire : Développé militaire
+- developpe-halteres-assis : Développé haltères assis
+- elevations-laterales : Élévations latérales
+- oiseau-halteres : Oiseau haltères
+- face-pull : Face pull
+- curl-barre : Curl barre
+- curl-halteres : Curl haltères
+- curl-marteau : Curl marteau
+- barre-au-front : Barre au front
+- extension-triceps-poulie : Extension triceps poulie
+- developpe-couche-prise-serree : Développé couché prise serrée
+- dips-assistes : Dips assistés
+- squat : Squat
+- front-squat : Front squat
+- presse-a-cuisses : Presse à cuisses
+- leg-extension : Leg extension
+- souleve-de-terre-roumain : Soulevé de terre roumain
+- leg-curl : Leg curl
+- nordic-curl : Nordic curl
+- hip-thrust : Hip thrust
+- squat-bulgare : Squat bulgare
+- mollets-debout : Mollets debout
+- crunch : Crunch
+- releve-de-jambes-suspendu : Relevé de jambes suspendu
 
 BORNES
 - "reps" : nombre entier, 0 ou plus.
@@ -45,25 +85,19 @@ BORNES
 - "startedAt", "endedAt" : ISO 8601 en UTC, comme "exportedAt" ; la fin n'est pas avant le début.
 - "note" : texte, "" si aucune note.
 
-EXEMPLE
+EXEMPLE (développé incliné et dips viennent de la bibliothèque de départ, le pec deck est nouveau)
 {
   "format": "journal-muscu",
   "version": 1,
   "exportedAt": "2026-12-04T10:00:00.000Z",
   "movements": [
     {
-      "key": "developpe-incline-halteres",
-      "name": "Développé incliné haltères",
+      "key": "pec-deck",
+      "name": "Pec deck",
       "primaryMuscle": "pectoraux",
-      "secondaryMuscles": ["epaules", "triceps"],
-      "type": "poids_libre"
-    },
-    {
-      "key": "dips",
-      "name": "Dips",
-      "primaryMuscle": "triceps",
-      "secondaryMuscles": ["pectoraux"],
-      "type": "poids_du_corps"
+      "secondaryMuscles": ["epaules"],
+      "type": "poids_libre",
+      "setupNotes": "Siège au cran 4"
     }
   ],
   "routines": [
@@ -77,6 +111,11 @@ EXEMPLE
             { "reps": 10, "load": 24, "rpe": 8 },
             { "reps": 10, "load": 24, "rpe": 8.5 }
           ]
+        },
+        {
+          "movementKey": "pec-deck",
+          "restSec": 90,
+          "plannedSets": [{ "reps": 12, "load": 40 }]
         },
         {
           "movementKey": "dips",

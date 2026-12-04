@@ -28,6 +28,8 @@ En tant qu'utilisateur, je veux copier un prompt qui décrit le format attendu, 
 ## Notes techniques
 src/features/exchange, docs/.
 
+> **Revue à froid (lot 15)** : le prompt liste les clés et noms de la bibliothèque de départ (public/bibliotheque-initiale.json, vérifié par un test) et demande de ne créer un mouvement que s'il n'y est pas, pour éviter les doublons.
+
 ## Comment tester
 - Tests unitaires attendus : aucun.
 - Test e2e mobile attendu : aucun.
