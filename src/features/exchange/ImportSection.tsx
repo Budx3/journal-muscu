@@ -1,6 +1,8 @@
 import { useRef, useState, type ChangeEvent } from 'react';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
+import { useToast } from '../../ui/toast';
+import { FORMAT_PROMPT } from './formatPrompt';
 import {
   applyImport,
   countLabel,
@@ -9,6 +11,25 @@ import {
   previewImport,
   type ImportPreview,
 } from './importJson';
+
+/** Copie le prompt de format pour Claude (US41). */
+function CopyPromptButton() {
+  const showToast = useToast();
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(FORMAT_PROMPT);
+      showToast('Prompt de format copié');
+    } catch (error) {
+      console.error('Copie impossible', error);
+      showToast('Copie impossible');
+    }
+  };
+  return (
+    <Button fullWidth variant="discret" onClick={() => void copy()}>
+      Copier le prompt pour Claude
+    </Button>
+  );
+}
 
 /** Nombre d'erreurs listées ; au-delà, « et N autres ». */
 const MAX_ERRORS_SHOWN = 5;
@@ -96,7 +117,7 @@ function PreviewCard({
 
 /**
  * Réglages › Importer depuis Claude (US40) : choix du fichier, aperçu sans écriture, puis import
- * en une seule transaction et rapport.
+ * en une seule transaction et rapport. Copie du prompt de format (US41).
  */
 export function ImportSection() {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -171,6 +192,7 @@ export function ImportSection() {
           >
             Choisir un fichier JSON
           </Button>
+          <CopyPromptButton />
         </>
       )}
       {/* Sans filtre accept : selon le gestionnaire de fichiers d'Android, un .json reçu de Claude

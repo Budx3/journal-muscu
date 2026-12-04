@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { db } from '../../data/db';
 import { clearDatabase, movementFixture, routineFixture } from '../../test/dataFixtures';
+import { ToastProvider } from '../../ui/ToastProvider';
 import { ImportSection } from './ImportSection';
 
 const bench = movementFixture();
@@ -40,6 +41,13 @@ const jsonFile = (content: unknown, name = 'routine-push.json') =>
     type: 'application/json',
   });
 
+const renderSection = () =>
+  render(
+    <ToastProvider>
+      <ImportSection />
+    </ToastProvider>,
+  );
+
 async function chooseFile(file: File) {
   const user = userEvent.setup();
   await user.upload(screen.getByLabelText('Fichier JSON à importer'), file);
@@ -54,7 +62,7 @@ beforeEach(async () => {
 
 describe('Réglages › Importer depuis Claude (US40)', () => {
   it('fichier valide : aperçu, et rien n’est écrit avant Importer', async () => {
-    render(<ImportSection />);
+    renderSection();
     await chooseFile(jsonFile(validFile));
 
     const preview = await screen.findByRole('region', { name: 'Aperçu de l’import' });
@@ -70,7 +78,7 @@ describe('Réglages › Importer depuis Claude (US40)', () => {
   });
 
   it('Annuler : rien n’est écrit, retour au choix du fichier', async () => {
-    render(<ImportSection />);
+    renderSection();
     const user = await chooseFile(jsonFile(validFile));
     await user.click(await screen.findByRole('button', { name: 'Annuler' }));
 
@@ -80,20 +88,22 @@ describe('Réglages › Importer depuis Claude (US40)', () => {
   });
 
   it('Importer : écrit tout et affiche le rapport', async () => {
-    render(<ImportSection />);
+    renderSection();
     const user = await chooseFile(jsonFile(validFile));
     await user.click(await screen.findByRole('button', { name: 'Importer' }));
 
-    expect(await screen.findByRole('status')).toHaveTextContent(
-      'Import réussi : 1 mouvement ajouté, 1 routine ajoutée, 0 entraînement ignoré',
-    );
+    expect(
+      await screen.findByText(
+        'Import réussi : 1 mouvement ajouté, 1 routine ajoutée, 0 entraînement ignoré',
+      ),
+    ).toHaveAttribute('role', 'status');
     expect(await db.movements.count()).toBe(2);
     const names = (await db.routines.toArray()).map((routine) => routine.name).sort();
     expect(names).toEqual(['Push A', 'Push A (2)']);
   });
 
   it('muscle « cou » : fichier refusé, l’erreur indique le chemin du champ', async () => {
-    render(<ImportSection />);
+    renderSection();
     const movement = { ...validFile.movements[0], primaryMuscle: 'cou' };
     await chooseFile(jsonFile({ ...validFile, movements: [movement] }, 'mauvais.json'));
 
@@ -105,7 +115,7 @@ describe('Réglages › Importer depuis Claude (US40)', () => {
   });
 
   it('beaucoup d’erreurs : les 5 premières, puis « et N autres »', async () => {
-    render(<ImportSection />);
+    renderSection();
     const movements = Array.from({ length: 7 }, (_, index) => ({
       ...validFile.movements[0],
       key: `m-${index}`,
@@ -119,7 +129,7 @@ describe('Réglages › Importer depuis Claude (US40)', () => {
   });
 
   it('texte qui n’est pas du JSON : message clair', async () => {
-    render(<ImportSection />);
+    renderSection();
     await chooseFile(jsonFile('Voici ton fichier : {', 'reponse.json'));
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Fichier illisible : ce n’est pas du JSON',

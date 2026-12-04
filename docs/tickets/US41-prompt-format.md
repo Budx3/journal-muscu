@@ -21,9 +21,9 @@ En tant qu'utilisateur, je veux copier un prompt qui décrit le format attendu, 
 - Le même texte est dans docs/format-echange.md.
 
 ## Critères d'acceptation
-- [ ] Quand j'appuie sur le bouton, alors le prompt est dans le presse-papiers.
+- [x] Quand j'appuie sur le bouton, alors le prompt est dans le presse-papiers.
 - [ ] Un fichier produit par Claude avec ce prompt s'importe sans erreur (test manuel).
-- [ ] Le prompt contient la version du format (1) et la liste fermée des 10 codes de muscles et des 4 codes de types, identique à celle du schéma Zod (vérifié par un test unitaire).
+- [x] Le prompt contient la version du format (1) et la liste fermée des 10 codes de muscles et des 4 codes de types, identique à celle du schéma Zod (vérifié par un test unitaire).
 
 ## Notes techniques
 src/features/exchange, docs/.
