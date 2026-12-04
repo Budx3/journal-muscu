@@ -1,6 +1,6 @@
 import type { MovementType, Workout } from '../../data/schemas';
 import { listWorkoutsByMovement } from '../../data/workouts';
-import { formatLoad, type PerformedSet } from '../../lib/formatSet';
+import { formatPerformedSet, type PerformedSet } from '../../lib/formatSet';
 
 /**
  * Colonne « Dernière fois » (US26, décision A4) : la série de même rang dans le dernier
@@ -39,5 +39,5 @@ export async function getLastSets(movementId: string): Promise<PerformedSet[]> {
  */
 export function formatLastTime(set: PerformedSet | undefined, type: MovementType): string {
   if (!set) return '—';
-  return `${formatLoad(set.load, type) ?? 'PDC'} × ${set.reps}`;
+  return formatPerformedSet(set, type);
 }

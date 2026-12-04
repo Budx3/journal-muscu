@@ -1,4 +1,4 @@
-import { formatSingleSet, summarizeSets } from './formatSet';
+import { formatSetDetail, formatSingleSet, summarizeSets } from './formatSet';
 
 const set = (load: number, reps: number) => ({ load, reps });
 
@@ -35,5 +35,25 @@ describe('formatSingleSet', () => {
     ['deleste', 15, 8, '8 × −15 kg'],
   ] as const)('%s %d kg × %d → « %s »', (type, load, reps, expected) => {
     expect(formatSingleSet({ load, reps }, type)).toBe(expected);
+  });
+});
+
+describe('formatSetDetail (US34)', () => {
+  it('charge, reps et RPE', () => {
+    expect(formatSetDetail({ load: 60, reps: 8, rpe: 8 }, 'poids_libre')).toBe('60 kg × 8 · RPE 8');
+    expect(formatSetDetail({ load: 62.5, reps: 6, rpe: 8.5 }, 'poids_libre')).toBe(
+      '62,5 kg × 6 · RPE 8,5',
+    );
+  });
+
+  it('sans RPE : « RPE » n’est pas affiché', () => {
+    expect(formatSetDetail({ load: 60, reps: 8 }, 'poids_libre')).toBe('60 kg × 8');
+  });
+
+  it('poids du corps : « PDC × 10 » ; lest et assistance signés', () => {
+    expect(formatSetDetail({ load: 0, reps: 10 }, 'poids_du_corps')).toBe('PDC × 10');
+    expect(formatSetDetail({ load: 10, reps: 6 }, 'leste')).toBe('+10 kg × 6');
+    expect(formatSetDetail({ load: 0, reps: 6 }, 'leste')).toBe('PDC × 6');
+    expect(formatSetDetail({ load: 15, reps: 8 }, 'deleste')).toBe('−15 kg × 8');
   });
 });

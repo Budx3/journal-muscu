@@ -42,3 +42,15 @@ export function summarizeSets(sets: readonly PerformedSet[], type: MovementType)
     })
     .join(', ');
 }
+
+/** Charge et reps d'une série faite : « 60 kg × 8 », « PDC × 10 », « +10 kg × 6 », « −15 kg × 8 ». */
+export function formatPerformedSet({ load, reps }: PerformedSet, type: MovementType): string {
+  return `${formatLoad(load, type) ?? 'PDC'} × ${reps}`;
+}
+
+/** Série d'un entraînement passé (US34) : « 60 kg × 8 · RPE 8 » ; le RPE seulement s'il est saisi. */
+export function formatSetDetail(set: PerformedSet & { rpe?: number }, type: MovementType): string {
+  const performed = formatPerformedSet(set, type);
+  if (set.rpe === undefined) return performed;
+  return `${performed} · RPE ${set.rpe.toLocaleString('fr-FR')}`;
+}

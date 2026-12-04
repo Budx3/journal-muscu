@@ -88,6 +88,24 @@ export function listWorkouts(): Promise<WorkoutRecord[]> {
   return db.workouts.orderBy('startedAt').reverse().toArray();
 }
 
+/** Historique (US33) : entraînements terminés seulement, du plus récent au plus ancien. */
+export function listFinishedWorkouts(): Promise<WorkoutRecord[]> {
+  return db.workouts
+    .orderBy('startedAt')
+    .reverse()
+    .filter((workout) => workout.status === 'termine')
+    .toArray();
+}
+
+/** Dernier entraînement terminé (accueil, US33). */
+export async function getLastFinishedWorkout(): Promise<WorkoutRecord | undefined> {
+  return db.workouts
+    .orderBy('startedAt')
+    .reverse()
+    .filter((workout) => workout.status === 'termine')
+    .first();
+}
+
 /**
  * Entraînements contenant un mouvement, du plus récent au plus ancien.
  * Utilise l'index multiple *movementIds : pas de parcours de toute la table.

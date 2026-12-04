@@ -21,9 +21,9 @@ En tant qu'utilisateur, je veux supprimer un entraînement de l'historique, afin
 - La colonne « Dernière fois » et les fiches mouvement se recalculent sans cet entraînement.
 
 ## Critères d'acceptation
-- [ ] Quand je confirme la suppression, alors l'entraînement disparaît de l'historique.
-- [ ] Quand j'annule, alors rien ne change.
-- [ ] La « Dernière fois » d'un mouvement ne pointe plus vers l'entraînement supprimé.
+- [x] Quand je confirme la suppression, alors l'entraînement disparaît de l'historique.
+- [x] Quand j'annule, alors rien ne change.
+- [x] La « Dernière fois » d'un mouvement ne pointe plus vers l'entraînement supprimé.
 
 ## Notes techniques
 Table workouts. Décision A5.

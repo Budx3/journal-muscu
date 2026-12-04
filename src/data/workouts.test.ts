@@ -15,7 +15,9 @@ import { createMovement } from './movements';
 import {
   deleteWorkout,
   getInProgressWorkout,
+  getLastFinishedWorkout,
   getWorkout,
+  listFinishedWorkouts,
   listWorkouts,
   listWorkoutsByMovement,
   saveWorkout,
@@ -205,6 +207,35 @@ describe('lecture', () => {
     const workout = await saveWorkout(workoutFixture([bench]));
     await deleteWorkout(workout.id);
     expect(await getWorkout(workout.id)).toBeUndefined();
+  });
+});
+
+describe('historique (US33)', () => {
+  const finished = (name: string, day: number) =>
+    workoutFixture([], {
+      name,
+      startedAt: `2026-11-${day}T17:00:00.000Z`,
+      endedAt: `2026-11-${day}T18:00:00.000Z`,
+    });
+
+  it('liste les terminés du plus récent au plus ancien, sans l’entraînement en cours', async () => {
+    await saveWorkout(finished('Lundi', 23));
+    await saveWorkout(finished('Mercredi', 25));
+    await saveWorkout(finished('Mardi', 24));
+    await startWorkout({ name: 'En cours', startedAt: '2026-11-26T17:00:00.000Z' });
+
+    expect((await listFinishedWorkouts()).map((workout) => workout.name)).toEqual([
+      'Mercredi',
+      'Mardi',
+      'Lundi',
+    ]);
+    expect((await getLastFinishedWorkout())?.name).toBe('Mercredi');
+  });
+
+  it('aucun entraînement terminé : liste vide, pas de dernier', async () => {
+    await startWorkout({ name: 'En cours' });
+    expect(await listFinishedWorkouts()).toEqual([]);
+    expect(await getLastFinishedWorkout()).toBeUndefined();
   });
 });
 

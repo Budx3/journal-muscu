@@ -24,10 +24,10 @@ En tant qu'utilisateur, je veux corriger un entraînement passé (nom, horaires,
 - Écran de référence : docs/prototype.dc.html, écran « Éditer l'entraînement ».
 
 ## Critères d'acceptation
-- [ ] Étant donné début 18:00 et fin 19:05, alors la durée affichée est 1 h 05.
-- [ ] Étant donné une fin avant le début, alors Enregistrer est désactivé.
-- [ ] Quand je modifie une charge puis enregistre, alors le détail affiche la nouvelle valeur.
-- [ ] Quand je quitte sans enregistrer, alors rien ne change.
+- [x] Étant donné début 18:00 et fin 19:05, alors la durée affichée est 1 h 05.
+- [x] Étant donné une fin avant le début, alors Enregistrer est désactivé.
+- [x] Quand je modifie une charge puis enregistre, alors le détail affiche la nouvelle valeur.
+- [x] Quand je quitte sans enregistrer, alors rien ne change.
 
 ## Notes techniques
 Table workouts en écriture. Réutilise US20 et la ligne de série d'US25. Décision A6.

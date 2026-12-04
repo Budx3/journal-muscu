@@ -21,12 +21,12 @@ En tant qu'utilisateur, je veux voir le détail d'un entraînement, afin de revo
 - Écran de référence : docs/prototype.dc.html, écran « Détail de l'entraînement ».
 
 ## Critères d'acceptation
-- [ ] Étant donné une série sans RPE, alors « RPE » n'est pas affiché.
-- [ ] La note de l'exercice s'affiche sous son nom.
-- [ ] Les boutons Éditer et Enregistrer comme routine sont présents.
-- [ ] Quand j'appuie sur Enregistrer comme routine, alors l'éditeur de routine s'ouvre pré-rempli avec les exercices de cet entraînement (même conversion que US21).
-- [ ] (reporté de US13) Étant donné un mouvement désactivé, alors le détail d'un entraînement qui l'utilise l'affiche normalement.
-- [ ] (reporté de US12) Étant donné un mouvement renommé, alors le détail d'un entraînement passé affiche le nouveau nom.
+- [x] Étant donné une série sans RPE, alors « RPE » n'est pas affiché.
+- [x] La note de l'exercice s'affiche sous son nom.
+- [x] Les boutons Éditer et Enregistrer comme routine sont présents.
+- [x] Quand j'appuie sur Enregistrer comme routine, alors l'éditeur de routine s'ouvre pré-rempli avec les exercices de cet entraînement (même conversion que US21).
+- [x] (reporté de US13) Étant donné un mouvement désactivé, alors le détail d'un entraînement qui l'utilise l'affiche normalement.
+- [x] (reporté de US12) Étant donné un mouvement renommé, alors le détail d'un entraînement passé affiche le nouveau nom.
 
 ## Notes techniques
 Table workouts en lecture.

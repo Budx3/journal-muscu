@@ -22,9 +22,9 @@ En tant qu'utilisateur, je veux voir la liste de mes entraînements, afin de ret
 - Écran de référence : docs/prototype.dc.html, écran « Historique ».
 
 ## Critères d'acceptation
-- [ ] Étant donné 3 entraînements, alors ils s'affichent du plus récent au plus ancien.
-- [ ] L'entraînement en cours n'apparaît pas.
-- [ ] L'accueil affiche le dernier entraînement.
+- [x] Étant donné 3 entraînements, alors ils s'affichent du plus récent au plus ancien.
+- [x] L'entraînement en cours n'apparaît pas.
+- [x] L'accueil affiche le dernier entraînement.
 
 ## Notes techniques
 Table workouts (index startedAt).
