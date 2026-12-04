@@ -1,15 +1,16 @@
-import { useEffect, useState } from 'react';
-import { replace } from '../../app/router/navigation';
+import { useEffect, useRef, useState, type RefObject } from 'react';
+import { goBackFromModal, replace } from '../../app/router/navigation';
 import { listMovements } from '../../data/movements';
 import type { Workout, WorkoutRecord } from '../../data/schemas';
 import { useLiveQuery } from '../../data/useLiveQuery';
-import { getInProgressWorkout, updateWorkout } from '../../data/workouts';
+import { deleteWorkout, getInProgressWorkout, updateWorkout } from '../../data/workouts';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
+import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { ExercisePicker } from '../../ui/ExercisePicker';
 import { useToast } from '../../ui/toast';
 import { ExerciseCard } from './ExerciseCard';
-import { addExercise, hasValidatedSets, removeExercise } from './exercises';
+import { addExercise, hasAnyValidatedSet, hasValidatedSets, removeExercise } from './exercises';
 import { RestBanner } from './RestBanner';
 import { useRestTimer } from './restTimerContext';
 import { useWakeLock } from './useWakeLock';
@@ -21,22 +22,30 @@ const allMovements = () => listMovements({ includeArchived: true });
 export function WorkoutPage() {
   const current = useLiveQuery(getInProgressWorkout);
   const none = current !== undefined && current.value === undefined;
+  /** Vrai quand l'écran se ferme lui-même (Terminer) : il choisit alors où aller. */
+  const leaving = useRef(false);
 
   // Adresse tapée sans entraînement en cours : retour à l'accueil.
   useEffect(() => {
-    if (none) replace('/');
+    if (none && !leaving.current) replace('/');
   }, [none]);
 
-  return current?.value ? <WorkoutScreen workout={current.value} /> : null;
+  return current?.value ? <WorkoutScreen workout={current.value} leaving={leaving} /> : null;
 }
 
-function WorkoutScreen({ workout }: { workout: WorkoutRecord }) {
+interface WorkoutScreenProps {
+  workout: WorkoutRecord;
+  leaving: RefObject<boolean>;
+}
+
+function WorkoutScreen({ workout, leaving }: WorkoutScreenProps) {
   // Écran allumé pendant la saisie (US32), libéré en quittant la page ou à la fin.
   useWakeLock();
   const showToast = useToast();
   // Minuteur de repos (US28), tenu par l'app : relancé à chaque série validée.
   const rest = useRestTimer();
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [confirmingEmpty, setConfirmingEmpty] = useState(false);
   const movements = useLiveQuery(allMovements);
   const byId = new Map(movements?.value.map((movement) => [movement.id, movement]));
   const exercises = [...workout.exercises].sort((a, b) => a.order - b.order);
@@ -51,6 +60,33 @@ function WorkoutScreen({ workout }: { workout: WorkoutRecord }) {
         return false;
       },
     );
+  }
+
+  /** Terminer (US24, US31) : sans série validée, il faut confirmer la suppression. */
+  function finish() {
+    if (!hasAnyValidatedSet(workout)) {
+      setConfirmingEmpty(true);
+      return;
+    }
+    showToast('La fin de l’entraînement arrive avec US31');
+  }
+
+  /** Entraînement vide terminé : il est supprimé et n'apparaîtra pas dans l'historique (A5). */
+  async function discard() {
+    if (leaving.current) return;
+    leaving.current = true;
+    try {
+      rest.skip();
+      await deleteWorkout(workout.id);
+      // La confirmation est encore ouverte : on quitte son entrée d'historique avec la page, et le
+      // retour Android ne ramène pas à l'entraînement supprimé.
+      goBackFromModal('/');
+    } catch (error) {
+      leaving.current = false;
+      setConfirmingEmpty(false);
+      console.error('Suppression de l’entraînement impossible', error);
+      showToast('Suppression impossible');
+    }
   }
 
   return (
@@ -89,6 +125,19 @@ function WorkoutScreen({ workout }: { workout: WorkoutRecord }) {
           onAdd={(movement) => save((current) => addExercise(current, movement.id))}
           onRemove={(movementId) => save((current) => removeExercise(current, movementId))}
           hasValidatedSets={(movementId) => hasValidatedSets(workout, movementId)}
+        />
+        <Button fullWidth onClick={finish}>
+          Terminer l’entraînement
+        </Button>
+        <ConfirmDialog
+          open={confirmingEmpty}
+          title="Aucune série validée"
+          message="Terminer supprime cet entraînement : il n’apparaîtra pas dans l’historique."
+          confirmLabel="Supprimer"
+          cancelLabel="Continuer"
+          danger
+          onConfirm={() => void discard()}
+          onCancel={() => setConfirmingEmpty(false)}
         />
       </main>
     </>

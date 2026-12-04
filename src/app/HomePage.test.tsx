@@ -1,10 +1,13 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { db } from '../data/db';
 import { getInProgressWorkout, startWorkout } from '../data/workouts';
-import { clearDatabase } from '../test/dataFixtures';
+import { clearDatabase, movementFixture, routineFixture } from '../test/dataFixtures';
 import { ToastProvider } from '../ui/ToastProvider';
 import { HomePage } from './HomePage';
+
+const bench = movementFixture();
+const pushA = routineFixture(bench.id, { name: 'Push A' });
 
 beforeEach(async () => {
   await clearDatabase();
@@ -43,12 +46,62 @@ describe('HomePage', () => {
     expect(window.location.hash).toBe('#/entrainement');
   });
 
-  it('avec un entraînement déjà en cours, affiche un message et ne crée rien (US22)', async () => {
-    await startWorkout({ name: 'Entraînement libre' });
+  it('Lancer d’une routine démarre l’entraînement depuis la routine et l’ouvre (US23)', async () => {
+    await db.movements.add(bench);
+    await db.routines.add(pushA);
     renderHome();
-    await userEvent.setup().click(startButton());
-    expect(await screen.findByText('Un entraînement est déjà en cours')).toBeInTheDocument();
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Lancer' }));
+    await waitFor(() => expect(window.location.hash).toBe('#/entrainement'));
+    expect(await getInProgressWorkout()).toMatchObject({ name: 'Push A', routineId: pushA.id });
+  });
+});
+
+describe('un seul entraînement en cours (US24)', () => {
+  beforeEach(async () => {
+    await db.movements.add(bench);
+    await db.routines.add(pushA);
+    await startWorkout({ name: 'Pull A' });
+  });
+
+  const blockingDialog = () =>
+    screen.findByRole('alertdialog', { name: 'Un entraînement est déjà en cours' });
+
+  it('Lancer d’une routine ouvre la fenêtre de blocage et ne crée aucun second workout', async () => {
+    renderHome();
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Lancer' }));
+    const dialog = await blockingDialog();
+    expect(dialog).toHaveTextContent(
+      '« Pull A » n’est pas terminé. Termine-le avant d’en lancer un autre.',
+    );
     expect(await db.workouts.count()).toBe(1);
     expect(window.location.hash).toBe('#/');
+  });
+
+  it('Démarrer un entraînement libre ouvre aussi la fenêtre de blocage', async () => {
+    renderHome();
+    await userEvent.setup().click(startButton());
+    await blockingDialog();
+    expect(await db.workouts.count()).toBe(1);
+  });
+
+  it('Reprendre ouvre l’entraînement en cours', async () => {
+    renderHome();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Lancer' }));
+    const dialog = await blockingDialog();
+    await user.click(within(dialog).getByRole('button', { name: 'Reprendre' }));
+    await waitFor(() => expect(window.location.hash).toBe('#/entrainement'));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  });
+
+  it('Fermer referme la fenêtre et reste sur l’accueil', async () => {
+    renderHome();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Lancer' }));
+    const dialog = await blockingDialog();
+    await user.click(within(dialog).getByRole('button', { name: 'Fermer' }));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(window.location.hash).toBe('#/');
+    expect(await db.workouts.count()).toBe(1);
   });
 });

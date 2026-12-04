@@ -1,44 +1,28 @@
-import { useState } from 'react';
-import { WorkoutInProgressError } from '../data/errors';
 import { useLiveQuery } from '../data/useLiveQuery';
 import { getInProgressWorkout } from '../data/workouts';
 import { HomeRoutines } from '../features/routines/HomeRoutines';
 import { InProgressCard } from '../features/workout/InProgressCard';
 import { startFreeWorkout } from '../features/workout/startFreeWorkout';
+import { startRoutineWorkout } from '../features/workout/startRoutineWorkout';
+import { useWorkoutLauncher } from '../features/workout/useWorkoutLauncher';
 import { Button } from '../ui/Button';
-import { useToast } from '../ui/toast';
-import { navigate } from './router/navigation';
 
-/** Accueil : entraînement en cours, démarrage libre (US22) et routines (US15). */
+/**
+ * Accueil : entraînement en cours (US24), démarrage libre (US22) et routines (US15, US23). Un
+ * démarrage pendant un entraînement en cours ouvre la fenêtre de blocage (US24).
+ */
 export function HomePage() {
-  const showToast = useToast();
   const inProgress = useLiveQuery(getInProgressWorkout);
-  const [starting, setStarting] = useState(false);
-
-  async function startFree() {
-    setStarting(true);
-    try {
-      await startFreeWorkout();
-      navigate('/entrainement');
-    } catch (error) {
-      if (error instanceof WorkoutInProgressError) {
-        showToast('Un entraînement est déjà en cours');
-      } else {
-        console.error('Démarrage de l’entraînement impossible', error);
-        showToast('Démarrage impossible');
-      }
-    } finally {
-      setStarting(false);
-    }
-  }
+  const { launch, dialog } = useWorkoutLauncher();
 
   return (
     <main className="flex flex-col gap-4 p-4">
       {inProgress?.value && <InProgressCard workout={inProgress.value} />}
-      <Button fullWidth disabled={starting} onClick={() => void startFree()}>
+      <Button fullWidth onClick={() => launch(startFreeWorkout)}>
         Démarrer un entraînement libre
       </Button>
-      <HomeRoutines />
+      <HomeRoutines onLaunch={(routine) => launch(() => startRoutineWorkout(routine.id))} />
+      {dialog}
     </main>
   );
 }

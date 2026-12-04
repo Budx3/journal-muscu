@@ -1,7 +1,6 @@
 import { useId, useState } from 'react';
 import { navigate, navigateFromModal } from '../../app/router/navigation';
 import { buildPath } from '../../app/router/routes';
-import { WorkoutInProgressError } from '../../data/errors';
 import { deleteRoutine, listRoutines } from '../../data/routines';
 import type { Routine } from '../../data/schemas';
 import { useLiveQuery } from '../../data/useLiveQuery';
@@ -14,11 +13,15 @@ import { IconButton } from '../../ui/IconButton';
 import { MoreIcon } from '../../ui/icons';
 import { ListRow } from '../../ui/ListRow';
 import { useToast } from '../../ui/toast';
-import { startRoutineWorkout } from '../workout/startRoutineWorkout';
 import { exerciseCountLabel } from './labels';
 
+interface HomeRoutinesProps {
+  /** Lancer (US23) : démarrer un entraînement depuis la routine. */
+  onLaunch: (routine: Routine) => void;
+}
+
 /** Routines de l'accueil (US15) : une carte par routine, Lancer en un appui, menu ⋯. */
-export function HomeRoutines() {
+export function HomeRoutines({ onLaunch }: HomeRoutinesProps) {
   const showToast = useToast();
   const routines = useLiveQuery(listRoutines);
   const [menu, setMenu] = useState<Routine | null>(null);
@@ -38,21 +41,6 @@ export function HomeRoutines() {
   }
 
   const create = () => navigate('/routines/nouvelle');
-
-  /** Lancer (US23) : copie la routine dans un nouvel entraînement, puis l'ouvre. */
-  async function launch(routine: Routine) {
-    try {
-      await startRoutineWorkout(routine.id);
-      navigate('/entrainement');
-    } catch (error) {
-      if (error instanceof WorkoutInProgressError) {
-        showToast('Un entraînement est déjà en cours');
-      } else {
-        console.error('Démarrage de l’entraînement impossible', error);
-        showToast('Démarrage impossible');
-      }
-    }
-  }
 
   return (
     <>
@@ -75,7 +63,7 @@ export function HomeRoutines() {
               key={routine.id}
               routine={routine}
               onMenu={() => setMenu(routine)}
-              onLaunch={() => void launch(routine)}
+              onLaunch={() => onLaunch(routine)}
             />
           ))}
           <Button variant="discret" className="self-end text-sm text-ink-muted!" onClick={create}>

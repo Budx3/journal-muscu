@@ -1,9 +1,10 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { db } from '../../data/db';
-import { getInProgressWorkout } from '../../data/workouts';
-import { clearDatabase, movementFixture } from '../../test/dataFixtures';
+import { getInProgressWorkout, listWorkouts, updateWorkout } from '../../data/workouts';
+import { clearDatabase, doneSet, movementFixture } from '../../test/dataFixtures';
 import { ToastProvider } from '../../ui/ToastProvider';
+import { addExercise } from './exercises';
 import { startFreeWorkout } from './startFreeWorkout';
 import { RestTimerProvider } from './RestTimerProvider';
 import { WorkoutPage } from './WorkoutPage';
@@ -68,6 +69,62 @@ describe('WorkoutPage (US22)', () => {
     await act(async () => {
       renderPage();
     });
+    await waitFor(() => expect(window.location.hash).toBe('#/'));
+  });
+});
+
+describe('reprise et entraînement vide (US24)', () => {
+  it('fermer puis rouvrir l’app retrouve les 2 séries saisies', async () => {
+    const { id } = await startFreeWorkout();
+    await updateWorkout(id, (workout) => ({
+      ...workout,
+      exercises: [
+        {
+          movementId: bench.id,
+          order: 0,
+          restSec: 120,
+          note: '',
+          sets: [doneSet(0, 60, 8), { order: 1, load: 62.5, reps: null, done: false }],
+        },
+      ],
+    }));
+    const first = renderPage();
+    await screen.findByRole('list', { name: 'Exercices' });
+    first.unmount();
+
+    renderPage();
+    expect(await screen.findByRole('textbox', { name: 'Charge en kg, série 2' })).toHaveValue(
+      '62,5',
+    );
+    expect(screen.getByRole('textbox', { name: 'Charge en kg, série 1' })).toHaveValue('60');
+    expect(
+      screen.getByRole('button', { name: 'Annuler la validation de la série 1' }),
+    ).toBeInTheDocument();
+  });
+
+  it('Terminer sans série validée demande confirmation ; Continuer garde l’entraînement', async () => {
+    const { id } = await startFreeWorkout();
+    await updateWorkout(id, (workout) => addExercise(workout, bench.id));
+    renderPage();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Terminer l’entraînement' }));
+    const dialog = screen.getByRole('alertdialog', { name: 'Aucune série validée' });
+    expect(dialog).toHaveTextContent('Terminer supprime cet entraînement');
+    await user.click(within(dialog).getByRole('button', { name: 'Continuer' }));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(await getInProgressWorkout()).toMatchObject({ id });
+  });
+
+  it('Terminer puis Supprimer supprime l’entraînement vide et revient à l’accueil', async () => {
+    await startFreeWorkout();
+    renderPage();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Terminer l’entraînement' }));
+    const dialog = screen.getByRole('alertdialog', { name: 'Aucune série validée' });
+    await user.click(within(dialog).getByRole('button', { name: 'Supprimer' }));
+
+    await waitFor(async () => expect(await db.workouts.count()).toBe(0));
+    expect(await listWorkouts()).toEqual([]);
     await waitFor(() => expect(window.location.hash).toBe('#/'));
   });
 });
