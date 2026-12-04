@@ -23,11 +23,11 @@ En tant qu'utilisateur, je veux terminer mon entraînement et voir un résumé (
 - Écran de référence : docs/prototype.dc.html, écran « Bravo ».
 
 ## Critères d'acceptation
-- [ ] Étant donné 3 séries validées de 8 × 60 kg en poids libre, alors le volume affiché est 1 440 kg.
-- [ ] Étant donné un poids de corps de 78 kg et 3 × 10 dips, alors le volume est 2 340 kg.
-- [ ] Étant donné une assistance de 90 kg et un poids de 78 kg, alors le volume de la série est 0.
-- [ ] Étant donné un poids de corps inconnu et des tractions lestées, alors le volume affiche « — ».
-- [ ] Après Terminer, le workout a le statut termine et apparaît dans l'historique.
+- [x] Étant donné 3 séries validées de 8 × 60 kg en poids libre, alors le volume affiché est 1 440 kg.
+- [x] Étant donné un poids de corps de 78 kg et 3 × 10 dips, alors le volume est 2 340 kg.
+- [x] Étant donné une assistance de 90 kg et un poids de 78 kg, alors le volume de la série est 0.
+- [x] Étant donné un poids de corps inconnu et des tractions lestées, alors le volume affiche « — ».
+- [x] Après Terminer, le workout a le statut termine et apparaît dans l'historique.
 
 ## Notes techniques
 src/features/workout (calcul du volume dans src/lib). Décision B2.
@@ -42,7 +42,7 @@ src/features/workout (calcul du volume dans src/lib). Décision B2.
 - Vérification manuelle sur téléphone : —
 
 ## Questions ouvertes
-Confirmer la précision proposée (volume délesté jamais négatif).
+Aucune. Tranché au lot 12 : le volume délesté n'est jamais négatif (max(0, poids − assistance) × reps).
 
 ## Règles de travail
 - Tu choisis l'architecture et les outils.

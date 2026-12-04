@@ -5,6 +5,7 @@ import { NewMovementPage } from '../features/movements/NewMovementPage';
 import { EditRoutinePage } from '../features/routines/EditRoutinePage';
 import { NewRoutinePage } from '../features/routines/NewRoutinePage';
 import { RoutinesPage } from '../features/routines/RoutinesPage';
+import { SummaryPage } from '../features/workout/SummaryPage';
 import { WorkoutPage } from '../features/workout/WorkoutPage';
 import { EmptyState } from '../ui/EmptyState';
 import { ComponentsPage } from './ComponentsPage';
@@ -28,6 +29,8 @@ export function RoutePage({ match }: { match: RouteMatch }) {
       return <HomePage />;
     case 'entrainement':
       return <WorkoutPage />;
+    case 'entrainement-resume':
+      return <SummaryPage id={match.params.id ?? ''} />;
     case 'reglages':
       return <SettingsPage />;
     case 'reglages-mouvements':

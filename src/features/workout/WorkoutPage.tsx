@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { goBackFromModal, replace } from '../../app/router/navigation';
+import { buildPath } from '../../app/router/routes';
 import { listMovements } from '../../data/movements';
 import type { Workout, WorkoutRecord } from '../../data/schemas';
 import { useLiveQuery } from '../../data/useLiveQuery';
 import { deleteWorkout, getInProgressWorkout, updateWorkout } from '../../data/workouts';
+import { nowIso } from '../../lib/ids';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
@@ -11,6 +13,7 @@ import { ExercisePicker } from '../../ui/ExercisePicker';
 import { useToast } from '../../ui/toast';
 import { ExerciseCard } from './ExerciseCard';
 import { addExercise, hasAnyValidatedSet, hasValidatedSets, removeExercise } from './exercises';
+import { finishWorkout } from './finish';
 import { RestBanner } from './RestBanner';
 import { useRestTimer } from './restTimerContext';
 import { useWakeLock } from './useWakeLock';
@@ -68,7 +71,23 @@ function WorkoutScreen({ workout, leaving }: WorkoutScreenProps) {
       setConfirmingEmpty(true);
       return;
     }
-    showToast('La fin de l’entraînement arrive avec US31');
+    void complete();
+  }
+
+  /** Fige l'entraînement (statut termine, séries validées seules) puis ouvre le résumé. */
+  async function complete() {
+    if (leaving.current) return;
+    leaving.current = true;
+    try {
+      rest.skip();
+      await updateWorkout(workout.id, (current) => finishWorkout(current, nowIso()));
+      // Le résumé prend la place de l'entraînement : le retour Android n'y ramène pas.
+      replace(buildPath('/entrainement/termine/:id', { id: workout.id }));
+    } catch (error) {
+      leaving.current = false;
+      console.error('Fin de l’entraînement impossible', error);
+      showToast('Enregistrement impossible');
+    }
   }
 
   /** Entraînement vide terminé : il est supprimé et n'apparaîtra pas dans l'historique (A5). */

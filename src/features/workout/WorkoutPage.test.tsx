@@ -128,3 +128,32 @@ describe('reprise et entraînement vide (US24)', () => {
     await waitFor(() => expect(window.location.hash).toBe('#/'));
   });
 });
+
+describe('Terminer (US31)', () => {
+  it('fige l’entraînement au statut termine et remplace l’écran par le résumé', async () => {
+    const { id } = await startFreeWorkout();
+    await updateWorkout(id, (workout) => ({
+      ...workout,
+      exercises: [
+        {
+          movementId: bench.id,
+          order: 0,
+          restSec: 120,
+          note: '',
+          sets: [doneSet(0, 60, 8), { order: 1, load: null, reps: null, done: false }],
+        },
+      ],
+    }));
+    renderPage();
+    await userEvent
+      .setup()
+      .click(await screen.findByRole('button', { name: 'Terminer l’entraînement' }));
+
+    await waitFor(() => expect(window.location.hash).toBe(`#/entrainement/termine/${id}`));
+    const [saved] = await listWorkouts();
+    expect(saved).toMatchObject({ id, status: 'termine' });
+    expect(saved?.endedAt).toBeDefined();
+    expect(saved?.exercises[0]?.sets).toEqual([doneSet(0, 60, 8)]);
+    expect(await getInProgressWorkout()).toBeUndefined();
+  });
+});

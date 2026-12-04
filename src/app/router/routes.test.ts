@@ -16,6 +16,7 @@ describe('matchRoute', () => {
   it.each([
     ['/', 'accueil'],
     ['/entrainement', 'entrainement'],
+    ['/entrainement/termine/w1', 'entrainement-resume'],
     ['/historique', 'historique'],
     ['/historique/42', 'historique-detail'],
     ['/historique/42/editer', 'historique-editer'],
@@ -32,8 +33,8 @@ describe('matchRoute', () => {
     expect(matchRoute(path)?.route.id).toBe(id);
   });
 
-  it('couvre les 13 routes de la spécification, plus la démonstration des composants', () => {
-    expect(ROUTES).toHaveLength(14);
+  it('couvre les 13 routes de la spécification, le résumé (US31) et la démonstration', () => {
+    expect(ROUTES).toHaveLength(15);
   });
 
   it('extrait et décode les paramètres', () => {
@@ -62,6 +63,7 @@ describe('parentPath', () => {
   it.each([
     ['/', null],
     ['/entrainement', '/'],
+    ['/entrainement/termine/w1', '/'],
     ['/historique', '/'],
     ['/historique/7', '/historique'],
     ['/historique/7/editer', '/historique/7'],
