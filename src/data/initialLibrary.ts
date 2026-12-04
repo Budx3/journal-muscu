@@ -1,6 +1,9 @@
 /**
- * Bibliothèque initiale (US43) : public/bibliotheque-initiale.json, chargée quand la table
- * movements est vide. Un mouvement n'est jamais supprimé (A1) : elle n'est donc chargée qu'une fois.
+ * Bibliothèque initiale (US43) : public/bibliotheque-initiale.json. À chaque lancement, ses
+ * mouvements dont la clé est absente de la base sont ajoutés. Un mouvement n'est jamais supprimé
+ * (A1) : chacun n'est donc ajouté qu'une fois, et un mouvement de même clé déjà en base (créé,
+ * importé depuis Claude, US40) est gardé tel quel. Un premier chargement raté est ainsi rattrapé,
+ * même si un import a rempli la table entre-temps.
  */
 import { newId, nowIso } from '../lib/ids';
 import { db } from './db';
@@ -33,24 +36,25 @@ function toMovement(source: ExchangeMovement, now: string): Movement {
 }
 
 /**
- * Charge la bibliothèque si aucun mouvement n'existe. Renvoie le nombre de mouvements ajoutés.
- * Ne lève jamais : en cas d'échec, rien n'est écrit, l'erreur est journalisée et le chargement sera
- * retenté au prochain lancement.
+ * Ajoute les mouvements de la bibliothèque absents de la base. Renvoie le nombre de mouvements
+ * ajoutés. Ne lève jamais : en cas d'échec, rien n'est écrit, l'erreur est journalisée et le
+ * chargement sera retenté au prochain lancement.
  */
 export async function seedInitialLibrary(
   load: () => Promise<unknown> = fetchLibrary,
 ): Promise<number> {
   try {
-    if ((await db.movements.count()) > 0) return 0;
     const result = libraryFileSchema.safeParse(await load());
     if (!result.success) throw new Error(formatZodError(result.error));
     const now = nowIso();
-    const movements = result.data.movements.map((movement) => toMovement(movement, now));
     return await db.transaction('rw', db.movements, async () => {
-      // Nouveau test dans la transaction : un autre onglet a pu charger entre-temps.
-      if ((await db.movements.count()) > 0) return 0;
-      await db.movements.bulkAdd(movements);
-      return movements.length;
+      // Clés lues dans la transaction : un autre onglet a pu charger entre-temps.
+      const taken = new Set((await db.movements.orderBy('key').keys()).map(String));
+      const missing = result.data.movements
+        .filter((movement) => !taken.has(movement.key))
+        .map((movement) => toMovement(movement, now));
+      if (missing.length > 0) await db.movements.bulkAdd(missing);
+      return missing.length;
     });
   } catch (error) {
     console.error('Bibliothèque initiale non chargée', error);

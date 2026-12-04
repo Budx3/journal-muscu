@@ -36,6 +36,14 @@ src/features/exchange, schémas Zod d'US05. Décision B4. Review à froid obliga
 
 > **Note du lot 2** : le fichier cite les mouvements par `movementKey` : son schéma se construit avec les briques de `src/data/schemas.ts`, pas avec les schémas de table tels quels. Les dates stockées sont exactement au format `toISOString()` (millisecondes, UTC) : normaliser celles du fichier (`new Date(x).toISOString()`) avant validation et avant de comparer les dates de début, sinon `…00Z` et `…00.000Z` passeraient pour deux entraînements différents. `formatIssuePath()` donne le chemin au format attendu (`routines[0].exercises[2].restSec`). Toute écriture est revalidée par le garde d'écriture, et une erreur dans une transaction Dexie annule tout (tout ou rien). Écrire les entraînements importés au statut `termine` : un second entraînement en cours est refusé par l'index unique `&inProgressLock` (`ConstraintError`).
 
+> **Revue à froid (lot 15)** : décisions de l'utilisateur, appliquées et testées.
+> - Restauration : quand des mouvements déjà présents diffèrent du fichier, l'aperçu les liste et propose une case, décochée par défaut, « Les mettre à jour avec le fichier » (photo, clé et date de création gardées ; un champ facultatif absent du fichier garde sa valeur).
+> - Routines : une routine identique (même nom à la casse et au suffixe « (n) » près, même contenu) est ignorée ; « (2) » seulement si le contenu diffère. Les noms se comparent sans tenir compte des majuscules.
+> - Dates impossibles (30 février, 24:00) refusées au lieu d'être décalées.
+> - Réponse de Claude entourée d'un bloc de code ou d'une phrase acceptée (du premier « { » au dernier « } »).
+> - Rien à importer : message et bouton Importer désactivé.
+> - Erreur d'écriture : « Import impossible : rien n'a été écrit », jamais le texte brut d'IndexedDB.
+
 ## Comment tester
 - Tests unitaires attendus : validation (cas invalides), fusion (3 règles), transaction, aller-retour export/import.
 - Test e2e mobile attendu : import d'un fichier de test avec aperçu.

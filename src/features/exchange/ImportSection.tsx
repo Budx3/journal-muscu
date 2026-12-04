@@ -6,9 +6,11 @@ import { FORMAT_PROMPT } from './formatPrompt';
 import {
   applyImport,
   countLabel,
+  describeImportError,
   formatImportReport,
-  ImportRejectedError,
+  isNothingToImport,
   previewImport,
+  type ImportOptions,
   type ImportPreview,
 } from './importJson';
 
@@ -72,12 +74,21 @@ function PreviewCard({
   preview: ImportPreview;
   busy: boolean;
   onCancel: () => void;
-  onConfirm: () => void;
+  onConfirm: (options: ImportOptions) => void;
 }) {
   const { file, plan } = preview;
-  const newNames = plan.newMovements.map((movement) => movement.name).join(', ');
+  const [updateKnownMovements, setUpdateKnownMovements] = useState(false);
+  const options = { updateKnownMovements };
+  const nothing = isNothingToImport(plan, options);
+  const names = (items: readonly { name: string }[]) => items.map((item) => item.name).join(', ');
   const newCount = plan.newMovements.length;
-  const workoutCount = file.workouts.length;
+  const changedCount = plan.changedMovements.length;
+  const addedRoutines = plan.routines
+    .map(
+      (routine) =>
+        `${routine.name} (${countLabel(routine.exerciseCount, 'exercice', 'exercices')})`,
+    )
+    .join(', ');
   return (
     <Card role="region" className="flex flex-col gap-2" aria-label="Aperçu de l’import">
       <p className="font-semibold break-all">{fileName}</p>
@@ -86,28 +97,54 @@ function PreviewCard({
         {countLabel(file.movements.length, 'mouvement', 'mouvements')}
         {newCount === 0
           ? ', aucun nouveau'
-          : `, dont ${countLabel(newCount, 'nouveau', 'nouveaux')} : ${newNames}`}
+          : `, dont ${countLabel(newCount, 'nouveau', 'nouveaux')} : ${names(plan.newMovements)}`}
+      </p>
+      {changedCount > 0 && (
+        <div className="flex flex-col gap-1 text-sm">
+          <p>
+            {countLabel(
+              changedCount,
+              'mouvement déjà présent diffère',
+              'mouvements déjà présents diffèrent',
+            )}{' '}
+            du fichier : {names(plan.changedMovements.map(({ stored }) => stored))}.
+            {!updateKnownMovements && ' Ils sont gardés tels quels.'}
+          </p>
+          <label className="flex min-h-11 items-center gap-3">
+            <input
+              type="checkbox"
+              className="size-5 shrink-0 accent-primary"
+              checked={updateKnownMovements}
+              disabled={busy}
+              onChange={(event) => setUpdateKnownMovements(event.currentTarget.checked)}
+            />
+            <span>
+              Les mettre à jour avec le fichier (restauration d’une sauvegarde, photos gardées)
+            </span>
+          </label>
+        </div>
+      )}
+      <p className="border-t border-line pt-2 text-sm">
+        {countLabel(file.routines.length, 'routine', 'routines')}
+        {addedRoutines && ` : ${addedRoutines}`}
+        {plan.skippedRoutineCount > 0 &&
+          ` — ${countLabel(plan.skippedRoutineCount, 'déjà présente à l’identique (ignorée)', 'déjà présentes à l’identique (ignorées)')}`}
       </p>
       <p className="border-t border-line pt-2 text-sm">
-        {countLabel(plan.routines.length, 'routine', 'routines')}
-        {plan.routines.length > 0 &&
-          ` : ${plan.routines
-            .map(
-              (routine) =>
-                `${routine.name} (${countLabel(routine.exerciseCount, 'exercice', 'exercices')})`,
-            )
-            .join(', ')}`}
-      </p>
-      <p className="border-t border-line pt-2 text-sm">
-        {countLabel(workoutCount, 'entraînement', 'entraînements')}
+        {countLabel(file.workouts.length, 'entraînement', 'entraînements')}
         {plan.skippedWorkoutCount > 0 &&
-          `, dont ${countLabel(plan.skippedWorkoutCount, 'déjà présent', 'déjà présents')} (ignoré${plan.skippedWorkoutCount > 1 ? 's' : ''})`}
+          ` — ${countLabel(plan.skippedWorkoutCount, 'déjà présent (ignoré)', 'déjà présents (ignorés)')}`}
       </p>
+      {nothing && (
+        <p className="border-t border-line pt-2 text-sm font-semibold">
+          Rien à importer : tout est déjà présent.
+        </p>
+      )}
       <div className="mt-1 flex gap-2">
         <Button variant="secondaire" className="flex-1" disabled={busy} onClick={onCancel}>
           Annuler
         </Button>
-        <Button className="flex-1" disabled={busy} onClick={onConfirm}>
+        <Button className="flex-1" disabled={busy || nothing} onClick={() => onConfirm(options)}>
           Importer
         </Button>
       </div>
@@ -146,20 +183,17 @@ export function ImportSection() {
     }
   };
 
-  const confirm = async (preview: ImportPreview) => {
+  const confirm = async (preview: ImportPreview, options: ImportOptions) => {
     setBusy(true);
     try {
-      const report = await applyImport(preview.file);
+      const report = await applyImport(preview.file, options);
       setStep({ kind: 'rapport', message: `Import réussi : ${formatImportReport(report)}` });
     } catch (error) {
       console.error('Import impossible', error);
       setStep({
         kind: 'erreur',
         title: 'Import impossible : rien n’a été écrit',
-        errors:
-          error instanceof ImportRejectedError
-            ? error.errors
-            : [error instanceof Error ? error.message : String(error)],
+        errors: describeImportError(error),
       });
     } finally {
       setBusy(false);
@@ -174,7 +208,7 @@ export function ImportSection() {
           preview={step.preview}
           busy={busy}
           onCancel={() => setStep({ kind: 'repos' })}
-          onConfirm={() => void confirm(step.preview)}
+          onConfirm={(options) => void confirm(step.preview, options)}
         />
       ) : (
         <>

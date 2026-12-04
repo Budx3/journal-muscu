@@ -48,14 +48,22 @@ describe('seedInitialLibrary', () => {
     }
   });
 
-  it('base avec des mouvements : n’ajoute rien et ne lit pas le fichier', async () => {
-    const existing = movementFixture();
-    await db.movements.add(existing);
-    const spy = vi.fn(load);
+  it('bibliothèque déjà chargée : n’ajoute rien au lancement suivant', async () => {
+    const first = await seedInitialLibrary(load);
+    expect(await seedInitialLibrary(load)).toBe(0);
+    expect(await db.movements.count()).toBe(first);
+  });
 
-    expect(await seedInitialLibrary(spy)).toBe(0);
-    expect(await db.movements.toArray()).toEqual([existing]);
-    expect(spy).not.toHaveBeenCalled();
+  it('table déjà remplie par un import (US40) : ajoute les absents, garde les présents', async () => {
+    // Premier chargement raté, puis import d'un fichier de Claude citant le développé couché.
+    const imported = movementFixture({ name: 'Développé couché (Claude)', notes: 'Importé' });
+    const custom = movementFixture({ key: 'pec-deck', name: 'Pec deck' });
+    await db.movements.bulkAdd([imported, custom]);
+    const { movements } = libraryFileSchema.parse(file);
+
+    expect(await seedInitialLibrary(load)).toBe(movements.length - 1);
+    expect(await db.movements.count()).toBe(movements.length + 1);
+    expect(await db.movements.get(imported.id)).toEqual(imported);
   });
 
   it('deux chargements simultanés ne créent pas de doublon', async () => {

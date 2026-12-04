@@ -28,19 +28,38 @@ const claudeFile = {
       ],
     },
   ],
-  workouts: [],
+  workouts: [
+    {
+      name: 'Pull B',
+      startedAt: '2026-12-01T17:00:00Z',
+      endedAt: '2026-12-01T18:00:00Z',
+      exercises: [
+        {
+          movementKey: 'pull-over-poulie-haute',
+          restSec: 90,
+          note: 'Bras tendus',
+          sets: [{ reps: 12, load: 25 }],
+        },
+      ],
+    },
+  ],
 };
 
+const fileInput = (name: string, content: unknown) => ({
+  name,
+  mimeType: 'application/json',
+  buffer: Buffer.from(JSON.stringify(content)),
+});
+
 test.describe('Importer un fichier de Claude (US40)', () => {
-  test('aperçu, puis import et rapport ; la routine apparaît sur l’accueil', async ({ page }) => {
+  test('aperçu, import et rapport ; routine sur l’accueil ; réimport : rien à importer', async ({
+    page,
+  }) => {
     await openHomeWithLibrary(page);
     await page.goto('./#/reglages');
 
-    await page.getByLabel('Fichier JSON à importer').setInputFiles({
-      name: 'routine-pull-b.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify(claudeFile)),
-    });
+    const input = page.getByLabel('Fichier JSON à importer');
+    await input.setInputFiles(fileInput('routine-pull-b.json', claudeFile));
 
     const preview = page.getByRole('region', { name: 'Aperçu de l’import' });
     await expect(preview.getByText('routine-pull-b.json')).toBeVisible();
@@ -49,14 +68,21 @@ test.describe('Importer un fichier de Claude (US40)', () => {
       preview.getByText('1 mouvement, dont 1 nouveau : Pull-over poulie haute'),
     ).toBeVisible();
     await expect(preview.getByText('1 routine : Pull B (2 exercices)')).toBeVisible();
+    await expect(preview.getByText('1 entraînement', { exact: true })).toBeVisible();
 
     await preview.getByRole('button', { name: 'Importer' }).tap();
     await expect(page.getByRole('status').filter({ hasText: 'Import réussi' })).toHaveText(
-      'Import réussi : 1 mouvement ajouté, 1 routine ajoutée, 0 entraînement ignoré',
+      'Import réussi : 1 mouvement ajouté, 1 routine ajoutée, 1 entraînement ajouté, 0 entraînement ignoré',
     );
 
+    // Le même fichier une seconde fois : routine identique et entraînement déjà présents.
+    await input.setInputFiles(fileInput('routine-pull-b.json', claudeFile));
+    await expect(preview.getByText('Rien à importer : tout est déjà présent.')).toBeVisible();
+    await expect(preview.getByRole('button', { name: 'Importer' })).toBeDisabled();
+    await preview.getByRole('button', { name: 'Annuler' }).tap();
+
     await page.goto('./');
-    await expect(page.getByText('Pull B')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Options de Pull B' })).toBeVisible();
   });
 
   test('fichier invalide : refusé avec le chemin du champ, rien d’importé', async ({ page }) => {
@@ -66,11 +92,7 @@ test.describe('Importer un fichier de Claude (US40)', () => {
       ...claudeFile,
       movements: [{ ...claudeFile.movements[0], primaryMuscle: 'cou' }],
     };
-    await page.getByLabel('Fichier JSON à importer').setInputFiles({
-      name: 'cou.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify(invalid)),
-    });
+    await page.getByLabel('Fichier JSON à importer').setInputFiles(fileInput('cou.json', invalid));
 
     const alert = page.getByRole('alert').filter({ hasText: 'Fichier refusé' });
     await expect(alert).toContainText('movements[0].primaryMuscle');

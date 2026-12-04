@@ -12,7 +12,9 @@ import {
 import { buildExportFile, readStoredData } from './exportJson';
 import {
   applyImport,
+  describeImportError,
   formatImportReport,
+  isNothingToImport,
   ImportRejectedError,
   normalizeDates,
   parseImportText,
@@ -150,7 +152,7 @@ describe('Dates normalisées avant validation (US40)', () => {
   it('écrit les dates au format stocké, quel que soit le fuseau', () => {
     expect(
       normalizeDates({
-        exportedAt: '2026-12-04T10:00Z',
+        exportedAt: '2026-12-04T10:00:00Z',
         workouts: [{ startedAt: '2026-11-30T18:00:00+01:00', endedAt: '2026-11-30T18:05:00Z' }],
       }),
     ).toEqual({
@@ -198,11 +200,14 @@ describe('Fusion (US40)', () => {
     expect(uniqueRoutineName('Push A', new Set(['Push A', 'Push A (2)']))).toBe('Push A (3)');
     expect(uniqueRoutineName('Pull', new Set(['Push A']))).toBe('Pull');
     const routine = fileFixture().routines[0]!;
-    const plan = planImport(fileFixture({ routines: [routine, routine] }), {
-      movementIdsByKey: new Map([['developpe-couche', bench.id]]),
-      routineNames: new Set(),
-      workoutStarts: new Set(),
-    });
+    const plan = planImport(
+      fileFixture({ routines: [routine, { ...routine, exercises: routine.exercises.slice(1) }] }),
+      {
+        movementsByKey: new Map([['developpe-couche', bench]]),
+        routines: [],
+        workoutStarts: new Set(),
+      },
+    );
     expect(plan.ok && plan.value.routines.map((item) => item.name)).toEqual([
       'Push B',
       'Push B (2)',
@@ -246,7 +251,11 @@ describe('Fusion (US40)', () => {
         },
       ],
     };
-    const later = { ...workout, startedAt: '2026-12-01T17:00:00Z', endedAt: '2026-12-01T18:00Z' };
+    const later = {
+      ...workout,
+      startedAt: '2026-12-01T17:00:00Z',
+      endedAt: '2026-12-01T18:00:00Z',
+    };
     const parsed = parseImportText(text(fileFixture({ workouts: [workout, later, later] })));
     if (!parsed.ok) throw new Error(parsed.errors.join('\n'));
     const report = await applyImport(parsed.value);
@@ -347,14 +356,12 @@ describe('Aller-retour avec l’export US37', () => {
     if (!preview.ok) return;
     const report = await applyImport(preview.value.file);
 
+    expect(isNothingToImport(preview.value.plan)).toBe(true);
+    expect(preview.value.plan.changedMovements).toEqual([]);
     expect(formatImportReport(report)).toBe(
-      '0 mouvement ajouté, 1 routine ajoutée, 0 entraînement ajouté, 1 entraînement ignoré',
+      '0 mouvement ajouté, 0 routine ajoutée, 1 routine ignorée, 0 entraînement ajouté, 1 entraînement ignoré',
     );
-    expect(await counts()).toEqual({ ...before, routines: before.routines + 1 });
-    expect((await db.routines.toArray()).map((routine) => routine.name).sort()).toEqual([
-      'Push A',
-      'Push A (2)',
-    ]);
+    expect(await counts()).toEqual(before);
   });
 });
 
@@ -363,7 +370,9 @@ describe('Rapport', () => {
     expect(
       formatImportReport({
         movementsAdded: 2,
+        movementsUpdated: 0,
         routinesAdded: 1,
+        routinesSkipped: 0,
         workoutsAdded: 3,
         workoutsSkipped: 0,
         hasWorkouts: true,
@@ -371,5 +380,202 @@ describe('Rapport', () => {
     ).toBe(
       '2 mouvements ajoutés, 1 routine ajoutée, 3 entraînements ajoutés, 0 entraînement ignoré',
     );
+  });
+});
+
+describe('Revue à froid : dates impossibles', () => {
+  it('un 30 février est refusé, pas décalé au 2 mars', () => {
+    const workout = {
+      name: 'Push A',
+      startedAt: '2026-02-30T10:00:00.000Z',
+      endedAt: '2026-03-02T11:00:00.000Z',
+      exercises: [],
+    };
+    const result = parseImportText(text(fileFixture({ workouts: [workout] })));
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.errors[0]).toMatch(/^workouts\[0\]\.startedAt : /);
+  });
+
+  it('24:00 est refusé, pas changé en minuit le lendemain', () => {
+    const raw = { ...fileFixture(), exportedAt: '2026-12-01T24:00:00Z' };
+    expect(normalizeDates(raw)).toMatchObject({ exportedAt: '2026-12-01T24:00:00Z' });
+    expect(parseImportText(text(raw)).ok).toBe(false);
+  });
+
+  it('un 29 février d’année bissextile est accepté', () => {
+    expect(normalizeDates({ exportedAt: '2028-02-29T10:00:00+01:00' })).toEqual({
+      exportedAt: '2028-02-29T09:00:00.000Z',
+    });
+  });
+});
+
+describe('Revue à froid : réponse de Claude entourée de texte', () => {
+  it('accepte un bloc de code ```json et une phrase autour', () => {
+    const answer = `Voici ton fichier :\n\`\`\`json\n${JSON.stringify(fileFixture(), null, 2)}\n\`\`\`\nBon entraînement !`;
+    expect(parseImportText(answer).ok).toBe(true);
+  });
+
+  it('du texte sans JSON reste refusé', () => {
+    expect(parseImportText('Je ne peux pas { faire ça }').ok).toBe(false);
+  });
+});
+
+describe('Revue à froid : restauration des mouvements déjà présents', () => {
+  const renamed = {
+    key: 'developpe-couche',
+    name: 'Développé couché barre',
+    primaryMuscle: 'pectoraux' as const,
+    secondaryMuscles: ['triceps' as const, 'epaules' as const],
+    type: 'poids_libre' as const,
+    setupNotes: 'Banc cran 3',
+    notes: '',
+    archived: true,
+  };
+
+  it('l’aperçu signale les mouvements qui diffèrent du fichier', async () => {
+    const result = await previewImport(text(fileFixture({ movements: [renamed], routines: [] })));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.plan.changedMovements).toEqual([
+      {
+        stored: bench,
+        changes: { name: 'Développé couché barre', setupNotes: 'Banc cran 3', archived: true },
+      },
+    ]);
+  });
+
+  it('sans la case : gardé tel quel ; avec : mis à jour, photo et clé gardées', async () => {
+    const withPhoto = { ...bench, image: new Blob(['photo']) };
+    await db.movements.put(withPhoto);
+    const file = fileFixture({ movements: [renamed], routines: [] });
+
+    expect(isNothingToImport((await planFor(file)).plan)).toBe(true);
+    expect(isNothingToImport((await planFor(file)).plan, { updateKnownMovements: true })).toBe(
+      false,
+    );
+
+    await applyImport(file);
+    expect(await db.movements.get(bench.id)).toMatchObject({ name: bench.name, archived: false });
+
+    const report = await applyImport(
+      file,
+      { updateKnownMovements: true },
+      '2026-12-04T12:00:00.000Z',
+    );
+    expect(formatImportReport(report)).toBe(
+      '0 mouvement ajouté, 1 mouvement mis à jour, 0 routine ajoutée, 0 entraînement ignoré',
+    );
+    const stored = await db.movements.get(bench.id);
+    expect(stored).toMatchObject({
+      key: 'developpe-couche',
+      name: 'Développé couché barre',
+      setupNotes: 'Banc cran 3',
+      archived: true,
+      createdAt: bench.createdAt,
+      updatedAt: '2026-12-04T12:00:00.000Z',
+    });
+    expect(stored?.image).toBeInstanceOf(Blob);
+  });
+
+  it('un champ facultatif absent du fichier garde sa valeur en base', async () => {
+    await db.movements.put({ ...bench, notes: 'Coudes serrés' });
+    const minimal = {
+      key: renamed.key,
+      name: renamed.name,
+      primaryMuscle: renamed.primaryMuscle,
+      secondaryMuscles: renamed.secondaryMuscles,
+      type: renamed.type,
+    };
+    await applyImport(fileFixture({ movements: [minimal], routines: [] }), {
+      updateKnownMovements: true,
+    });
+    expect(await db.movements.get(bench.id)).toMatchObject({
+      name: 'Développé couché barre',
+      notes: 'Coudes serrés',
+      archived: false,
+    });
+  });
+});
+
+/** Aperçu d'un fichier déjà validé. */
+async function planFor(file: ExchangeFile) {
+  const result = await previewImport(text(file));
+  if (!result.ok) throw new Error(result.errors.join('\n'));
+  return result.value;
+}
+
+describe('Revue à froid : routines identiques et majuscules', () => {
+  it('réimporter le même fichier ne duplique pas la routine', async () => {
+    await applyImport(fileFixture());
+    const again = await planFor(fileFixture());
+    expect(again.plan.skippedRoutineCount).toBe(1);
+    expect(isNothingToImport(again.plan)).toBe(true);
+    const report = await applyImport(fileFixture());
+    expect(report).toMatchObject({ routinesAdded: 0, routinesSkipped: 1 });
+    expect(await db.routines.count()).toBe(1);
+  });
+
+  it('une routine déjà renommée « (2) » est reconnue identique', async () => {
+    await db.routines.add(routineFixture(bench.id, { name: 'Push B' }));
+    await applyImport(fileFixture());
+    expect((await db.routines.toArray()).map((routine) => routine.name).sort()).toEqual([
+      'Push B',
+      'Push B (2)',
+    ]);
+    expect((await planFor(fileFixture())).plan.skippedRoutineCount).toBe(1);
+  });
+
+  it('même nom à la casse près, autre contenu : « (2) »', async () => {
+    await db.routines.add(routineFixture(bench.id, { name: 'Push A' }));
+    const routine = { ...fileFixture().routines[0]!, name: 'push a' };
+    const { plan } = await planFor(fileFixture({ routines: [routine] }));
+    expect(plan.routines.map((item) => item.name)).toEqual(['push a (2)']);
+  });
+
+  it('même nom à la casse près, même contenu : ignorée', async () => {
+    const stored = routineFixture(bench.id, { name: 'Push A' });
+    await db.routines.add(stored);
+    const routine = {
+      name: 'PUSH A',
+      exercises: [
+        {
+          movementKey: 'developpe-couche',
+          restSec: 150,
+          plannedSets: [
+            { reps: 8, load: 60 },
+            { reps: 8, load: 60 },
+          ],
+        },
+      ],
+    };
+    const { plan } = await planFor(fileFixture({ routines: [routine] }));
+    expect(plan.skippedRoutineCount).toBe(1);
+  });
+});
+
+describe('Revue à froid : vraie erreur de la base pendant l’écriture', () => {
+  it('une ConstraintError levée par Dexie annule tout, message en français', async () => {
+    const reject = () => {
+      throw new DOMException('Key already exists in the object store.', 'ConstraintError');
+    };
+    db.routines.hook('creating', reject);
+    const before = await counts();
+    let caught: unknown;
+    try {
+      await applyImport(fileFixture());
+    } catch (error) {
+      caught = error;
+    } finally {
+      db.routines.hook('creating').unsubscribe(reject);
+    }
+    expect(caught).toBeDefined();
+    expect(await counts()).toEqual(before);
+    expect(describeImportError(caught)[0]).toMatch(/^Erreur de la base locale \(/);
+    expect(describeImportError(caught)[0]).not.toContain('Key already exists');
+  });
+
+  it('un fichier refusé à l’écriture garde ses erreurs lisibles', () => {
+    expect(describeImportError(new ImportRejectedError(['a : b']))).toEqual(['a : b']);
   });
 });
