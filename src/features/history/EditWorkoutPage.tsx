@@ -1,12 +1,13 @@
 import { useEffect, useId, useState } from 'react';
-import { goBack } from '../../app/router/navigation';
+import { goBack, goBackFromModal } from '../../app/router/navigation';
 import { listMovements } from '../../data/movements';
 import type { Movement, Workout } from '../../data/schemas';
 import { useLiveQuery } from '../../data/useLiveQuery';
-import { getWorkout, saveWorkout } from '../../data/workouts';
+import { deleteWorkout, getWorkout, saveWorkout } from '../../data/workouts';
 import { formatDuration } from '../../lib/formatDuration';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
+import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { EmptyState } from '../../ui/EmptyState';
 import { ExercisePicker } from '../../ui/ExercisePicker';
 import { IconButton } from '../../ui/IconButton';
@@ -36,7 +37,7 @@ const allMovements = () => listMovements({ includeArchived: true });
 /**
  * Éditer un entraînement passé (US35). L'entraînement est lu une seule fois ; tout se passe sur un
  * brouillon, écrit seulement par Enregistrer. La flèche ou le retour Android abandonnent le
- * brouillon.
+ * brouillon. On y supprime aussi l'entraînement (US36, A5 : pas de bouton Abandonner ailleurs).
  */
 export function EditWorkoutPage({ id }: { id: string }) {
   const [loaded, setLoaded] = useState<{ id: string; workout: Workout | undefined }>();
@@ -79,6 +80,7 @@ function WorkoutEditor({ original }: { original: Workout }) {
   const [draft, setDraft] = useState<WorkoutDraft>(() => draftFromWorkout(original));
   const [pickerOpen, setPickerOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   /** Lignes de série qui affichent une saisie refusée. */
   const [invalidRows, setInvalidRows] = useState<ReadonlySet<string>>(new Set());
 
@@ -107,6 +109,25 @@ function WorkoutEditor({ original }: { original: Workout }) {
       setSaving(false);
       console.error('Enregistrement de l’entraînement impossible', error);
       showToast('Enregistrement impossible');
+    }
+  }
+
+  /**
+   * Suppression confirmée (US36) : retour à la liste en quittant l'édition et le détail, pour que
+   * le retour Android ne ramène pas à l'entraînement supprimé.
+   */
+  async function remove() {
+    if (saving) return;
+    setSaving(true);
+    try {
+      await deleteWorkout(original.id);
+      goBackFromModal('/historique', 2);
+      showToast('Entraînement supprimé');
+    } catch (error) {
+      setSaving(false);
+      setConfirmingDelete(false);
+      console.error('Suppression de l’entraînement impossible', error);
+      showToast('Suppression impossible');
     }
   }
 
@@ -179,6 +200,23 @@ function WorkoutEditor({ original }: { original: Workout }) {
       <Button fullWidth disabled={!canSave} onClick={() => void save()}>
         Enregistrer les modifications
       </Button>
+      <Button
+        variant="discret"
+        fullWidth
+        className="text-danger!"
+        onClick={() => setConfirmingDelete(true)}
+      >
+        Supprimer l’entraînement
+      </Button>
+      <ConfirmDialog
+        open={confirmingDelete}
+        title="Supprimer définitivement cet entraînement ?"
+        message="Il disparaîtra de l’historique, de la colonne « Dernière fois » et des fiches mouvement."
+        confirmLabel="Supprimer"
+        danger
+        onConfirm={() => void remove()}
+        onCancel={() => setConfirmingDelete(false)}
+      />
     </main>
   );
 }

@@ -117,4 +117,14 @@ describe('goBackFromModal (US16)', () => {
     expect(window.location.hash).toBe('#/');
     expect(modalDepth()).toBe(0);
   });
+
+  it('plusieurs pages, ouvertes directement : retire la modale puis va à la page de repli (US36)', async () => {
+    window.history.replaceState({ rang: 0 }, '', '#/historique/w1/editer');
+    openModalEntry(() => {});
+    const popped = nextPopState();
+    goBackFromModal('/historique', 2);
+    await popped;
+    expect(window.location.hash).toBe('#/historique');
+    expect(modalDepth()).toBe(0);
+  });
 });

@@ -125,17 +125,23 @@ export function navigateFromModal(path: string) {
  * `goBack` depuis une modale encore ouverte (supprimer une routine depuis son éditeur, US16) :
  * retire d'un coup l'entrée de la modale et celle de la page. Fermer d'abord la modale puis reculer
  * ferait se croiser deux retours.
+ *
+ * `pages` : nombre de pages de l'app à quitter (2 pour supprimer un entraînement depuis son
+ * édition, US36 : l'édition et le détail). S'il y en a moins derrière (page ouverte directement),
+ * on recule autant que possible et la page atteinte est remplacée par `fallbackPath`.
  */
-export function goBackFromModal(fallbackPath: string) {
+export function goBackFromModal(fallbackPath: string, pages = 1) {
   const depth = readModalDepth(window.history.state);
-  if (depth === 0) {
-    goBack(fallbackPath);
-  } else if (canGoBackInApp()) {
-    window.history.go(-(depth + 1));
-  } else {
-    window.addEventListener('popstate', () => replace(fallbackPath), { once: true });
-    window.history.go(-depth);
+  const available = Math.min(pages, currentRank);
+  const steps = depth + available;
+  if (steps === 0) {
+    replace(fallbackPath);
+    return;
   }
+  if (available < pages) {
+    window.addEventListener('popstate', () => replace(fallbackPath), { once: true });
+  }
+  window.history.go(-steps);
 }
 
 /** Entrée d'historique tenue par une modale ouverte. */
