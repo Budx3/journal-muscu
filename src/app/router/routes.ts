@@ -22,6 +22,7 @@ export type RouteId =
   | 'mouvement-editer'
   | 'reglages-routines'
   | 'routine-nouvelle'
+  | 'routine-depuis-entrainement'
   | 'routine-detail'
   | 'composants';
 
@@ -116,6 +117,14 @@ export const ROUTES: readonly RouteDefinition[] = [
     title: 'Nouvelle routine',
     header: 'sous-page',
     parent: '/reglages/routines',
+  },
+  // Enregistrer un entraînement comme routine (US21) : depuis l'entraînement ou son résumé.
+  {
+    id: 'routine-depuis-entrainement',
+    pattern: '/routines/depuis-entrainement/:id',
+    title: 'Nouvelle routine',
+    header: 'sous-page',
+    parent: '/',
   },
   {
     id: 'routine-detail',

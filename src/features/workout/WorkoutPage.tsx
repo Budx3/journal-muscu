@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { goBackFromModal, replace } from '../../app/router/navigation';
-import { buildPath } from '../../app/router/routes';
+import { goBackFromModal, navigate, replace } from '../../app/router/navigation';
 import { listMovements } from '../../data/movements';
 import type { Workout, WorkoutRecord } from '../../data/schemas';
 import { useLiveQuery } from '../../data/useLiveQuery';
@@ -14,6 +13,7 @@ import { useToast } from '../../ui/toast';
 import { ExerciseCard } from './ExerciseCard';
 import { addExercise, hasAnyValidatedSet, hasValidatedSets, removeExercise } from './exercises';
 import { finishWorkout } from './finish';
+import { routineFromWorkoutPath, summaryPath } from './paths';
 import { RestBanner } from './RestBanner';
 import { useRestTimer } from './restTimerContext';
 import { useWakeLock } from './useWakeLock';
@@ -82,7 +82,7 @@ function WorkoutScreen({ workout, leaving }: WorkoutScreenProps) {
       rest.skip();
       await updateWorkout(workout.id, (current) => finishWorkout(current, nowIso()));
       // Le résumé prend la place de l'entraînement : le retour Android n'y ramène pas.
-      replace(buildPath('/entrainement/termine/:id', { id: workout.id }));
+      replace(summaryPath(workout.id));
     } catch (error) {
       leaving.current = false;
       console.error('Fin de l’entraînement impossible', error);
@@ -148,6 +148,15 @@ function WorkoutScreen({ workout, leaving }: WorkoutScreenProps) {
         <Button fullWidth onClick={finish}>
           Terminer l’entraînement
         </Button>
+        {exercises.length > 0 && (
+          <Button
+            variant="secondaire"
+            fullWidth
+            onClick={() => navigate(routineFromWorkoutPath(workout.id))}
+          >
+            Enregistrer comme routine
+          </Button>
+        )}
         <ConfirmDialog
           open={confirmingEmpty}
           title="Aucune série validée"

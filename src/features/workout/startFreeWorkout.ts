@@ -1,6 +1,7 @@
 import type { WorkoutRecord } from '../../data/schemas';
 import { getSettings } from '../../data/settings';
 import { startWorkout } from '../../data/workouts';
+import { FREE_WORKOUT_NAME } from './names';
 
 /**
  * Démarre un entraînement libre (US22), écrit aussitôt en base. Le poids de corps du jour y est
@@ -9,5 +10,5 @@ import { startWorkout } from '../../data/workouts';
  */
 export async function startFreeWorkout(): Promise<WorkoutRecord> {
   const { bodyweightKg } = await getSettings();
-  return startWorkout({ name: 'Entraînement libre', bodyweightKg });
+  return startWorkout({ name: FREE_WORKOUT_NAME, bodyweightKg });
 }

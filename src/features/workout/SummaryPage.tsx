@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { replace } from '../../app/router/navigation';
+import { navigate, replace } from '../../app/router/navigation';
 import { listMovements } from '../../data/movements';
 import { useLiveQuery } from '../../data/useLiveQuery';
 import { getWorkout } from '../../data/workouts';
@@ -8,6 +8,7 @@ import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { EmptyState } from '../../ui/EmptyState';
 import { summarizeWorkout } from './finish';
+import { routineFromWorkoutPath } from './paths';
 
 /** Mouvements désactivés compris : un exercice fait garde son type. */
 const allMovements = () => listMovements({ includeArchived: true });
@@ -54,6 +55,10 @@ export function SummaryPage({ id }: { id: string }) {
       </Button>
       <Button variant="secondaire" fullWidth onClick={() => replace('/historique')}>
         Voir l’historique
+      </Button>
+      {/* Après l'enregistrement de la routine (US21), l'éditeur revient ici. */}
+      <Button variant="discret" fullWidth onClick={() => navigate(routineFromWorkoutPath(id))}>
+        Enregistrer comme routine
       </Button>
     </main>
   );

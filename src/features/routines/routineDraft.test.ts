@@ -1,10 +1,12 @@
 // @vitest-environment node
 import { newId } from '../../lib/ids';
-import { plannedSet, routineFixture } from '../../test/dataFixtures';
+import type { Workout } from '../../data/schemas';
+import { doneSet, plannedSet, routineFixture, T0, T1 } from '../../test/dataFixtures';
 import {
   addPlannedSet,
   addRoutineExercise,
   draftFromRoutine,
+  draftFromWorkout,
   EMPTY_ROUTINE_DRAFT,
   moveRoutineExercise,
   removePlannedSet,
@@ -206,5 +208,78 @@ describe('Repos d’un exercice de routine (US18)', () => {
   it('ne change que l’exercice visé', () => {
     const draft = stepRoutineRest(threeExercises(), b, 'up');
     expect(draft.exercises.map((exercise) => exercise.restSec)).toEqual([120, 135, 120]);
+  });
+});
+
+describe('draftFromWorkout (US21)', () => {
+  const workout = (overrides: Partial<Workout> = {}): Workout => ({
+    id: newId(),
+    name: 'Push A',
+    status: 'en_cours',
+    startedAt: T0,
+    exercises: [
+      {
+        movementId: b,
+        order: 1,
+        restSec: 90,
+        note: 'note',
+        sets: [{ order: 0, load: null, reps: null, done: false }],
+      },
+      {
+        movementId: a,
+        order: 0,
+        restSec: 150,
+        note: '',
+        sets: [
+          { ...doneSet(1, 62.5, 6, 9), planned: plannedSet(60, 8) },
+          { ...doneSet(0, 60, 8), planned: plannedSet(60, 8, 8) },
+          { order: 2, load: 65, reps: null, done: false, planned: plannedSet(60, 8) },
+        ],
+      },
+    ],
+    ...overrides,
+  });
+
+  it('mêmes exercices dans le même ordre, repos conservés, séries réalisées en séries prévues', () => {
+    expect(draftFromWorkout(workout())).toEqual({
+      name: 'Push A',
+      exercises: [
+        {
+          movementId: a,
+          order: 0,
+          restSec: 150,
+          plannedSets: [plannedSet(60, 8, 8), plannedSet(62.5, 6, 9), plannedSet(65, 8)],
+        },
+        { movementId: b, order: 1, restSec: 90, plannedSets: [plannedSet(0, 0)] },
+      ],
+    });
+  });
+
+  it('entraînement terminé : seules ses séries validées, sans valeur grisée, deviennent prévues', () => {
+    const done = workout({
+      status: 'termine',
+      endedAt: T1,
+      exercises: [
+        {
+          movementId: c,
+          order: 0,
+          restSec: 120,
+          note: '',
+          sets: [doneSet(0, 100, 5), doneSet(1, 100, 4)],
+        },
+      ],
+    });
+    expect(draftFromWorkout(done).exercises).toEqual([
+      {
+        movementId: c,
+        order: 0,
+        restSec: 120,
+        plannedSets: [plannedSet(100, 5), plannedSet(100, 4)],
+      },
+    ]);
+  });
+
+  it('un entraînement libre donne un nom vide', () => {
+    expect(draftFromWorkout(workout({ name: 'Entraînement libre' })).name).toBe('');
   });
 });
