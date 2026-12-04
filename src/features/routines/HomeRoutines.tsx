@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { navigate, navigateFromModal } from '../../app/router/navigation';
 import { buildPath } from '../../app/router/routes';
+import { WorkoutInProgressError } from '../../data/errors';
 import { deleteRoutine, listRoutines } from '../../data/routines';
 import type { Routine } from '../../data/schemas';
 import { useLiveQuery } from '../../data/useLiveQuery';
@@ -13,6 +14,7 @@ import { IconButton } from '../../ui/IconButton';
 import { MoreIcon } from '../../ui/icons';
 import { ListRow } from '../../ui/ListRow';
 import { useToast } from '../../ui/toast';
+import { startRoutineWorkout } from '../workout/startRoutineWorkout';
 import { exerciseCountLabel } from './labels';
 
 /** Routines de l'accueil (US15) : une carte par routine, Lancer en un appui, menu ⋯. */
@@ -37,6 +39,21 @@ export function HomeRoutines() {
 
   const create = () => navigate('/routines/nouvelle');
 
+  /** Lancer (US23) : copie la routine dans un nouvel entraînement, puis l'ouvre. */
+  async function launch(routine: Routine) {
+    try {
+      await startRoutineWorkout(routine.id);
+      navigate('/entrainement');
+    } catch (error) {
+      if (error instanceof WorkoutInProgressError) {
+        showToast('Un entraînement est déjà en cours');
+      } else {
+        console.error('Démarrage de l’entraînement impossible', error);
+        showToast('Démarrage impossible');
+      }
+    }
+  }
+
   return (
     <>
       {routines.value.length === 0 ? (
@@ -54,7 +71,12 @@ export function HomeRoutines() {
       ) : (
         <div className="flex flex-col gap-3">
           {routines.value.map((routine) => (
-            <RoutineCard key={routine.id} routine={routine} onMenu={() => setMenu(routine)} />
+            <RoutineCard
+              key={routine.id}
+              routine={routine}
+              onMenu={() => setMenu(routine)}
+              onLaunch={() => void launch(routine)}
+            />
           ))}
           <Button variant="discret" className="self-end text-sm text-ink-muted!" onClick={create}>
             + Créer une routine
@@ -98,7 +120,13 @@ export function HomeRoutines() {
   );
 }
 
-function RoutineCard({ routine, onMenu }: { routine: Routine; onMenu: () => void }) {
+interface RoutineCardProps {
+  routine: Routine;
+  onMenu: () => void;
+  onLaunch: () => void;
+}
+
+function RoutineCard({ routine, onMenu, onLaunch }: RoutineCardProps) {
   const headingId = useId();
   return (
     <article aria-labelledby={headingId}>
@@ -114,8 +142,7 @@ function RoutineCard({ routine, onMenu }: { routine: Routine; onMenu: () => void
             <MoreIcon />
           </IconButton>
         </div>
-        {/* Le démarrage depuis la routine arrive avec US23. */}
-        <Button fullWidth onClick={() => navigate('/entrainement')}>
+        <Button fullWidth onClick={onLaunch}>
           Lancer
         </Button>
       </Card>

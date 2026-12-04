@@ -21,10 +21,10 @@ En tant qu'utilisateur, je veux lancer une routine, afin d'avoir mes exercices e
 - routineId renseigné, nom = nom de la routine.
 
 ## Critères d'acceptation
-- [ ] Étant donné Push A (3 exercices), quand je lance, alors l'entraînement contient ces 3 exercices avec leurs séries prévues en grisé.
-- [ ] Quand je modifie Push A pendant l'entraînement, alors l'entraînement en cours ne change pas.
-- [ ] Le workout porte le routineId.
-- [ ] (reporté de US13) Étant donné une routine contenant un mouvement désactivé, quand je la lance, alors cet exercice est copié comme les autres.
+- [x] Étant donné Push A (3 exercices), quand je lance, alors l'entraînement contient ces 3 exercices avec leurs séries prévues en grisé.
+- [x] Quand je modifie Push A pendant l'entraînement, alors l'entraînement en cours ne change pas.
+- [x] Le workout porte le routineId.
+- [x] (reporté de US13) Étant donné une routine contenant un mouvement désactivé, quand je la lance, alors cet exercice est copié comme les autres.
 
 ## Notes techniques
 Tables routines (lecture) et workouts (écriture).

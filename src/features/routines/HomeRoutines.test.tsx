@@ -76,11 +76,14 @@ describe('HomeRoutines (US15)', () => {
     await waitFor(() => expect(window.location.hash).toBe(`#/routines/${pushA.id}`));
   });
 
-  it('Lancer ouvre l’écran d’entraînement', async () => {
+  it('Lancer démarre un entraînement depuis la routine et l’ouvre (US23)', async () => {
     await db.routines.add(pushA);
     const user = renderRoutines();
     await user.click(await screen.findByRole('button', { name: 'Lancer' }));
-    expect(window.location.hash).toBe('#/entrainement');
+    await waitFor(() => expect(window.location.hash).toBe('#/entrainement'));
+    const workouts = await db.workouts.toArray();
+    expect(workouts).toHaveLength(1);
+    expect(workouts[0]).toMatchObject({ name: 'Push A', routineId: pushA.id, status: 'en_cours' });
   });
 
   it('Supprimer puis confirmer retire la carte sans toucher à l’historique', async () => {
