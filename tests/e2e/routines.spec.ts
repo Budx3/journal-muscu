@@ -88,8 +88,8 @@ test.describe('Éditeur de routine (US16)', () => {
 
     const exercises = page
       .getByRole('list', { name: 'Exercices de la routine' })
-      .getByRole('listitem');
-    await expect(exercises).toHaveText([/^1\. Développé couché/, /^2\. Squat bulgare/]);
+      .getByRole('heading', { level: 3 });
+    await expect(exercises).toHaveText(['1. Développé couché', '2. Squat bulgare']);
 
     // Enregistrer (US19) : retour à l'accueil, la routine y est, même après rechargement.
     await page.getByRole('button', { name: 'Enregistrer cette routine' }).tap();
@@ -111,5 +111,79 @@ test.describe('Éditeur de routine (US16)', () => {
     const state = await page.evaluate(() => history.state as { rang: number; modale?: number });
     expect(state.modale ?? 0).toBe(0);
     expect(state.rang).toBe(0);
+  });
+});
+
+test.describe('Séries prévues et repos (US18)', () => {
+  test('saisir 3 séries de 8 × 60 kg et 2:30 de repos, puis enregistrer', async ({ page }) => {
+    await page.goto('./');
+    await page.getByRole('button', { name: 'Créer ma première routine' }).tap();
+    await page.getByRole('textbox', { name: 'Nom de la routine' }).fill('Push A');
+    await page.getByRole('button', { name: '+ Ajouter un exercice' }).tap();
+    const picker = page.getByRole('dialog', { name: 'Ajouter un exercice' });
+    await picker
+      .getByRole('list', { name: 'Mouvements proposés' })
+      .getByRole('button', { name: 'Ajouter Développé couché', exact: true })
+      .tap();
+    await picker.getByRole('button', { name: 'Terminé · 1 ajouté' }).tap();
+
+    const card = page.getByRole('region', { name: 'Développé couché' });
+    const field = (label: string, set: number) =>
+      card.getByRole('textbox', { name: `${label}, série ${set}` });
+
+    // Série 1 saisie, la suivante recopiée par « + Ajouter une série ».
+    await card.getByRole('button', { name: 'Supprimer la série 3' }).tap();
+    await card.getByRole('button', { name: 'Supprimer la série 2' }).tap();
+    await field('Charge prévue en kg', 1).tap();
+    await page.keyboard.type('60');
+    await field('Répétitions prévues', 1).tap();
+    await page.keyboard.type('8');
+    await card.getByRole('button', { name: '+ Ajouter une série' }).tap();
+    await card.getByRole('button', { name: '+ Ajouter une série' }).tap();
+    await expect(field('Charge prévue en kg', 3)).toHaveValue('60');
+    await expect(field('Répétitions prévues', 3)).toHaveValue('8');
+    await expect(field('RPE prévu', 3)).toHaveValue('');
+
+    await card.getByRole('button', { name: /temps de repos \(2:00\)/ }).tap();
+    await card.getByRole('button', { name: 'Augmenter le repos' }).tap();
+    await card.getByRole('button', { name: 'Augmenter le repos' }).tap();
+    await card.getByRole('button', { name: 'OK' }).tap();
+    await expect(card.getByRole('button', { name: /temps de repos \(2:30\)/ })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Enregistrer cette routine' }).tap();
+    await expect(page.getByText('Routine « Push A » enregistrée')).toBeVisible();
+
+    const saved = await page.evaluate(
+      (database) =>
+        new Promise<unknown>((resolve, reject) => {
+          const open = indexedDB.open(database);
+          open.onerror = () => reject(open.error);
+          open.onsuccess = () => {
+            const read = open.result.transaction('routines').objectStore('routines').getAll();
+            read.onerror = () => reject(read.error);
+            read.onsuccess = () => {
+              open.result.close();
+              const [routine] = read.result as { exercises: unknown[] }[];
+              resolve(routine?.exercises[0]);
+            };
+          };
+        }),
+      DB_NAME,
+    );
+    expect(saved).toMatchObject({
+      restSec: 150,
+      plannedSets: [
+        { load: 60, reps: 8 },
+        { load: 60, reps: 8 },
+        { load: 60, reps: 8 },
+      ],
+    });
+
+    // Rouvrir la routine : les valeurs sont là.
+    await page.reload();
+    await page.getByRole('button', { name: 'Options de Push A' }).tap();
+    await page.getByRole('button', { name: 'Éditer' }).tap();
+    await expect(field('Charge prévue en kg', 3)).toHaveValue('60');
+    await expect(card.getByRole('button', { name: /temps de repos \(2:30\)/ })).toBeVisible();
   });
 });

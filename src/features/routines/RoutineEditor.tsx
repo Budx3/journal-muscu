@@ -8,15 +8,30 @@ import { Card } from '../../ui/Card';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { ExercisePicker } from '../../ui/ExercisePicker';
 import { IconButton } from '../../ui/IconButton';
-import { CloseIcon } from '../../ui/icons';
+import { ChevronDownIcon, ChevronUpIcon, CloseIcon, GripIcon } from '../../ui/icons';
+import { RestSetting } from '../../ui/RestSetting';
+import { PLANNED_SET_GRID, SetRow } from '../../ui/SetRow';
 import { TextField } from '../../ui/TextField';
 import { useToast } from '../../ui/toast';
 import {
+  addPlannedSet,
   addRoutineExercise,
+  moveRoutineExercise,
+  removePlannedSet,
   removeRoutineExercise,
   routineToSave,
+  setPlannedSetField,
+  stepRoutineRest,
   type RoutineDraft,
 } from './routineDraft';
+import { useDragReorder } from './useDragReorder';
+
+/** Boutons Monter / Descendre : lus par le lecteur d'écran, visibles au focus clavier (US17). */
+const MOVE_BUTTON =
+  'sr-only inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink hover:bg-surface-muted focus:not-sr-only aria-disabled:cursor-not-allowed aria-disabled:opacity-40';
+
+/** Kg et Reps à 0 s'affichent vides, avec 0 en gris : on tape « 8 », pas « 08 ». */
+const shown = (value: number) => (value === 0 ? null : value);
 
 /** Mouvements désactivés compris : la routine les garde, avec un badge. */
 const allMovements = () => listMovements({ includeArchived: true });
@@ -28,7 +43,10 @@ interface RoutineEditorProps {
   routineId?: string;
 }
 
-/** Éditeur de routine (US16) : nom et liste ordonnée des exercices. Écrit au seul bouton (US19). */
+/**
+ * Éditeur de routine (US16) : nom, liste ordonnée des exercices (US17), séries prévues et repos de
+ * chacun (US18). Écrit au seul bouton (US19).
+ */
 export function RoutineEditor({ initialDraft, routineId }: RoutineEditorProps) {
   const showToast = useToast();
   const [draft, setDraft] = useState(initialDraft);
@@ -36,8 +54,22 @@ export function RoutineEditor({ initialDraft, routineId }: RoutineEditorProps) {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   /** Une seule écriture à la fois : un double appui ne crée pas deux routines. */
   const writing = useRef(false);
+  const mainRef = useRef<HTMLElement>(null);
   const movements = useLiveQuery(allMovements);
   const byId = new Map(movements?.value.map((movement) => [movement.id, movement]));
+  /** Dernier déplacement, annoncé par le lecteur d'écran. */
+  const [announcement, setAnnouncement] = useState('');
+  const count = draft.exercises.length;
+
+  function move(from: number, to: number) {
+    const exercise = draft.exercises[from];
+    if (!exercise || to < 0 || to >= count || to === from) return;
+    setDraft((current) => moveRoutineExercise(current, from, to));
+    const name = byId.get(exercise.movementId)?.name ?? 'Exercice';
+    setAnnouncement(`${name} déplacé en position ${to + 1} sur ${count}`);
+  }
+
+  const drag = useDragReorder(move);
 
   async function remove(id: string) {
     if (writing.current) return;
@@ -61,6 +93,13 @@ export function RoutineEditor({ initialDraft, routineId }: RoutineEditorProps) {
       showToast('Ajoute au moins un exercice');
       return;
     }
+    // Une saisie refusée n'est pas dans le brouillon : on ne l'enregistre pas en silence.
+    const invalid = mainRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+    if (invalid) {
+      showToast('Corrige les valeurs en rouge');
+      invalid.focus();
+      return;
+    }
     writing.current = true;
     const routine = routineToSave(draft);
     try {
@@ -77,7 +116,7 @@ export function RoutineEditor({ initialDraft, routineId }: RoutineEditorProps) {
   }
 
   return (
-    <main className="flex flex-col gap-3 p-4">
+    <main ref={mainRef} className="flex flex-col gap-3 p-4">
       <TextField
         label="Nom de la routine"
         value={draft.name}
@@ -97,31 +136,116 @@ export function RoutineEditor({ initialDraft, routineId }: RoutineEditorProps) {
           {draft.exercises.map((exercise, index) => {
             const movement = byId.get(exercise.movementId);
             const name = movement?.name ?? '';
+            const dragged = drag.view?.from === index;
+            const { movementId, plannedSets } = exercise;
             return (
-              <li key={exercise.movementId}>
-                <Card className="flex items-center gap-2 py-2!">
-                  <p className="min-w-0 flex-1 font-semibold break-words">
-                    {index + 1}. {name}
-                    {movement?.archived && (
-                      <span className="ml-2 rounded border border-warning px-1 text-xs text-warning">
-                        désactivé
+              <li key={exercise.movementId} style={drag.itemStyle(index)}>
+                <Card className={`py-2! ${dragged ? 'scale-[1.02] border-accent shadow-xl' : ''}`}>
+                  <section aria-label={name || 'Exercice'} className="flex flex-col gap-2">
+                    <div className="flex items-center gap-1">
+                      <span
+                        aria-hidden="true"
+                        data-testid="poignee"
+                        className="-ml-2 inline-flex size-11 shrink-0 cursor-grab touch-none items-center justify-center text-ink-muted select-none active:cursor-grabbing"
+                        data-index={index}
+                        {...drag.handlers}
+                      >
+                        <GripIcon />
                       </span>
-                    )}
-                  </p>
-                  <IconButton
-                    label={`Retirer ${name}`}
-                    onClick={() =>
-                      setDraft((current) => removeRoutineExercise(current, exercise.movementId))
-                    }
-                  >
-                    <CloseIcon />
-                  </IconButton>
+                      <h3 className="min-w-0 flex-1 font-semibold break-words">
+                        {index + 1}. {name}
+                        {movement?.archived && (
+                          <span className="ml-2 rounded border border-warning px-1 text-xs text-warning">
+                            désactivé
+                          </span>
+                        )}
+                      </h3>
+                      <button
+                        type="button"
+                        className={MOVE_BUTTON}
+                        aria-label={`Monter ${name}`}
+                        aria-disabled={index === 0 ? true : undefined}
+                        onClick={() => move(index, index - 1)}
+                      >
+                        <ChevronUpIcon />
+                      </button>
+                      <button
+                        type="button"
+                        className={MOVE_BUTTON}
+                        aria-label={`Descendre ${name}`}
+                        aria-disabled={index === count - 1 ? true : undefined}
+                        onClick={() => move(index, index + 1)}
+                      >
+                        <ChevronDownIcon />
+                      </button>
+                      <IconButton
+                        label={`Retirer ${name}`}
+                        onClick={() =>
+                          setDraft((current) => removeRoutineExercise(current, movementId))
+                        }
+                      >
+                        <CloseIcon />
+                      </IconButton>
+                    </div>
+                    <div className="flex">
+                      <RestSetting
+                        restSec={exercise.restSec}
+                        onStep={(direction) =>
+                          setDraft((current) => stepRoutineRest(current, movementId, direction))
+                        }
+                      />
+                    </div>
+                    <div
+                      aria-hidden="true"
+                      className={`${PLANNED_SET_GRID} text-center text-xs text-ink-muted`}
+                    >
+                      <span>#</span>
+                      <span>Kg</span>
+                      <span>Reps</span>
+                      <span>RPE</span>
+                      <span />
+                    </div>
+                    <ol aria-label={`Séries prévues de ${name}`} className="flex flex-col gap-1">
+                      {plannedSets.map((set, setIndex) => (
+                        <SetRow
+                          // Une ligne ajoutée ou supprimée renumérote les suivantes : on repart du brouillon.
+                          key={`${plannedSets.length}-${setIndex}`}
+                          number={setIndex + 1}
+                          values={{
+                            load: shown(set.load),
+                            reps: shown(set.reps),
+                            rpe: set.rpe ?? null,
+                          }}
+                          placeholder={{ load: 0, reps: 0 }}
+                          onChange={(field, value) =>
+                            setDraft((current) =>
+                              setPlannedSetField(current, movementId, setIndex, field, value),
+                            )
+                          }
+                          onRemove={() =>
+                            setDraft((current) => removePlannedSet(current, movementId, setIndex))
+                          }
+                        />
+                      ))}
+                    </ol>
+                    <Button
+                      variant="secondaire"
+                      fullWidth
+                      className="border-dashed"
+                      onClick={() => setDraft((current) => addPlannedSet(current, movementId))}
+                    >
+                      + Ajouter une série
+                    </Button>
+                  </section>
                 </Card>
               </li>
             );
           })}
         </ol>
       )}
+      <p aria-live="polite" className="sr-only">
+        {announcement}
+      </p>
       <Button
         variant="secondaire"
         fullWidth

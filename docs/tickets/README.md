@@ -91,3 +91,11 @@ Phrase de lancement (remplacer USxx et le nom de fichier) :
 | [US39](US39-rappel-sauvegarde.md) | Rappeler de sauvegarder après 14 jours | F5.1 | 2 | 1 | US37 |
 | [US40](US40-import-json.md) | Importer un fichier JSON produit par Claude | F5.2 | 8 | 4 | US05, US37 |
 | [US41](US41-prompt-format.md) | Fournir le prompt de format pour Claude | F5.3 | 1 | 1 | US40 |
+
+## Après le MVP
+
+Hors des 43 tickets et des 15 lots ci-dessus.
+
+| US | Titre | Feature | Pts | Niveau | Dépend de |
+| --- | --- | --- | --- | --- | --- |
+| [US44](US44-reordonner-entrainement.md) | Réordonner les exercices pendant l'entraînement | F3.2 | 3 | 2 | US17, US24, US25 |

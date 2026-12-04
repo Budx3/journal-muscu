@@ -6,9 +6,17 @@ import { Card } from '../../ui/Card';
 import { ExerciseNote } from './ExerciseNote';
 import { stepExerciseRest } from './exercises';
 import { formatLastTime, getLastSets } from './lastTime';
-import { RestSetting } from './RestSetting';
-import { SetRow, SET_GRID } from './SetRow';
-import { addSet, isSetDone, removeSet, setNote, setSetField, toggleSet } from './sets';
+import { RestSetting } from '../../ui/RestSetting';
+import { SetRow, SET_GRID } from '../../ui/SetRow';
+import {
+  addSet,
+  isSetDone,
+  placeholderOf,
+  removeSet,
+  setNote,
+  setSetField,
+  toggleSet,
+} from './sets';
 
 interface ExerciseCardProps {
   exercise: WorkoutExercise;
@@ -61,22 +69,27 @@ export function ExerciseCard({ exercise, name, type, save, onSetValidated }: Exe
             <SetRow
               // Une ligne ajoutée ou supprimée renumérote les suivantes : on repart de la base.
               key={`${sets.length}-${set.order}`}
-              set={set}
-              lastTime={type && lastSets ? formatLastTime(lastSets.value[set.order], type) : '—'}
+              number={set.order + 1}
+              values={{ load: set.load, reps: set.reps, rpe: set.rpe ?? null }}
+              placeholder={placeholderOf(set)}
               onChange={(field, value) =>
                 save((current) => setSetField(current, movementId, set.order, field, value))
               }
-              onToggle={() => {
-                // Validée ou annulée selon la base, pas l'écran (deux appuis rapides).
-                // Annuler une validation n'arrête pas le repos en cours.
-                let validated = false;
-                void save((current) => {
-                  const next = toggleSet(current, movementId, set.order);
-                  validated = isSetDone(next, movementId, set.order);
-                  return next;
-                }).then((saved) => {
-                  if (saved && validated) onSetValidated();
-                });
+              workout={{
+                lastTime: type && lastSets ? formatLastTime(lastSets.value[set.order], type) : '—',
+                done: set.done,
+                onToggle: () => {
+                  // Validée ou annulée selon la base, pas l'écran (deux appuis rapides).
+                  // Annuler une validation n'arrête pas le repos en cours.
+                  let validated = false;
+                  void save((current) => {
+                    const next = toggleSet(current, movementId, set.order);
+                    validated = isSetDone(next, movementId, set.order);
+                    return next;
+                  }).then((saved) => {
+                    if (saved && validated) onSetValidated();
+                  });
+                },
               }}
               onRemove={() => save((current) => removeSet(current, movementId, set.order))}
             />

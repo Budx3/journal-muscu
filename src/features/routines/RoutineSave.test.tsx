@@ -124,4 +124,21 @@ describe('Enregistrer une routine (US19)', () => {
     expect(within(card).getByText('1 exercice')).toBeInTheDocument();
     expect(await getRoutine(pushA.id)).toEqual(pushA);
   });
+
+  it('l’ordre changé est conservé après enregistrement (US17)', async () => {
+    await db.routines.add(pushA);
+    const user = openApp();
+    await editFromHome(user);
+    await pick(user, 'Dips');
+    await user.click(screen.getByRole('button', { name: 'Monter Dips' }));
+    await save(user);
+
+    await onHome();
+    const saved = await getRoutine(pushA.id);
+    expect(saved?.exercises.map((exercise) => [exercise.movementId, exercise.order])).toEqual([
+      [dips.id, 0],
+      [bench.id, 1],
+    ]);
+    expect(saved?.exercises[1]?.plannedSets).toEqual(pushA.exercises[0]?.plannedSets);
+  });
 });

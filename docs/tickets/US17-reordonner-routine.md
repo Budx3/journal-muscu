@@ -13,7 +13,7 @@ En tant qu'utilisateur, je veux déplacer un exercice en le faisant glisser par 
 
 ## Périmètre
 - Inclus : poignée ⋮⋮ sur chaque exercice, glisser-déposer tactile et souris, mise à jour des numéros.
-- Hors périmètre : réordonner pendant l'entraînement (après le MVP).
+- Hors périmètre : réordonner pendant l'entraînement (après le MVP, [US44](US44-reordonner-entrainement.md), qui reprend le même principe).
 
 ## Spécifications
 - Le glissement démarre seulement depuis la poignée ; ailleurs, la page défile normalement.
@@ -21,10 +21,10 @@ En tant qu'utilisateur, je veux déplacer un exercice en le faisant glisser par 
 - Alternative accessible : déplacer avec le clavier (ou boutons haut/bas lus par le lecteur d'écran).
 
 ## Critères d'acceptation
-- [ ] Étant donné 3 exercices, quand je glisse le 3e en première position, alors l'ordre devient 3, 1, 2 et les numéros se mettent à jour.
-- [ ] Faire défiler la liste en touchant une carte hors poignée ne déplace rien.
-- [ ] L'ordre est conservé après enregistrement (US19).
-- [ ] Le déplacement est possible sans glisser (accessibilité).
+- [x] Étant donné 3 exercices, quand je glisse le 3e en première position, alors l'ordre devient 3, 1, 2 et les numéros se mettent à jour.
+- [x] Faire défiler la liste en touchant une carte hors poignée ne déplace rien.
+- [x] L'ordre est conservé après enregistrement (US19).
+- [x] Le déplacement est possible sans glisser (accessibilité).
 
 ## Notes techniques
 Une bibliothèque de glisser-déposer peut être proposée dans le plan (ex. dnd-kit), à justifier.
