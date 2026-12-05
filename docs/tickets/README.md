@@ -15,7 +15,7 @@ Phrase de lancement (remplacer USxx et le nom de fichier) :
 
 ## Questions ouvertes à trancher
 
-- US40 : Que faire d'une movementKey inconnue (rejet du fichier proposé) ?
+- ~~US40 : Que faire d'une movementKey inconnue ?~~ Tranchée au lot 15 : rejet du fichier.
 - US43 : La liste exacte des mouvements est générée avec Claude et relue par l'utilisateur avant le merge.
 
 ## E0 — Socle technique (25 pts)
