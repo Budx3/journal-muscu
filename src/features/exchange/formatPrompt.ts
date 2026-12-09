@@ -18,15 +18,17 @@ L'enveloppe est un objet avec exactement ces 6 champs :
 - "workouts" : liste des entraînements terminés (le plus souvent vide)
 Aucun autre champ n'est accepté, à aucun niveau : un champ inconnu ou une valeur hors liste fait refuser tout le fichier.
 
-Mouvement : { "key", "name", "primaryMuscle", "secondaryMuscles", "type" } et, facultatifs, "setupNotes", "notes" (texte) et "archived" (booléen).
+Mouvement : { "key", "name", "primaryMuscle", "secondaryMuscles", "type", "equipment" } et, facultatifs, "setupNotes", "notes" (texte) et "archived" (booléen).
 - "key" : identifiant stable, en minuscules sans accent, chiffres et tirets (ex. "developpe-incline-halteres"). Deux mouvements du fichier n'ont jamais la même clé.
 - "name" : nom affiché, en français, jamais vide.
 - "primaryMuscle" : un code de muscle.
 - "secondaryMuscles" : liste de codes de muscles, sans doublon et sans le muscle principal (peut être vide).
-- "type" : un code de type.
+- "type" : un code de type. Il décrit la charge : poids libre, poids du corps, lesté (charge ajoutée) ou délesté (assistance).
+- "equipment" : un code de matériel. Il décrit l'outil, indépendamment du type : des dips lestés sont "leste" et "poids_du_corps", des tractions assistées à la machine sont "deleste" et "machine".
 
 Codes de muscles (liste fermée) : pectoraux, dos, epaules, biceps, triceps, quadriceps, ischios, fessiers, mollets, abdos
 Codes de types (liste fermée) : poids_libre, poids_du_corps, leste, deleste
+Codes de matériel (liste fermée) : barre, halteres, kettlebell, poulie, machine, poids_du_corps, autre
 
 Routine : { "name", "exercises" }, chaque exercice { "movementKey", "restSec", "plannedSets" }, chaque série prévue { "reps", "load" } et, facultatif, "rpe".
 Entraînement terminé : { "name", "startedAt", "endedAt", "exercises" } et, facultatif, "bodyweightKg" ; chaque exercice { "movementKey", "restSec", "note", "sets" }, chaque série { "reps", "load" } et, facultatif, "rpe".
@@ -97,6 +99,7 @@ EXEMPLE (développé incliné et dips viennent de la bibliothèque de départ, l
       "primaryMuscle": "pectoraux",
       "secondaryMuscles": ["epaules"],
       "type": "poids_libre",
+      "equipment": "machine",
       "setupNotes": "Siège au cran 4"
     }
   ],

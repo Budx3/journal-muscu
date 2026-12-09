@@ -95,4 +95,19 @@ describe('MovementsPage (US09)', () => {
     await db.movements.add(bench);
     await waitFor(() => expect(names()).toHaveLength(1));
   });
+
+  it('vignette : pictogramme sans photo, photo sinon ; nom sur deux lignes au plus (US45)', async () => {
+    await db.movements.update(curl.id, { image: new Blob(['webp'], { type: 'image/webp' }) });
+    await openPage();
+    const link = (name: string) => screen.getByRole('link', { name: new RegExp(name) });
+    const pictogram = link('Développé couché').querySelector('[data-pictogram]');
+    expect(pictogram).toHaveAttribute('data-pictogram', 'barre');
+    expect(pictogram).toHaveClass('size-12', 'text-muscle-pectoraux');
+    expect(link('Curl barre').querySelector('img')).toBeInTheDocument();
+    expect(link('Curl barre').querySelector('[data-pictogram]')).not.toBeInTheDocument();
+    expect(within(link('Développé couché')).getByText('Développé couché')).toHaveClass(
+      'line-clamp-2',
+    );
+    expect(link('Développé couché')).toHaveTextContent('Pectoraux · Barre');
+  });
 });

@@ -10,8 +10,8 @@ import { ListRow } from '../../ui/ListRow';
 import { TextField } from '../../ui/TextField';
 import { filterMovements } from './filterMovements';
 import { MUSCLE_GROUPS, type MuscleGroupId } from './groups';
-import { MOVEMENT_TYPE_LABELS, MUSCLE_LABELS } from './labels';
-import { MovementImage } from './MovementImage';
+import { movementSubtitle } from './labels';
+import { MovementThumbnail } from './MovementPictogram';
 
 const allMovements = () => listMovements();
 
@@ -52,11 +52,10 @@ export function MovementsPage() {
             <li key={movement.id}>
               <ListRow
                 title={movement.name}
-                description={`${MUSCLE_LABELS[movement.primaryMuscle]} · ${MOVEMENT_TYPE_LABELS[movement.type]}`}
+                titleLines={2}
+                description={movementSubtitle(movement)}
                 badge={movement.archived ? 'Désactivé' : undefined}
-                leading={
-                  <MovementImage image={movement.image} className="size-10 shrink-0 rounded-lg" />
-                }
+                leading={<MovementThumbnail movement={movement} />}
                 href={`#${buildPath('/mouvements/:id', { id: movement.id })}`}
               />
             </li>

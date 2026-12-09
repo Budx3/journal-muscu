@@ -7,7 +7,7 @@ import { clearDatabase, movementFixture } from '../test/dataFixtures';
 import { db } from './db';
 import { libraryFileSchema } from './exchangeSchemas';
 import { seedInitialLibrary } from './initialLibrary';
-import { MOVEMENT_TYPES, movementSchema, MUSCLES } from './schemas';
+import { EQUIPMENTS, MOVEMENT_TYPES, movementSchema, MUSCLES } from './schemas';
 
 const file: unknown = JSON.parse(
   readFileSync(resolve(process.cwd(), 'public/bibliotheque-initiale.json'), 'utf8'),
@@ -27,6 +27,24 @@ describe('fichier de la bibliothèque initiale (US43)', () => {
   it('couvre les 10 muscles (en principal) et les 4 types', () => {
     expect(new Set(movements.map((m) => m.primaryMuscle))).toEqual(new Set(MUSCLES));
     expect(new Set(movements.map((m) => m.type))).toEqual(new Set(MOVEMENT_TYPES));
+  });
+
+  it('donne le matériel de chacun des mouvements, de barre à poids du corps (US45)', () => {
+    for (const movement of movements) expect(movement.equipment, movement.key).toBeDefined();
+    expect(new Set(movements.map((m) => m.equipment))).toEqual(
+      // Ni kettlebell ni « autre » dans la bibliothèque de départ.
+      new Set(
+        EQUIPMENTS.filter((equipment) => equipment !== 'kettlebell' && equipment !== 'autre'),
+      ),
+    );
+    const byKey = Object.fromEntries(movements.map((m) => [m.key, m.equipment]));
+    expect(byKey).toMatchObject({
+      'developpe-couche': 'barre',
+      'ecarte-halteres': 'halteres',
+      'tirage-vertical': 'poulie',
+      'presse-a-cuisses': 'machine',
+      dips: 'poids_du_corps',
+    });
   });
 
   it('donne à chaque mouvement la clé que l’app générerait depuis son nom', () => {
@@ -82,6 +100,27 @@ describe('seedInitialLibrary', () => {
     expect(await seedInitialLibrary(bad)).toBe(0);
     expect(await db.movements.count()).toBe(0);
     expect(log).toHaveBeenCalledWith('Bibliothèque initiale non chargée', expect.any(Error));
+  });
+
+  it('enregistre le matériel du fichier ; un mouvement déjà en base garde le sien (US45)', async () => {
+    const mine = movementFixture({
+      key: 'dips',
+      name: 'Dips',
+      type: 'leste',
+      equipment: 'machine',
+    });
+    await db.movements.add(mine);
+    await seedInitialLibrary(load);
+
+    expect(await db.movements.where('key').equals('dips').first()).toMatchObject({
+      equipment: 'machine',
+    });
+    expect(await db.movements.where('key').equals('mollets-debout').first()).toMatchObject({
+      equipment: 'machine',
+    });
+    expect(await db.movements.where('key').equals('curl-marteau').first()).toMatchObject({
+      equipment: 'halteres',
+    });
   });
 
   it('refuse un fichier avec une clé en double', async () => {

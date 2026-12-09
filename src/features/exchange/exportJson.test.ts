@@ -75,6 +75,7 @@ describe('conversion base → JSON (US37)', () => {
         primaryMuscle: 'pectoraux',
         secondaryMuscles: ['triceps', 'epaules'],
         type: 'poids_libre',
+        equipment: 'barre',
         setupNotes: 'Banc cran 3',
         notes: '',
         archived: false,

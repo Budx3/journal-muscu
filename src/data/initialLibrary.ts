@@ -5,6 +5,7 @@
  * importé depuis Claude, US40) est gardé tel quel. Un premier chargement raté est ainsi rattrapé,
  * même si un import a rempli la table entre-temps.
  */
+import { equipmentOf } from '../lib/equipment';
 import { newId, nowIso } from '../lib/ids';
 import { db } from './db';
 import { libraryFileSchema, type ExchangeMovement } from './exchangeSchemas';
@@ -27,6 +28,7 @@ function toMovement(source: ExchangeMovement, now: string): Movement {
     primaryMuscle: source.primaryMuscle,
     secondaryMuscles: source.secondaryMuscles,
     type: source.type,
+    equipment: source.equipment ?? equipmentOf(source.name, source.type),
     setupNotes: source.setupNotes ?? '',
     notes: source.notes ?? '',
     archived: source.archived ?? false,

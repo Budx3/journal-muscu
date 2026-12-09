@@ -31,7 +31,7 @@ const pushA = workoutFixture([], {
 });
 
 const HEADER =
-  'date;entrainement;mouvement;muscle_principal;type;serie;charge_kg;reps;rpe;poids_corps_kg;note';
+  'date;entrainement;mouvement;muscle_principal;type;materiel;serie;charge_kg;reps;rpe;poids_corps_kg;note';
 
 const linesOf = (csv: string) => csv.slice(1).split('\r\n').slice(0, -1);
 
@@ -44,8 +44,8 @@ describe('génération CSV (US38)', () => {
   it('écrit une ligne par série, avec la virgule décimale', () => {
     expect(linesOf(buildCsv([pushA], [bench]))).toEqual([
       HEADER,
-      '2026-11-28;Push A;Développé couché;Pectoraux;Poids libre;1;62,5;8;8,5;78,5;',
-      '2026-11-28;Push A;Développé couché;Pectoraux;Poids libre;2;60;7;;78,5;',
+      '2026-11-28;Push A;Développé couché;Pectoraux;Poids libre;Barre;1;62,5;8;8,5;78,5;',
+      '2026-11-28;Push A;Développé couché;Pectoraux;Poids libre;Barre;2;60;7;;78,5;',
     ]);
   });
 
@@ -65,7 +65,7 @@ describe('génération CSV (US38)', () => {
       ],
     });
     expect(buildCsv([workout], [bench])).toContain(
-      '2026-11-27;"Haut ; bas";Développé couché;Pectoraux;Poids libre;1;60;8;;;"Prise ""large""\nlentement"\r\n',
+      '2026-11-27;"Haut ; bas";Développé couché;Pectoraux;Poids libre;Barre;1;60;8;;;"Prise ""large""\nlentement"\r\n',
     );
   });
 

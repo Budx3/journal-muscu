@@ -78,3 +78,50 @@ describe('thème neutre', () => {
     expect(css).toMatch(/--color-\*:\s*initial/);
   });
 });
+
+describe('teintes des muscles (US45)', () => {
+  const MUSCLES = [
+    'pectoraux',
+    'dos',
+    'epaules',
+    'biceps',
+    'triceps',
+    'quadriceps',
+    'ischios',
+    'fessiers',
+    'mollets',
+    'abdos',
+  ];
+
+  /** Fond du pictogramme : 20 % de la teinte sur la surface (bg-muscle-x/20). */
+  function tinted(hex: string, surface: string): string {
+    const mix = [1, 3, 5].map((start) => {
+      const a = parseInt(hex.slice(start, start + 2), 16);
+      const b = parseInt(surface.slice(start, start + 2), 16);
+      return Math.round(a * 0.2 + b * 0.8)
+        .toString(16)
+        .padStart(2, '0');
+    });
+    return `#${mix.join('')}`;
+  }
+
+  it('une teinte par muscle, en clair et en sombre', () => {
+    for (const muscle of MUSCLES) {
+      expect(light[`muscle-${muscle}`], muscle).toBeDefined();
+      expect(dark[`muscle-${muscle}`], muscle).toBeDefined();
+    }
+  });
+
+  it.each([
+    // Pictogramme décoratif (le nom et le muscle sont écrits à côté) : pas d'exigence WCAG de 3:1.
+    // Seuil de visibilité tenu par les teintes du ticket ; le jaune des fessiers est le plus faible.
+    ['clair', light, 2.4],
+    ['sombre', dark, 4],
+  ] as const)('mode %s : le trait reste visible sur son fond teinté', (_mode, tokens, minimum) => {
+    for (const muscle of MUSCLES) {
+      const stroke = tokens[`muscle-${muscle}`] ?? '';
+      const background = tinted(stroke, tokens.surface ?? '');
+      expect(contrast(stroke, background), muscle).toBeGreaterThanOrEqual(minimum);
+    }
+  });
+});

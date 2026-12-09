@@ -42,7 +42,9 @@ describe('MovementPage (US10)', () => {
     await openPage();
     expect(screen.getByRole('heading', { name: 'Développé couché' })).toBeInTheDocument();
     expect(
-      screen.getByText('Principal : Pectoraux · Secondaires : Triceps, Épaules · Poids libre'),
+      screen.getByText(
+        'Principal : Pectoraux · Secondaires : Triceps, Épaules · Poids libre · Matériel : Barre',
+      ),
     ).toBeInTheDocument();
     expect(screen.getByText('Image d’illustration')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Modifier le mouvement' })).toBeEnabled();

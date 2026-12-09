@@ -101,18 +101,18 @@ Sert à la migration, à l'import sans matériel et au pré-remplissage du formu
 - Même vignette (pictogramme ou photo) et nom sur deux lignes au plus.
 
 ## Critères d'acceptation
-- [ ] Étant donné une base existante sans matériel, quand l'app se met à jour, alors chaque mouvement reçoit le matériel déduit de son nom, et entraînements, routines et photos sont intacts.
-- [ ] Je crée « Écarté poulie vis-à-vis » : le matériel est pré-rempli à Poulie ; je le change en Machine, c'est Machine qui est enregistré.
-- [ ] Je modifie le matériel d'un mouvement : son pictogramme change partout.
-- [ ] Un export JSON puis un import redonnent le même matériel ; un fichier sans `equipment` s'importe avec le matériel déduit ; un `equipment` inconnu est rejeté.
-- [ ] L'export CSV contient la colonne « matériel ».
-- [ ] Étant donné un mouvement sans photo nommé « Développé couché haltères », quand j'ouvre le sélecteur, alors sa ligne montre le pictogramme haltères dans la couleur des pectoraux.
-- [ ] Un mouvement avec photo affiche sa photo, pas le pictogramme.
-- [ ] « Développé couché barre prise large » s'affiche en entier sur deux lignes, sans « … », sur un écran de 390 px.
-- [ ] Chaque ligne de la table « Mots du nom » donne le bon matériel à la déduction ; un nom sans mot reconnu donne « Poids du corps » ou « Autre » selon le type.
-- [ ] Dans le sélecteur, le filtre « Matériel » sur Haltères, combiné à « Pectoraux », ne montre que les mouvements pectoraux aux haltères ; « Tous » les remontre tous.
-- [ ] Les boutons gardent leurs noms accessibles et une cible tactile d'au moins 44 px.
-- [ ] Mode clair et mode sombre : les pictogrammes restent visibles.
+- [x] Étant donné une base existante sans matériel, quand l'app se met à jour, alors chaque mouvement reçoit le matériel déduit de son nom, et entraînements, routines et photos sont intacts.
+- [x] Je crée « Écarté poulie vis-à-vis » : le matériel est pré-rempli à Poulie ; je le change en Machine, c'est Machine qui est enregistré.
+- [x] Je modifie le matériel d'un mouvement : son pictogramme change partout.
+- [x] Un export JSON puis un import redonnent le même matériel ; un fichier sans `equipment` s'importe avec le matériel déduit ; un `equipment` inconnu est rejeté.
+- [x] L'export CSV contient la colonne « matériel ».
+- [x] Étant donné un mouvement sans photo nommé « Développé couché haltères », quand j'ouvre le sélecteur, alors sa ligne montre le pictogramme haltères dans la couleur des pectoraux.
+- [x] Un mouvement avec photo affiche sa photo, pas le pictogramme.
+- [x] « Développé couché barre prise large » s'affiche en entier sur deux lignes, sans « … », sur un écran de 390 px.
+- [x] Chaque ligne de la table « Mots du nom » donne le bon matériel à la déduction ; un nom sans mot reconnu donne « Poids du corps » ou « Autre » selon le type.
+- [x] Dans le sélecteur, le filtre « Matériel » sur Haltères, combiné à « Pectoraux », ne montre que les mouvements pectoraux aux haltères ; « Tous » les remontre tous.
+- [x] Les boutons gardent leurs noms accessibles et une cible tactile d'au moins 44 px.
+- [x] Mode clair et mode sombre : les pictogrammes restent visibles.
 
 ## Notes techniques
 - `src/data/migrations.ts` : ne jamais modifier une version publiée, en ajouter une. Mettre à jour `schemas.ts`, `exchangeSchemas.ts` et les fixtures de test.
@@ -138,3 +138,9 @@ Sert à la migration, à l'import sans matériel et au pré-remplissage du formu
 1. Un schéma de l'architecture (composants et flux de données), en Mermaid ou en ASCII.
 2. Pourquoi ce choix plutôt qu'une alternative, en 3 à 5 lignes.
 3. Un concept technique clé à retenir, expliqué depuis les bases, sans jargon non défini.
+
+## Notes de réalisation
+- Colonne CSV nommée `materiel`, sans accent, comme les autres en-têtes (`entrainement`, `muscle_principal`).
+- Bibliothèque initiale : la déduction du nom, sauf trois choix explicites (Tractions assistées, Dips assistés et Mollets debout : Machine). Une base déjà installée reçoit, elle, la déduction (Poids du corps, Poids du corps, Autre) ; à corriger à la main si besoin.
+- Chips compactes : 32 px à l'œil, zone d'appui gardée à 44 px. Chaque filtre tient sur une ligne qui défile de côté.
+- Mode clair : avec les teintes du ticket, le trait des fessiers, quadriceps, épaules, mollets et ischios est sous 3:1 sur son fond teinté (2,4 à 2,95:1). Le pictogramme est décoratif, donc acceptable ; à foncer si c'est peu lisible en salle.

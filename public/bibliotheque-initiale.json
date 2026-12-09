@@ -8,245 +8,280 @@
       "name": "Développé couché",
       "primaryMuscle": "pectoraux",
       "secondaryMuscles": ["triceps", "epaules"],
-      "type": "poids_libre"
+      "type": "poids_libre",
+      "equipment": "barre"
     },
     {
       "key": "developpe-incline-halteres",
       "name": "Développé incliné haltères",
       "primaryMuscle": "pectoraux",
       "secondaryMuscles": ["epaules", "triceps"],
-      "type": "poids_libre"
+      "type": "poids_libre",
+      "equipment": "halteres"
     },
     {
       "key": "ecarte-halteres",
       "name": "Écarté haltères",
       "primaryMuscle": "pectoraux",
       "secondaryMuscles": ["epaules"],
-      "type": "poids_libre"
+      "type": "poids_libre",
+      "equipment": "halteres"
     },
     {
       "key": "pompes",
       "name": "Pompes",
       "primaryMuscle": "pectoraux",
       "secondaryMuscles": ["triceps", "epaules", "abdos"],
-      "type": "poids_du_corps"
+      "type": "poids_du_corps",
+      "equipment": "poids_du_corps"
     },
     {
       "key": "dips",
       "name": "Dips",
       "primaryMuscle": "pectoraux",
       "secondaryMuscles": ["triceps", "epaules"],
-      "type": "leste"
+      "type": "leste",
+      "equipment": "poids_du_corps"
     },
     {
       "key": "tractions",
       "name": "Tractions",
       "primaryMuscle": "dos",
       "secondaryMuscles": ["biceps"],
-      "type": "leste"
+      "type": "leste",
+      "equipment": "poids_du_corps"
     },
     {
       "key": "tractions-assistees",
       "name": "Tractions assistées",
       "primaryMuscle": "dos",
       "secondaryMuscles": ["biceps"],
-      "type": "deleste"
+      "type": "deleste",
+      "equipment": "machine"
     },
     {
       "key": "rowing-barre",
       "name": "Rowing barre",
       "primaryMuscle": "dos",
       "secondaryMuscles": ["biceps", "epaules"],
-      "type": "poids_libre"
+      "type": "poids_libre",
+      "equipment": "barre"
     },
     {
       "key": "rowing-haltere",
       "name": "Rowing haltère",
       "primaryMuscle": "dos",
       "secondaryMuscles": ["biceps", "epaules"],
-      "type": "poids_libre"
+      "type": "poids_libre",
+      "equipment": "halteres"
     },
     {
       "key": "tirage-vertical",
       "name": "Tirage vertical",
       "primaryMuscle": "dos",
       "secondaryMuscles": ["biceps"],
-      "type": "poids_libre"
+      "type": "poids_libre",
+      "equipment": "poulie"
     },
     {
       "key": "souleve-de-terre",
       "name": "Soulevé de terre",
       "primaryMuscle": "dos",
       "secondaryMuscles": ["fessiers", "ischios", "quadriceps"],
-      "type": "poids_libre"
+      "type": "poids_libre",
+      "equipment": "barre"
     },
     {
       "key": "developpe-militaire",
       "name": "Développé militaire",
       "primaryMuscle": "epaules",
       "secondaryMuscles": ["triceps"],
-      "type": "poids_libre"
+      "type": "poids_libre",
+      "equipment": "barre"
     },
     {
       "key": "developpe-halteres-assis",
       "name": "Développé haltères assis",
       "primaryMuscle": "epaules",
       "secondaryMuscles": ["triceps"],
-      "type": "poids_libre"
+      "type": "poids_libre",
+      "equipment": "halteres"
     },
     {
       "key": "elevations-laterales",
       "name": "Élévations latérales",
       "primaryMuscle": "epaules",
       "secondaryMuscles": [],
-      "type": "poids_libre"
+      "type": "poids_libre",
+      "equipment": "halteres"
     },
     {
       "key": "oiseau-halteres",
       "name": "Oiseau haltères",
       "primaryMuscle": "epaules",
       "secondaryMuscles": ["dos"],
-      "type": "poids_libre"
+      "type": "poids_libre",
+      "equipment": "halteres"
     },
     {
       "key": "face-pull",
       "name": "Face pull",
       "primaryMuscle": "epaules",
       "secondaryMuscles": ["dos"],
-      "type": "poids_libre"
+      "type": "poids_libre",
+      "equipment": "poulie"
     },
     {
       "key": "curl-barre",
       "name": "Curl barre",
       "primaryMuscle": "biceps",
       "secondaryMuscles": [],
-      "type": "poids_libre"
+      "type": "poids_libre",
+      "equipment": "barre"
     },
     {
       "key": "curl-halteres",
       "name": "Curl haltères",
       "primaryMuscle": "biceps",
       "secondaryMuscles": [],
-      "type": "poids_libre"
+      "type": "poids_libre",
+      "equipment": "halteres"
     },
     {
       "key": "curl-marteau",
       "name": "Curl marteau",
       "primaryMuscle": "biceps",
       "secondaryMuscles": [],
-      "type": "poids_libre"
+      "type": "poids_libre",
+      "equipment": "halteres"
     },
     {
       "key": "barre-au-front",
       "name": "Barre au front",
       "primaryMuscle": "triceps",
       "secondaryMuscles": [],
-      "type": "poids_libre"
+      "type": "poids_libre",
+      "equipment": "barre"
     },
     {
       "key": "extension-triceps-poulie",
       "name": "Extension triceps poulie",
       "primaryMuscle": "triceps",
       "secondaryMuscles": [],
-      "type": "poids_libre"
+      "type": "poids_libre",
+      "equipment": "poulie"
     },
     {
       "key": "developpe-couche-prise-serree",
       "name": "Développé couché prise serrée",
       "primaryMuscle": "triceps",
       "secondaryMuscles": ["pectoraux", "epaules"],
-      "type": "poids_libre"
+      "type": "poids_libre",
+      "equipment": "barre"
     },
     {
       "key": "dips-assistes",
       "name": "Dips assistés",
       "primaryMuscle": "triceps",
       "secondaryMuscles": ["pectoraux", "epaules"],
-      "type": "deleste"
+      "type": "deleste",
+      "equipment": "machine"
     },
     {
       "key": "squat",
       "name": "Squat",
       "primaryMuscle": "quadriceps",
       "secondaryMuscles": ["fessiers", "ischios"],
-      "type": "poids_libre"
+      "type": "poids_libre",
+      "equipment": "barre"
     },
     {
       "key": "front-squat",
       "name": "Front squat",
       "primaryMuscle": "quadriceps",
       "secondaryMuscles": ["fessiers", "abdos"],
-      "type": "poids_libre"
+      "type": "poids_libre",
+      "equipment": "barre"
     },
     {
       "key": "presse-a-cuisses",
       "name": "Presse à cuisses",
       "primaryMuscle": "quadriceps",
       "secondaryMuscles": ["fessiers", "ischios"],
-      "type": "poids_libre"
+      "type": "poids_libre",
+      "equipment": "machine"
     },
     {
       "key": "leg-extension",
       "name": "Leg extension",
       "primaryMuscle": "quadriceps",
       "secondaryMuscles": [],
-      "type": "poids_libre"
+      "type": "poids_libre",
+      "equipment": "machine"
     },
     {
       "key": "souleve-de-terre-roumain",
       "name": "Soulevé de terre roumain",
       "primaryMuscle": "ischios",
       "secondaryMuscles": ["fessiers", "dos"],
-      "type": "poids_libre"
+      "type": "poids_libre",
+      "equipment": "barre"
     },
     {
       "key": "leg-curl",
       "name": "Leg curl",
       "primaryMuscle": "ischios",
       "secondaryMuscles": [],
-      "type": "poids_libre"
+      "type": "poids_libre",
+      "equipment": "machine"
     },
     {
       "key": "nordic-curl",
       "name": "Nordic curl",
       "primaryMuscle": "ischios",
       "secondaryMuscles": ["fessiers"],
-      "type": "poids_du_corps"
+      "type": "poids_du_corps",
+      "equipment": "poids_du_corps"
     },
     {
       "key": "hip-thrust",
       "name": "Hip thrust",
       "primaryMuscle": "fessiers",
       "secondaryMuscles": ["ischios"],
-      "type": "poids_libre"
+      "type": "poids_libre",
+      "equipment": "barre"
     },
     {
       "key": "squat-bulgare",
       "name": "Squat bulgare",
       "primaryMuscle": "fessiers",
       "secondaryMuscles": ["quadriceps", "ischios"],
-      "type": "poids_libre"
+      "type": "poids_libre",
+      "equipment": "halteres"
     },
     {
       "key": "mollets-debout",
       "name": "Mollets debout",
       "primaryMuscle": "mollets",
       "secondaryMuscles": [],
-      "type": "poids_libre"
+      "type": "poids_libre",
+      "equipment": "machine"
     },
     {
       "key": "crunch",
       "name": "Crunch",
       "primaryMuscle": "abdos",
       "secondaryMuscles": [],
-      "type": "poids_du_corps"
+      "type": "poids_du_corps",
+      "equipment": "poids_du_corps"
     },
     {
       "key": "releve-de-jambes-suspendu",
       "name": "Relevé de jambes suspendu",
       "primaryMuscle": "abdos",
       "secondaryMuscles": [],
-      "type": "poids_du_corps"
+      "type": "poids_du_corps",
+      "equipment": "poids_du_corps"
     }
   ]
 }

@@ -57,6 +57,7 @@ export function buildExportFile(data: StoredData, exportedAt: string): ExchangeF
       primaryMuscle: movement.primaryMuscle,
       secondaryMuscles: movement.secondaryMuscles,
       type: movement.type,
+      equipment: movement.equipment,
       setupNotes: movement.setupNotes,
       notes: movement.notes,
       archived: movement.archived,

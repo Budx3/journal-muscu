@@ -1,13 +1,14 @@
 import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { MOVEMENT_TYPES, MUSCLES } from '../../data/schemas';
+import { EQUIPMENTS, MOVEMENT_TYPES, MUSCLES } from '../../data/schemas';
 import { Button } from '../../ui/Button';
 import { Chip } from '../../ui/Chip';
 import { TextArea } from '../../ui/TextArea';
 import { TextField } from '../../ui/TextField';
-import { MOVEMENT_TYPE_LABELS, MUSCLE_LABELS } from './labels';
+import { EQUIPMENT_LABELS, MOVEMENT_TYPE_LABELS, MUSCLE_LABELS } from './labels';
 import { PhotoField } from './PhotoField';
 import {
   choosePrimary,
+  equipmentForDraft,
   toggleSecondary,
   toMovementInput,
   type MovementDraft,
@@ -41,6 +42,7 @@ export function MovementForm({ initialDraft, onSave }: MovementFormProps) {
   // Bloque un second appui avant que l'écran ait été redessiné.
   const busy = useRef(false);
   const input = toMovementInput(draft);
+  const equipment = equipmentForDraft(draft);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -102,6 +104,17 @@ export function MovementForm({ initialDraft, onSave }: MovementFormProps) {
           />
         ))}
       </Choices>
+      <Choices title="Matériel">
+        {EQUIPMENTS.map((code) => (
+          <Chip
+            key={code}
+            label={EQUIPMENT_LABELS[code]}
+            selected={code === equipment}
+            // Un choix manuel arrête le pré-remplissage depuis le nom.
+            onToggle={() => setDraft({ ...draft, equipment: code })}
+          />
+        ))}
+      </Choices>
       <TextArea
         label="Notes réglage"
         value={draft.setupNotes}
@@ -122,7 +135,9 @@ export function MovementForm({ initialDraft, onSave }: MovementFormProps) {
       <Button type="submit" fullWidth disabled={!input || saving || photoBusy}>
         Enregistrer le mouvement
       </Button>
-      {!input && <p className="text-sm text-ink-muted">Nom, muscle principal et type requis</p>}
+      {!input && (
+        <p className="text-sm text-ink-muted">Nom, muscle principal, type et matériel requis</p>
+      )}
     </form>
   );
 }

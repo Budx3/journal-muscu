@@ -1,4 +1,6 @@
 import type { Transaction } from 'dexie';
+import { equipmentOf } from '../lib/equipment';
+import type { MovementType } from './schemas';
 
 /**
  * Versions successives de la base (US05).
@@ -35,5 +37,17 @@ export const MIGRATIONS: readonly Migration[] = [
       // Une seule ligne, d'identifiant « app ».
       settings: 'id',
     },
+  },
+  {
+    // US45 : matériel du mouvement, déduit du nom. Aucun index ; les autres tables ne changent pas.
+    version: 2,
+    stores: {},
+    upgrade: (tx) =>
+      tx
+        .table('movements')
+        .toCollection()
+        .modify((movement: { name: string; type: MovementType; equipment?: string }) => {
+          movement.equipment ??= equipmentOf(movement.name, movement.type);
+        }),
   },
 ];

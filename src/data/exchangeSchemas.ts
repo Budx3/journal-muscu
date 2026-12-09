@@ -8,6 +8,7 @@
 import { z } from 'zod';
 import {
   checkSecondaryMuscles,
+  equipmentSchema,
   isoDateTimeSchema,
   kgSchema,
   movementKeySchema,
@@ -28,6 +29,11 @@ export const exchangeMovementSchema = z
     primaryMuscle: muscleSchema,
     secondaryMuscles: z.array(muscleSchema),
     type: movementTypeSchema,
+    /**
+     * Matériel (US45). Facultatif : un fichier produit avec l'ancien prompt reste accepté, le
+     * matériel est alors déduit du nom (equipmentOf). Un code inconnu fait refuser le fichier.
+     */
+    equipment: equipmentSchema.optional(),
     setupNotes: z.string().optional(),
     notes: z.string().optional(),
     archived: z.boolean().optional(),
