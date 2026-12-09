@@ -27,6 +27,7 @@ import {
   type Workout,
   type WorkoutRecord,
 } from '../../data/schemas';
+import { equipmentOf } from '../../lib/equipment';
 import { newId, nowIso } from '../../lib/ids';
 
 export type Checked<T> = { ok: true; value: T } | { ok: false; errors: string[] };
@@ -134,13 +135,20 @@ export interface ExistingData {
 type MovementChanges = Partial<
   Pick<
     Movement,
-    'name' | 'primaryMuscle' | 'secondaryMuscles' | 'type' | 'setupNotes' | 'notes' | 'archived'
+    | 'name'
+    | 'primaryMuscle'
+    | 'secondaryMuscles'
+    | 'type'
+    | 'equipment'
+    | 'setupNotes'
+    | 'notes'
+    | 'archived'
   >
 >;
 
 /**
  * Différences entre un mouvement en base et sa version du fichier. Un champ facultatif absent du
- * fichier (notes, archivage) n'est pas une différence : il garde sa valeur en base.
+ * fichier (matériel, notes, archivage) n'est pas une différence : il garde sa valeur en base.
  */
 export function movementChanges(stored: Movement, source: ExchangeMovement): MovementChanges {
   const changes: MovementChanges = {};
@@ -150,6 +158,9 @@ export function movementChanges(stored: Movement, source: ExchangeMovement): Mov
     changes.secondaryMuscles = source.secondaryMuscles;
   }
   if (source.type !== stored.type) changes.type = source.type;
+  if (source.equipment !== undefined && source.equipment !== stored.equipment) {
+    changes.equipment = source.equipment;
+  }
   if (source.setupNotes !== undefined && source.setupNotes !== stored.setupNotes) {
     changes.setupNotes = source.setupNotes;
   }
@@ -380,6 +391,8 @@ export function buildRecords(
       primaryMuscle: source.primaryMuscle,
       secondaryMuscles: source.secondaryMuscles,
       type: source.type,
+      // Fichier produit avec l'ancien prompt : matériel déduit du nom (US45).
+      equipment: source.equipment ?? equipmentOf(source.name, source.type),
       setupNotes: source.setupNotes ?? '',
       notes: source.notes ?? '',
       archived: source.archived ?? false,

@@ -14,6 +14,7 @@ const row = movementFixture({
   primaryMuscle: 'dos',
   secondaryMuscles: ['biceps'],
   type: 'poids_libre',
+  equipment: 'barre',
 });
 const pullUp = movementFixture({
   name: 'Traction',
@@ -21,6 +22,7 @@ const pullUp = movementFixture({
   primaryMuscle: 'dos',
   secondaryMuscles: ['biceps'],
   type: 'poids_du_corps',
+  equipment: 'poids_du_corps',
 });
 const archived = movementFixture({
   name: 'Pull-over',
@@ -79,19 +81,20 @@ beforeEach(async () => {
 });
 
 describe('ExercisePicker (US20)', () => {
-  it('« dos » et le filtre Poids libre : seuls les mouvements de dos en poids libre', async () => {
+  it('« dos » et le filtre Barre : seuls les mouvements de dos à la barre', async () => {
     const user = await openPicker();
     await user.type(within(dialog()).getByRole('searchbox'), 'dos');
-    await user.click(chip('Type', 'Poids libre'));
+    await user.click(chip('Matériel', 'Barre'));
     expect(proposed()).toEqual(['Rowing barre']);
     expect(within(dialog()).getByText('1 mouvement')).toBeInTheDocument();
   });
 
-  it('les filtres Muscle et Type se combinent', async () => {
+  it('les filtres Muscle et Matériel se combinent ; plus de filtre Type (US45)', async () => {
     const user = await openPicker();
+    expect(within(dialog()).queryByRole('group', { name: 'Type' })).not.toBeInTheDocument();
     await user.click(chip('Muscle', 'Dos'));
     expect(proposed()).toEqual(['Rowing barre', 'Traction']);
-    await user.click(chip('Type', 'Poids du corps'));
+    await user.click(chip('Matériel', 'Poids du corps'));
     expect(proposed()).toEqual(['Traction']);
     await user.click(chip('Muscle', 'Pectoraux'));
     expect(within(dialog()).getByText(/Aucun mouvement ne correspond/)).toBeInTheDocument();
@@ -186,5 +189,138 @@ describe('ExercisePicker (US20)', () => {
     expect(within(dialog()).getByRole('searchbox')).toHaveValue('');
     expect(doneButton()).toHaveTextContent('Fermer');
     expect(screen.getByRole('button', { name: 'Enlever Traction' })).toBeInTheDocument();
+  });
+});
+
+describe('ExercisePicker : matériel et pictogrammes (US45)', () => {
+  const dumbbellPress = movementFixture({
+    name: 'Développé couché haltères',
+    key: 'developpe-couche-halteres',
+    equipment: 'halteres',
+  });
+  const curl = movementFixture({
+    name: 'Curl haltères',
+    key: 'curl-halteres',
+    primaryMuscle: 'biceps',
+    secondaryMuscles: [],
+    equipment: 'halteres',
+  });
+  // « Poulie » n'est pas dans le nom : la recherche le trouve par son matériel.
+  const fly = movementFixture({
+    name: 'Écarté vis-à-vis',
+    key: 'ecarte-vis-a-vis',
+    secondaryMuscles: [],
+    equipment: 'poulie',
+  });
+  const weightedDips = movementFixture({
+    name: 'Dips',
+    key: 'dips',
+    type: 'leste',
+    equipment: 'poids_du_corps',
+  });
+  const withPhoto = movementFixture({
+    name: 'Pec deck',
+    key: 'pec-deck',
+    equipment: 'machine',
+    image: new Blob(['webp'], { type: 'image/webp' }),
+  });
+
+  beforeEach(async () => {
+    await db.movements.bulkAdd([dumbbellPress, curl, fly, weightedDips, withPhoto]);
+  });
+
+  const rowOf = (name: string) =>
+    screen.getByRole('button', { name: `Ajouter ${name}` }).closest('li') as HTMLElement;
+
+  it('sans photo : pictogramme du matériel, dans la couleur du muscle principal', async () => {
+    await openPicker();
+    const pictogram = rowOf('Développé couché haltères').querySelector('[data-pictogram]');
+    expect(pictogram).toHaveAttribute('data-pictogram', 'halteres');
+    expect(pictogram).toHaveAttribute('data-muscle', 'pectoraux');
+    expect(pictogram).toHaveClass('text-muscle-pectoraux', 'bg-muscle-pectoraux/20');
+    expect(pictogram).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('le matériel modifié change le pictogramme dans le sélecteur ouvert', async () => {
+    await openPicker();
+    await updateMovement(dumbbellPress.id, { equipment: 'machine' });
+    await waitFor(() =>
+      expect(rowOf('Développé couché haltères').querySelector('[data-pictogram]')).toHaveAttribute(
+        'data-pictogram',
+        'machine',
+      ),
+    );
+    expect(rowOf('Développé couché haltères')).toHaveTextContent('Pectoraux · Machine');
+  });
+
+  it('avec photo : la photo, pas le pictogramme', async () => {
+    await openPicker();
+    const row = rowOf('Pec deck');
+    expect(row.querySelector('img')).toBeInTheDocument();
+    expect(row.querySelector('[data-pictogram]')).not.toBeInTheDocument();
+  });
+
+  it('sous le nom : « Muscle · Matériel », et le type seulement s’il est lesté ou délesté', async () => {
+    await openPicker();
+    expect(rowOf('Développé couché haltères')).toHaveTextContent('Pectoraux · Haltères');
+    expect(rowOf('Dips')).toHaveTextContent('Pectoraux · Poids du corps · Lesté');
+    expect(rowOf('Traction')).not.toHaveTextContent('Poids libre');
+  });
+
+  it('nom complet sur deux lignes au plus, jamais coupé en une seule', async () => {
+    await openPicker();
+    const name = within(rowOf('Développé couché haltères')).getByText('Développé couché haltères');
+    expect(name).toHaveClass('line-clamp-2');
+    expect(name).not.toHaveClass('truncate');
+  });
+
+  it('Matériel Haltères + Muscle Pectoraux : seuls les pectoraux aux haltères ; « Tous » les remontre', async () => {
+    const user = await openPicker();
+    const all = proposed();
+    await user.click(chip('Matériel', 'Haltères'));
+    await user.click(chip('Muscle', 'Pectoraux'));
+    expect(proposed()).toEqual(['Développé couché haltères']);
+    await user.click(chip('Matériel', 'Tous'));
+    await user.click(chip('Muscle', 'Tous'));
+    expect(proposed()).toEqual(all);
+  });
+
+  it('le filtre Matériel propose « Tous » puis les 7 matériels', async () => {
+    await openPicker();
+    const group = within(dialog()).getByRole('group', { name: 'Matériel' });
+    expect(
+      within(group)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual([
+      'Tous',
+      'Barre',
+      'Haltères',
+      'Kettlebell',
+      'Poulie',
+      'Machine',
+      'Poids du corps',
+      'Autre',
+    ]);
+  });
+
+  it('la recherche trouve aussi le libellé du matériel', async () => {
+    const user = await openPicker();
+    await user.type(within(dialog()).getByRole('searchbox'), 'poulie');
+    expect(proposed()).toEqual(['Écarté vis-à-vis']);
+  });
+
+  it('boutons plus étroits, mêmes noms accessibles et cible tactile de 44 px', async () => {
+    const user = await openPicker({ initial: [curl] });
+    const add = screen.getByRole('button', { name: 'Ajouter Développé couché haltères' });
+    const remove = screen.getByRole('button', { name: 'Enlever Curl haltères' });
+    for (const button of [add, remove]) {
+      expect(button).toHaveClass('min-h-11', 'min-w-21');
+      expect(button).not.toHaveClass('min-w-26');
+    }
+    await user.click(add);
+    expect(
+      screen.getByRole('button', { name: 'Enlever Développé couché haltères' }),
+    ).toBeInTheDocument();
   });
 });

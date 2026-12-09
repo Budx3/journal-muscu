@@ -46,6 +46,26 @@ describe('EditMovementPage (US12)', () => {
     expect(pressed('Muscle principal')).toEqual(['Pectoraux']);
     expect(pressed('Muscles secondaires')).toEqual(['Épaules', 'Triceps']);
     expect(pressed('Type')).toEqual(['Poids libre']);
+    expect(pressed('Matériel')).toEqual(['Barre']);
+  });
+
+  it('le matériel se change comme les autres champs (US45)', async () => {
+    const user = await openPage();
+    await user.click(
+      within(screen.getByRole('group', { name: 'Matériel' })).getByRole('button', {
+        name: 'Haltères',
+      }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Enregistrer le mouvement' }));
+    await screen.findByText('Mouvement mis à jour');
+    expect(await db.movements.get(bench.id)).toMatchObject({ equipment: 'halteres' });
+  });
+
+  it('renommer garde le matériel enregistré, sans nouvelle déduction (US45)', async () => {
+    await db.movements.update(bench.id, { equipment: 'machine' });
+    const user = await openPage();
+    await rename(user, 'Développé couché haltères');
+    expect(await db.movements.get(bench.id)).toMatchObject({ equipment: 'machine' });
   });
 
   it('renommer garde la clé, l’id et la date de création', async () => {

@@ -1,3 +1,4 @@
+import { equipmentOf } from '../lib/equipment';
 import { newId, nowIso } from '../lib/ids';
 import { slugifyMovementName, uniqueMovementKey } from '../lib/movementKey';
 import { db } from './db';
@@ -6,8 +7,9 @@ import type { Movement } from './schemas';
 
 /** Dépôt des mouvements (US05). Un mouvement n'est jamais supprimé : on l'archive (A1). */
 
+/** Sans matériel, il est déduit du nom (US45). */
 export type NewMovement = Pick<Movement, 'name' | 'primaryMuscle' | 'type'> &
-  Partial<Pick<Movement, 'secondaryMuscles' | 'image' | 'setupNotes' | 'notes'>>;
+  Partial<Pick<Movement, 'equipment' | 'secondaryMuscles' | 'image' | 'setupNotes' | 'notes'>>;
 
 /** Champs modifiables : ni l'id, ni la clé, ni les dates. */
 export type MovementChanges = Partial<Omit<Movement, 'id' | 'key' | 'createdAt' | 'updatedAt'>>;
@@ -36,6 +38,7 @@ export function createMovement(input: NewMovement): Promise<Movement> {
       primaryMuscle: input.primaryMuscle,
       secondaryMuscles: input.secondaryMuscles ?? [],
       type: input.type,
+      equipment: input.equipment ?? equipmentOf(input.name, input.type),
       ...(input.image ? { image: input.image } : {}),
       setupNotes: input.setupNotes ?? '',
       notes: input.notes ?? '',

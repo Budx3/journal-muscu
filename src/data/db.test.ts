@@ -13,11 +13,11 @@ function freshDb(): JournalDb {
 }
 
 describe('base locale au démarrage', () => {
-  it("crée les 4 tables en version 1 quand l'app démarre sur une base vide", async () => {
+  it("crée les 4 tables à la dernière version quand l'app démarre sur une base vide", async () => {
     const database = freshDb();
     expect(await openDatabase(database)).toBe(true);
 
-    expect(database.verno).toBe(1);
+    expect(database.verno).toBe(MIGRATIONS.length);
     expect(database.tables.map((table) => table.name).sort()).toEqual([
       'movements',
       'routines',
@@ -95,7 +95,10 @@ describe('base locale au démarrage', () => {
 
   it("refuse d'écrire si le téléphone a une base plus récente que le code (vieil onglet)", async () => {
     const name = `test-${newId()}`;
-    const newer = new JournalDb(name, [...MIGRATIONS, { version: 2, stores: {} }]);
+    const newer = new JournalDb(name, [
+      ...MIGRATIONS,
+      { version: MIGRATIONS.length + 1, stores: {} },
+    ]);
     await newer.open();
     newer.close();
 
@@ -119,7 +122,8 @@ describe('base locale au démarrage', () => {
     await earlier.open();
     earlier.close();
 
-    const current = new JournalDb(name);
+    // Code en version 1, celui qui a vu ce cas.
+    const current = new JournalDb(name, MIGRATIONS.slice(0, 1));
     expect(await openDatabase(current)).toBe(true);
     expect(current.backendDB().version).toBe(11);
     expect(current.connectionStatus).toBe('ouverte');
@@ -132,8 +136,11 @@ describe('base locale au démarrage', () => {
     const current = new JournalDb(name);
     await openDatabase(current);
 
-    // Un autre onglet ouvre la même base avec une version 2.
-    const newer = new JournalDb(name, [...MIGRATIONS, { version: 2, stores: {} }]);
+    // Un autre onglet ouvre la même base avec une version plus récente.
+    const newer = new JournalDb(name, [
+      ...MIGRATIONS,
+      { version: MIGRATIONS.length + 1, stores: {} },
+    ]);
     await newer.open();
 
     expect(current.connectionStatus).toBe('perimee');

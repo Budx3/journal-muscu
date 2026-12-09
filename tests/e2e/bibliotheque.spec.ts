@@ -126,6 +126,8 @@ test.describe('Créer un mouvement (US11)', () => {
     await chip('Muscle principal', 'Dos').tap();
     await chip('Muscles secondaires', 'Biceps').tap();
     await chip('Type', 'Poids libre').tap();
+    // « Tirage » : matériel pré-rempli à Poulie (US45).
+    await expect(chip('Matériel', 'Poulie')).toHaveAttribute('aria-pressed', 'true');
     await save.tap();
 
     await expect(page.getByText('Mouvement « Tirage maison » créé')).toBeVisible();

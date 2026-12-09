@@ -12,7 +12,7 @@ import { Card } from '../../ui/Card';
 import { EmptyState } from '../../ui/EmptyState';
 import { useToast } from '../../ui/toast';
 import { bestSet, listRealizations, type Realization } from './history';
-import { MOVEMENT_TYPE_LABELS, MUSCLE_LABELS } from './labels';
+import { EQUIPMENT_LABELS, MOVEMENT_TYPE_LABELS, MUSCLE_LABELS } from './labels';
 import { MovementImage } from './MovementImage';
 
 const SHOWN_REALIZATIONS = 5;
@@ -127,7 +127,7 @@ export function MovementPage({ id }: { id: string }) {
       <h2 className="text-2xl font-semibold break-words">{movement.name}</h2>
       <p className="text-ink-muted">
         Principal : {MUSCLE_LABELS[movement.primaryMuscle]} · Secondaires : {secondary || 'aucun'} ·{' '}
-        {MOVEMENT_TYPE_LABELS[movement.type]}
+        {MOVEMENT_TYPE_LABELS[movement.type]} · Matériel : {EQUIPMENT_LABELS[movement.equipment]}
       </p>
       {movement.archived && (
         <p className="text-sm font-semibold text-warning">

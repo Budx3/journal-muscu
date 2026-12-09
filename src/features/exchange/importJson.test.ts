@@ -579,3 +579,79 @@ describe('Revue à froid : vraie erreur de la base pendant l’écriture', () =>
     expect(describeImportError(new ImportRejectedError(['a : b']))).toEqual(['a : b']);
   });
 });
+
+describe('Matériel des mouvements (US45)', () => {
+  it('export JSON puis import dans une base vide : même matériel, même non déductible du nom', async () => {
+    const pecDeck = movementFixture({ key: 'pec-deck', name: 'Pec deck', equipment: 'machine' });
+    const pullUps = movementFixture({
+      key: 'tractions-assistees',
+      name: 'Tractions assistées',
+      primaryMuscle: 'dos',
+      secondaryMuscles: [],
+      type: 'deleste',
+      equipment: 'machine',
+    });
+    await db.movements.bulkAdd([pecDeck, pullUps]);
+    const exported = buildExportFile(await readStoredData(), '2026-12-04T10:00:00.000Z');
+    expect(exported.movements.map((movement) => movement.equipment)).toEqual([
+      'barre',
+      'machine',
+      'machine',
+    ]);
+
+    await clearDatabase();
+    const preview = await planFor(exported);
+    await applyImport(preview.file);
+
+    const equipments = Object.fromEntries(
+      (await db.movements.toArray()).map((movement) => [movement.key, movement.equipment]),
+    );
+    expect(equipments).toEqual({
+      'developpe-couche': 'barre',
+      'pec-deck': 'machine',
+      'tractions-assistees': 'machine',
+    });
+  });
+
+  it('fichier sans equipment (ancien prompt) : accepté, matériel déduit du nom', async () => {
+    const file = fileFixture();
+    expect(file.movements[0]).not.toHaveProperty('equipment');
+    await applyImport((await planFor(file)).file);
+    expect(
+      await db.movements.where('key').equals('developpe-incline-halteres').first(),
+    ).toMatchObject({ equipment: 'halteres' });
+  });
+
+  it('equipment inconnu : tout le fichier est refusé, avec le chemin du champ', () => {
+    const file = fileFixture();
+    const raw = { ...file, movements: [{ ...file.movements[0], equipment: 'elastique' }] };
+    const result = parseImportText(text(raw));
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.errors).toHaveLength(1);
+    expect(result.errors[0]).toMatch(/^movements\[0\]\.equipment : /);
+  });
+
+  it('restauration : un autre matériel met à jour, un matériel absent garde celui de la base', async () => {
+    const withEquipment = {
+      key: 'developpe-couche',
+      name: bench.name,
+      primaryMuscle: bench.primaryMuscle,
+      secondaryMuscles: bench.secondaryMuscles,
+      type: bench.type,
+      equipment: 'machine' as const,
+    };
+    expect(
+      (await planFor(fileFixture({ movements: [withEquipment], routines: [] }))).plan,
+    ).toMatchObject({ changedMovements: [{ changes: { equipment: 'machine' } }] });
+
+    const withoutEquipment: Omit<typeof withEquipment, 'equipment'> & { equipment?: 'machine' } = {
+      ...withEquipment,
+    };
+    delete withoutEquipment.equipment;
+    expect(
+      (await planFor(fileFixture({ movements: [withoutEquipment], routines: [] }))).plan
+        .changedMovements,
+    ).toEqual([]);
+  });
+});

@@ -45,8 +45,9 @@ test("crée la base locale et ses 4 tables au démarrage de l'app (US05)", async
     DB_NAME,
   );
 
-  // Dexie enregistre sa version 1 sous le numéro 10 dans IndexedDB.
-  expect(schema.version).toBe(10);
+  // Dexie enregistre sa version N sous le numéro N × 10 dans IndexedDB : 20 depuis la version 2
+  // (matériel des mouvements, US45).
+  expect(schema.version).toBe(20);
   expect(Object.keys(schema.stores).sort()).toEqual([
     'movements',
     'routines',

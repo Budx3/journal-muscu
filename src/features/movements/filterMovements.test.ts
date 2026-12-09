@@ -61,29 +61,48 @@ describe('filterMovements', () => {
     expect(filterMovements(all, 'curl', 'dos')).toEqual([]);
   });
 
-  describe('filtre par type (US20)', () => {
+  describe('filtre par matériel (US45, à la place du type)', () => {
     const row = movementFixture({
       name: 'Rowing barre',
       primaryMuscle: 'dos',
       secondaryMuscles: ['biceps'],
-      type: 'poids_libre',
+      equipment: 'barre',
     });
     const pullUp = movementFixture({
       name: 'Traction',
       primaryMuscle: 'dos',
       secondaryMuscles: ['biceps'],
       type: 'poids_du_corps',
+      equipment: 'poids_du_corps',
     });
-    const library = [...all, row, pullUp];
+    const dumbbellPress = movementFixture({ name: 'Développé haltères', equipment: 'halteres' });
+    const pulldown = movementFixture({
+      name: 'Tirage vertical',
+      primaryMuscle: 'dos',
+      secondaryMuscles: [],
+      equipment: 'poulie',
+    });
+    const library = [...all, row, pullUp, dumbbellPress, pulldown];
 
-    it('« dos » et Poids libre : seuls les mouvements de dos en poids libre', () => {
-      expect(filterMovements(library, 'dos', 'tous', 'poids_libre')).toEqual([row]);
+    it('« dos » et Barre : seuls les mouvements de dos à la barre', () => {
+      expect(filterMovements(library, 'dos', 'tous', 'barre')).toEqual([row]);
     });
 
-    it('type, groupe et recherche se combinent', () => {
+    it('matériel, groupe et recherche se combinent', () => {
+      expect(filterMovements(library, '', 'pectoraux', 'halteres')).toEqual([dumbbellPress]);
       expect(filterMovements(library, '', 'dos', 'poids_du_corps')).toEqual([pullUp]);
-      expect(filterMovements(library, 'traction', 'dos', 'poids_libre')).toEqual([]);
+      expect(filterMovements(library, 'traction', 'dos', 'barre')).toEqual([]);
       expect(filterMovements(library, '', 'tous', 'tous')).toEqual(library);
+    });
+
+    it('le type ne filtre plus : un mouvement lesté reste dans son matériel', () => {
+      const dips = movementFixture({ name: 'Dips', type: 'leste', equipment: 'poids_du_corps' });
+      expect(filterMovements([dips], '', 'tous', 'poids_du_corps')).toEqual([dips]);
+    });
+
+    it('la recherche trouve le libellé du matériel, sans accents', () => {
+      expect(filterMovements(library, 'poulie', 'tous')).toEqual([pulldown]);
+      expect(filterMovements(library, 'HALTERES', 'tous')).toEqual([dumbbellPress]);
     });
   });
 });

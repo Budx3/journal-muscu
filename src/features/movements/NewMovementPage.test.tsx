@@ -26,11 +26,13 @@ describe('NewMovementPage (US11)', () => {
     await user.click(chip('Muscle principal', 'Pectoraux'));
     await user.click(chip('Type', 'Poids libre'));
     expect(saveButton()).toBeDisabled();
-    expect(screen.getByText('Nom, muscle principal et type requis')).toBeInTheDocument();
+    expect(screen.getByText('Nom, muscle principal, type et matériel requis')).toBeInTheDocument();
 
     await user.type(screen.getByRole('textbox', { name: 'Nom' }), 'Écarté');
     expect(saveButton()).toBeEnabled();
-    expect(screen.queryByText('Nom, muscle principal et type requis')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('Nom, muscle principal, type et matériel requis'),
+    ).not.toBeInTheDocument();
   });
 
   it('le muscle principal n’est plus proposé en secondaire', async () => {
@@ -65,5 +67,28 @@ describe('NewMovementPage (US11)', () => {
       notes: '',
       archived: false,
     });
+  });
+
+  it('« Écarté poulie vis-à-vis » : matériel pré-rempli à Poulie, changé en Machine (US45)', async () => {
+    const user = openPage();
+    const pressedEquipment = () =>
+      within(screen.getByRole('group', { name: 'Matériel' }))
+        .queryAllByRole('button', { pressed: true })
+        .map((button) => button.textContent);
+    expect(pressedEquipment()).toEqual([]);
+
+    await user.type(screen.getByRole('textbox', { name: 'Nom' }), 'Écarté poulie vis-à-vis');
+    await user.click(chip('Muscle principal', 'Pectoraux'));
+    await user.click(chip('Type', 'Poids libre'));
+    expect(pressedEquipment()).toEqual(['Poulie']);
+
+    await user.click(chip('Matériel', 'Machine'));
+    expect(pressedEquipment()).toEqual(['Machine']);
+    await user.click(saveButton());
+
+    expect(
+      await screen.findByText('Mouvement « Écarté poulie vis-à-vis » créé'),
+    ).toBeInTheDocument();
+    expect(await db.movements.toCollection().first()).toMatchObject({ equipment: 'machine' });
   });
 });

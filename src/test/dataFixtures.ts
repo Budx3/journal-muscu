@@ -15,6 +15,7 @@ export function movementFixture(overrides: Partial<Movement> = {}): Movement {
     primaryMuscle: 'pectoraux',
     secondaryMuscles: ['triceps', 'epaules'],
     type: 'poids_libre',
+    equipment: 'barre',
     setupNotes: '',
     notes: '',
     archived: false,

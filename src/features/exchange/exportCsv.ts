@@ -1,7 +1,7 @@
 /** Export de l'historique en CSV pour un tableur français (US38). Une ligne par série validée. */
 import type { Movement, Workout } from '../../data/schemas';
 import { localDay } from '../../lib/localDay';
-import { MOVEMENT_TYPE_LABELS, MUSCLE_LABELS } from '../movements/labels';
+import { EQUIPMENT_LABELS, MOVEMENT_TYPE_LABELS, MUSCLE_LABELS } from '../movements/labels';
 import { deliverFile, type Delivery } from './deliverFile';
 import { readStoredData } from './exportJson';
 
@@ -11,6 +11,7 @@ export const CSV_COLUMNS = [
   'mouvement',
   'muscle_principal',
   'type',
+  'materiel',
   'serie',
   'charge_kg',
   'reps',
@@ -53,6 +54,7 @@ export function buildCsv(workouts: readonly Workout[], movements: readonly Movem
             movement.name,
             MUSCLE_LABELS[movement.primaryMuscle],
             MOVEMENT_TYPE_LABELS[movement.type],
+            EQUIPMENT_LABELS[movement.equipment],
             String(index + 1),
             number(set.load),
             number(set.reps),

@@ -31,6 +31,21 @@ export type Muscle = (typeof MUSCLES)[number];
 export const MOVEMENT_TYPES = ['poids_libre', 'poids_du_corps', 'leste', 'deleste'] as const;
 export type MovementType = (typeof MOVEMENT_TYPES)[number];
 
+/**
+ * Matériel (US45) : l'outil du mouvement (barre, haltères, poulie…). Indépendant de `type`, qui
+ * décrit la charge : Dips lestés = type lesté + matériel poids du corps.
+ */
+export const EQUIPMENTS = [
+  'barre',
+  'halteres',
+  'kettlebell',
+  'poulie',
+  'machine',
+  'poids_du_corps',
+  'autre',
+] as const;
+export type Equipment = (typeof EQUIPMENTS)[number];
+
 export const WORKOUT_STATUSES = ['en_cours', 'termine'] as const;
 export type WorkoutStatus = (typeof WORKOUT_STATUSES)[number];
 
@@ -51,6 +66,7 @@ export const movementKeySchema = z
 export const nameSchema = z.string().trim().min(1, 'Le nom est obligatoire');
 export const muscleSchema = z.enum(MUSCLES);
 export const movementTypeSchema = z.enum(MOVEMENT_TYPES);
+export const equipmentSchema = z.enum(EQUIPMENTS);
 export const workoutStatusSchema = z.enum(WORKOUT_STATUSES);
 
 /** Charge ou poids en kg : décimal ≥ 0 (lest et assistance sont saisis en positif, B2). */
@@ -95,6 +111,8 @@ export const movementSchema = z
     primaryMuscle: muscleSchema,
     secondaryMuscles: z.array(muscleSchema),
     type: movementTypeSchema,
+    /** Matériel (US45), ajouté en version 2 de la base. */
+    equipment: equipmentSchema,
     /** Photo compressée (US14). Jamais exportée. */
     image: z.instanceof(Blob).optional(),
     setupNotes: z.string(),

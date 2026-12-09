@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { EXCHANGE_VERSION } from '../../data/exchangeSchemas';
-import { MOVEMENT_TYPES, MUSCLES } from '../../data/schemas';
+import { EQUIPMENTS, MOVEMENT_TYPES, MUSCLES } from '../../data/schemas';
 import { ToastProvider } from '../../ui/ToastProvider';
 import { FORMAT_PROMPT } from './formatPrompt';
 import { libraryFileSchema } from '../../data/exchangeSchemas';
@@ -53,6 +53,14 @@ describe('Prompt de format pour Claude (US41)', () => {
     expect(listedCodes('Codes de types')).toEqual([...MOVEMENT_TYPES]);
     expect(MUSCLES).toHaveLength(10);
     expect(MOVEMENT_TYPES).toHaveLength(4);
+  });
+
+  it('décrit le champ equipment et liste les 7 codes de matériel du schéma Zod (US45)', () => {
+    expect(listedCodes('Codes de matériel')).toEqual([...EQUIPMENTS]);
+    expect(FORMAT_PROMPT).toContain('"type", "equipment" }');
+    expect(FORMAT_PROMPT).toContain('- "equipment" : un code de matériel.');
+    // L'exemple montre le champ.
+    expect(FORMAT_PROMPT).toContain('"equipment": "machine"');
   });
 
   it('son exemple est un fichier que l’import accepte', () => {
