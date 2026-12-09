@@ -98,3 +98,4 @@ Hors des 43 tickets et des 15 lots ci-dessus.
 | US | Titre | Feature | Pts | Niveau | Dépend de |
 | --- | --- | --- | --- | --- | --- |
 | [US44](US44-reordonner-entrainement.md) | Réordonner les exercices pendant l'entraînement | F3.2 | 3 | 2 | US17, US24, US25 |
+| [US45](US45-materiel-pictos.md) | Matériel des mouvements, pictogrammes et noms lisibles | F1.4 | 5 | 3 | US05, US09, US11, US12, US14, US20, US37, US40, US41, US43 |
