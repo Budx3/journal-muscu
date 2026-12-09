@@ -55,7 +55,8 @@ test.describe('Démarrer depuis une routine (US23)', () => {
     await page.getByRole('button', { name: 'Retour' }).tap();
     await page.getByRole('button', { name: 'Options de Push A' }).tap();
     await page.getByRole('button', { name: 'Éditer' }).tap();
-    await page.getByRole('button', { name: 'Retirer Dips' }).tap();
+    await page.getByRole('button', { name: 'Actions pour Dips' }).tap();
+    await page.getByRole('button', { name: 'Retirer de la routine' }).tap();
     await page.getByRole('button', { name: 'Enregistrer cette routine' }).tap();
     await expect(page.getByRole('article', { name: 'Push A' })).toContainText('2 exercices');
 

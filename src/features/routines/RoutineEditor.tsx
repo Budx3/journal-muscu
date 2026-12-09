@@ -1,14 +1,15 @@
 import { useRef, useState } from 'react';
 import { goBack, goBackFromModal } from '../../app/router/navigation';
 import { listMovements } from '../../data/movements';
+import type { Movement } from '../../data/schemas';
 import { createRoutine, deleteRoutine, updateRoutine } from '../../data/routines';
 import { useLiveQuery } from '../../data/useLiveQuery';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { ExercisePicker } from '../../ui/ExercisePicker';
-import { IconButton } from '../../ui/IconButton';
-import { ChevronDownIcon, ChevronUpIcon, CloseIcon, GripIcon } from '../../ui/icons';
+import { ExerciseMenu } from '../../ui/ExerciseMenu';
+import { ChevronDownIcon, ChevronUpIcon, GripIcon } from '../../ui/icons';
 import { RestSetting } from '../../ui/RestSetting';
 import { PLANNED_SET_GRID, SetRow } from '../../ui/SetRow';
 import { TextField } from '../../ui/TextField';
@@ -19,6 +20,7 @@ import {
   moveRoutineExercise,
   removePlannedSet,
   removeRoutineExercise,
+  replaceRoutineExercise,
   routineToSave,
   setPlannedSetField,
   stepRoutineRest,
@@ -52,6 +54,8 @@ export function RoutineEditor({ initialDraft, routineId }: RoutineEditorProps) {
   const [draft, setDraft] = useState(initialDraft);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  /** Exercice à remplacer (US46) : dans le brouillon, sans confirmation, comme le retrait. */
+  const [replacing, setReplacing] = useState<Movement | null>(null);
   /** Une seule écriture à la fois : un double appui ne crée pas deux routines. */
   const writing = useRef(false);
   const mainRef = useRef<HTMLElement>(null);
@@ -178,14 +182,15 @@ export function RoutineEditor({ initialDraft, routineId }: RoutineEditorProps) {
                       >
                         <ChevronDownIcon />
                       </button>
-                      <IconButton
-                        label={`Retirer ${name}`}
-                        onClick={() =>
+                      <ExerciseMenu
+                        name={name}
+                        context="Exercice de la routine"
+                        removeLabel="Retirer de la routine"
+                        onReplace={() => movement && setReplacing(movement)}
+                        onRemove={() =>
                           setDraft((current) => removeRoutineExercise(current, movementId))
                         }
-                      >
-                        <CloseIcon />
-                      </IconButton>
+                      />
                     </div>
                     <div className="flex">
                       <RestSetting
@@ -262,6 +267,19 @@ export function RoutineEditor({ initialDraft, routineId }: RoutineEditorProps) {
         onAdd={(movement) => setDraft((current) => addRoutineExercise(current, movement.id))}
         onRemove={(movementId) => setDraft((current) => removeRoutineExercise(current, movementId))}
       />
+      {replacing && (
+        <ExercisePicker
+          open
+          onClose={() => setReplacing(null)}
+          target="routine"
+          selectedIds={draft.exercises.map((exercise) => exercise.movementId)}
+          replacing={{
+            movement: replacing,
+            onPick: (by) =>
+              setDraft((current) => replaceRoutineExercise(current, replacing.id, by.id)),
+          }}
+        />
+      )}
       <Button fullWidth onClick={() => void save()}>
         Enregistrer cette routine
       </Button>

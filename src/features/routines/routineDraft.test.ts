@@ -11,6 +11,7 @@ import {
   moveRoutineExercise,
   removePlannedSet,
   removeRoutineExercise,
+  replaceRoutineExercise,
   routineToSave,
   setPlannedSetField,
   stepRoutineRest,
@@ -281,5 +282,39 @@ describe('draftFromWorkout (US21)', () => {
 
   it('un entraînement libre donne un nom vide', () => {
     expect(draftFromWorkout(workout({ name: 'Entraînement libre' })).name).toBe('');
+  });
+});
+
+describe('remplacer un exercice de la routine (US46)', () => {
+  const draft = (): RoutineDraft => ({
+    name: 'Push A',
+    exercises: [
+      { movementId: a, order: 0, restSec: 120, plannedSets: [] },
+      {
+        movementId: b,
+        order: 1,
+        restSec: 150,
+        plannedSets: [plannedSet(80, 8, 8), plannedSet(80, 6)],
+      },
+    ],
+  });
+
+  it('garde position, repos, nombre de séries et répétitions ; charge à 0, RPE retiré', () => {
+    const y = newId();
+    expect(replaceRoutineExercise(draft(), b, y).exercises[1]).toEqual({
+      movementId: y,
+      order: 1,
+      restSec: 150,
+      plannedSets: [
+        { reps: 8, load: 0 },
+        { reps: 6, load: 0 },
+      ],
+    });
+  });
+
+  it('refuse un mouvement déjà présent, ou un exercice absent', () => {
+    const before = draft();
+    expect(replaceRoutineExercise(before, b, a)).toBe(before);
+    expect(replaceRoutineExercise(before, c, newId())).toBe(before);
   });
 });

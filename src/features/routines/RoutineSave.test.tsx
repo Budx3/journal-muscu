@@ -115,7 +115,8 @@ describe('Enregistrer une routine (US19)', () => {
     const user = openApp();
     await editFromHome(user);
     await user.type(await nameField(), ' modifié');
-    await user.click(await screen.findByRole('button', { name: 'Retirer Développé couché' }));
+    await user.click(await screen.findByRole('button', { name: 'Actions pour Développé couché' }));
+    await user.click(screen.getByRole('button', { name: 'Retirer de la routine' }));
     await user.click(screen.getByRole('button', { name: 'Retour' }));
 
     await onHome();

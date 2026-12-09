@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { goBackFromModal, navigate, replace } from '../../app/router/navigation';
 import { listMovements } from '../../data/movements';
-import type { Workout, WorkoutRecord } from '../../data/schemas';
+import type { Movement, Workout, WorkoutRecord } from '../../data/schemas';
 import { useLiveQuery } from '../../data/useLiveQuery';
 import { deleteWorkout, getInProgressWorkout, updateWorkout } from '../../data/workouts';
 import { nowIso } from '../../lib/ids';
@@ -11,12 +11,25 @@ import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { ExercisePicker } from '../../ui/ExercisePicker';
 import { useToast } from '../../ui/toast';
 import { ExerciseCard } from './ExerciseCard';
-import { addExercise, hasAnyValidatedSet, hasValidatedSets, removeExercise } from './exercises';
+import {
+  addExercise,
+  countValidatedSets,
+  hasAnyValidatedSet,
+  hasValidatedSets,
+  lostSetsMessage,
+  removeExercise,
+  replaceExercise,
+} from './exercises';
 import { finishWorkout } from './finish';
 import { routineFromWorkoutPath, summaryPath } from './paths';
 import { RestBanner } from './RestBanner';
 import { useRestTimer } from './restTimerContext';
 import { useWakeLock } from './useWakeLock';
+
+/** Suppression ou remplacement en attente de confirmation : des séries validées seraient perdues. */
+type PendingChange =
+  | { kind: 'supprimer'; movement: Movement; lostSets: number }
+  | { kind: 'remplacer'; movement: Movement; by: Movement; lostSets: number };
 
 /** Mouvements désactivés compris : un exercice déjà ajouté garde son nom. */
 const allMovements = () => listMovements({ includeArchived: true });
@@ -49,6 +62,9 @@ function WorkoutScreen({ workout, leavingRef }: WorkoutScreenProps) {
   const rest = useRestTimer();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [confirmingEmpty, setConfirmingEmpty] = useState(false);
+  /** Exercice à remplacer : le sélecteur est ouvert en mode remplacement (US46). */
+  const [replacing, setReplacing] = useState<Movement | null>(null);
+  const [pending, setPending] = useState<PendingChange | null>(null);
   const movements = useLiveQuery(allMovements);
   const byId = new Map(movements?.value.map((movement) => [movement.id, movement]));
   const exercises = [...workout.exercises].sort((a, b) => a.order - b.order);
@@ -63,6 +79,34 @@ function WorkoutScreen({ workout, leavingRef }: WorkoutScreenProps) {
         return false;
       },
     );
+  }
+
+  /**
+   * Supprimer un exercice depuis son menu ⋯ (US46) : immédiat sans série validée, sinon confirmé.
+   * Un repos en cours continue : il ne dépend pas de l'exercice.
+   */
+  function askRemove(movement: Movement) {
+    const lostSets = countValidatedSets(workout, movement.id);
+    if (lostSets > 0) setPending({ kind: 'supprimer', movement, lostSets });
+    else void save((current) => removeExercise(current, movement.id));
+  }
+
+  /** Remplacer (US46) : la confirmation, si besoin, vient après le choix du remplaçant. */
+  function askReplace(movement: Movement, by: Movement) {
+    const lostSets = countValidatedSets(workout, movement.id);
+    if (lostSets > 0) setPending({ kind: 'remplacer', movement, by, lostSets });
+    else void save((current) => replaceExercise(current, movement.id, by.id));
+  }
+
+  function confirmPending() {
+    if (!pending) return;
+    const { movement } = pending;
+    if (pending.kind === 'supprimer') void save((current) => removeExercise(current, movement.id));
+    else {
+      const byId = pending.by.id;
+      void save((current) => replaceExercise(current, movement.id, byId));
+    }
+    setPending(null);
   }
 
   /** Terminer (US24, US31) : sans série validée, il faut confirmer la suppression. */
@@ -120,17 +164,22 @@ function WorkoutScreen({ workout, leavingRef }: WorkoutScreenProps) {
           </Card>
         ) : (
           <ul aria-label="Exercices" className="flex flex-col gap-3">
-            {exercises.map((exercise) => (
-              <li key={exercise.movementId}>
-                <ExerciseCard
-                  exercise={exercise}
-                  name={byId.get(exercise.movementId)?.name ?? ''}
-                  type={byId.get(exercise.movementId)?.type}
-                  save={save}
-                  onSetValidated={() => rest.start(workout.id, exercise.restSec)}
-                />
-              </li>
-            ))}
+            {exercises.map((exercise) => {
+              const movement = byId.get(exercise.movementId);
+              return (
+                <li key={exercise.movementId}>
+                  <ExerciseCard
+                    exercise={exercise}
+                    name={movement?.name ?? ''}
+                    type={movement?.type}
+                    save={save}
+                    onSetValidated={() => rest.start(workout.id, exercise.restSec)}
+                    onReplace={() => movement && setReplacing(movement)}
+                    onRemove={() => movement && askRemove(movement)}
+                  />
+                </li>
+              );
+            })}
           </ul>
         )}
         <Button variant="secondaire" fullWidth onClick={() => setPickerOpen(true)}>
@@ -144,6 +193,28 @@ function WorkoutScreen({ workout, leavingRef }: WorkoutScreenProps) {
           onAdd={(movement) => save((current) => addExercise(current, movement.id))}
           onRemove={(movementId) => save((current) => removeExercise(current, movementId))}
           hasValidatedSets={(movementId) => hasValidatedSets(workout, movementId)}
+        />
+        {replacing && (
+          <ExercisePicker
+            open
+            onClose={() => setReplacing(null)}
+            target="entrainement"
+            selectedIds={exercises.map((exercise) => exercise.movementId)}
+            replacing={{ movement: replacing, onPick: (by) => askReplace(replacing, by) }}
+          />
+        )}
+        <ConfirmDialog
+          open={pending !== null}
+          title={
+            pending
+              ? `${pending.kind === 'supprimer' ? 'Supprimer' : 'Remplacer'} « ${pending.movement.name} » ?`
+              : ''
+          }
+          message={pending ? pendingMessage(pending, workout.routineId !== undefined) : ''}
+          confirmLabel={pending?.kind === 'remplacer' ? 'Remplacer' : 'Supprimer'}
+          danger
+          onConfirm={confirmPending}
+          onCancel={() => setPending(null)}
         />
         <Button fullWidth onClick={finish}>
           Terminer l’entraînement
@@ -170,4 +241,14 @@ function WorkoutScreen({ workout, leavingRef }: WorkoutScreenProps) {
       </main>
     </>
   );
+}
+
+/**
+ * Texte de la confirmation (US46). « La routine d'origine ne change pas » n'a de sens que pour un
+ * entraînement lancé depuis une routine.
+ */
+function pendingMessage(pending: PendingChange, fromRoutine: boolean): string {
+  const lost = lostSetsMessage(pending.lostSets);
+  if (pending.kind === 'remplacer') return `Par « ${pending.by.name} ». ${lost}`;
+  return fromRoutine ? `${lost} La routine d’origine ne change pas.` : lost;
 }
