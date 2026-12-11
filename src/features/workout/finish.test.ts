@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { db } from '../../data/db';
-import type { Workout } from '../../data/schemas';
+import type { Movement, Workout } from '../../data/schemas';
 import { listWorkouts, startWorkout, updateWorkout } from '../../data/workouts';
+import { newId } from '../../lib/ids';
 import {
   clearDatabase,
   doneSet,
@@ -10,8 +11,9 @@ import {
   plannedSet,
   T0,
   T1,
+  workoutFixture,
 } from '../../test/dataFixtures';
-import { finishWorkout, summarizeWorkout } from './finish';
+import { finishWorkout, setsPerMuscle, summarizeWorkout } from './finish';
 
 const bench = movementFixture({ key: 'developpe-couche' });
 const dips = movementFixture({ key: 'dips', name: 'Dips', type: 'poids_du_corps' });
@@ -117,5 +119,100 @@ describe('summarizeWorkout (US31)', () => {
   it('au moins 1 minute', () => {
     const workout = finishWorkout(inProgress(), '2026-11-30T17:00:10.000Z');
     expect(summarizeWorkout(workout, typeOf).durationMin).toBe(1);
+  });
+});
+
+describe('setsPerMuscle (US48)', () => {
+  const chest = newId(); // pectoraux, secondaires triceps + épaules
+  const tricepsOnly = newId(); // triceps seul
+
+  function musclesOf(
+    movementId: string,
+  ): Pick<Movement, 'primaryMuscle' | 'secondaryMuscles'> | undefined {
+    if (movementId === chest)
+      return { primaryMuscle: 'pectoraux', secondaryMuscles: ['triceps', 'epaules'] };
+    if (movementId === tricepsOnly) return { primaryMuscle: 'triceps', secondaryMuscles: [] };
+    return undefined;
+  }
+
+  it('compte 1 série directe pour le muscle principal, 1 indirecte par secondaire', () => {
+    const workout = workoutFixture([], {
+      exercises: [
+        {
+          movementId: chest,
+          order: 0,
+          restSec: 120,
+          note: '',
+          sets: [doneSet(0, 60, 8), doneSet(1, 60, 8), doneSet(2, 60, 8)],
+        },
+        { movementId: tricepsOnly, order: 1, restSec: 90, note: '', sets: [doneSet(0, 20, 10)] },
+      ],
+    });
+    expect(setsPerMuscle(workout, musclesOf)).toEqual([
+      { muscle: 'pectoraux', direct: 3, indirect: 0 },
+      { muscle: 'triceps', direct: 1, indirect: 3 },
+      { muscle: 'epaules', direct: 0, indirect: 3 },
+    ]);
+  });
+
+  it('une série non validée ne compte pas ; un mouvement sans série validée n’apparaît pas', () => {
+    const workout = workoutFixture([], {
+      exercises: [{ movementId: chest, order: 0, restSec: 120, note: '', sets: [emptySet(0)] }],
+    });
+    expect(setsPerMuscle(workout, musclesOf)).toEqual([]);
+  });
+
+  it('un mouvement désactivé garde ses muscles (fournis par musclesOf)', () => {
+    const workout = workoutFixture([], {
+      exercises: [
+        { movementId: chest, order: 0, restSec: 120, note: '', sets: [doneSet(0, 60, 8)] },
+      ],
+    });
+    expect(setsPerMuscle(workout, musclesOf)).toEqual([
+      { muscle: 'pectoraux', direct: 1, indirect: 0 },
+      { muscle: 'epaules', direct: 0, indirect: 1 },
+      { muscle: 'triceps', direct: 0, indirect: 1 },
+    ]);
+  });
+
+  it('un mouvement inconnu de musclesOf est ignoré', () => {
+    const workout = workoutFixture([], {
+      exercises: [
+        { movementId: newId(), order: 0, restSec: 120, note: '', sets: [doneSet(0, 60, 8)] },
+      ],
+    });
+    expect(setsPerMuscle(workout, musclesOf)).toEqual([]);
+  });
+
+  it('tri : directes décroissantes, puis indirectes décroissantes, puis ordre de MUSCLES', () => {
+    const quadricepsMovement = newId();
+    const dosMovement = newId();
+    function muscles(
+      movementId: string,
+    ): Pick<Movement, 'primaryMuscle' | 'secondaryMuscles'> | undefined {
+      if (movementId === quadricepsMovement) {
+        return { primaryMuscle: 'quadriceps', secondaryMuscles: ['abdos'] };
+      }
+      if (movementId === dosMovement) return { primaryMuscle: 'dos', secondaryMuscles: ['abdos'] };
+      return undefined;
+    }
+    const workout = workoutFixture([], {
+      exercises: [
+        {
+          movementId: quadricepsMovement,
+          order: 0,
+          restSec: 120,
+          note: '',
+          sets: [doneSet(0, 60, 8)],
+        },
+        { movementId: dosMovement, order: 1, restSec: 120, note: '', sets: [doneSet(0, 60, 8)] },
+      ],
+    });
+    // quadriceps et dos : 1 directe chacun, 1 indirecte (abdos) chacun ; égalité -> ordre de MUSCLES.
+    expect(setsPerMuscle(workout, muscles).map((m) => m.muscle)).toEqual([
+      'dos',
+      'quadriceps',
+      'abdos',
+    ]);
   });
 });

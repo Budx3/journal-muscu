@@ -1,4 +1,11 @@
-import type { MovementType, Workout, WorkoutSet } from '../../data/schemas';
+import {
+  MUSCLES,
+  type Movement,
+  type MovementType,
+  type Muscle,
+  type Workout,
+  type WorkoutSet,
+} from '../../data/schemas';
 import { totalVolume, type VolumeSet } from '../../lib/volume';
 
 /**
@@ -59,4 +66,49 @@ export function summarizeWorkout(
     sets: sets.length,
     volumeKg: totalVolume(sets, workout.bodyweightKg),
   };
+}
+
+/** Nombre de séries directes et indirectes d'un muscle (US48). */
+export interface MuscleSetCount {
+  muscle: Muscle;
+  /** Muscle principal du mouvement. */
+  direct: number;
+  /** Muscle secondaire du mouvement. */
+  indirect: number;
+}
+
+/**
+ * Séries par muscle de l'écran « Bravo » (US48). Seules les séries validées comptent ; une série
+ * compte 1 directe pour le muscle principal de son mouvement et 1 indirecte pour chacun de ses
+ * muscles secondaires. `musclesOf` fournit les muscles d'un mouvement, désactivé compris ; un
+ * mouvement qu'il ne connaît pas est ignoré. Un muscle sans aucune série n'apparaît pas. Trié par
+ * directes décroissantes, puis indirectes décroissantes, puis par l'ordre de MUSCLES.
+ */
+export function setsPerMuscle(
+  workout: Workout,
+  musclesOf: (
+    movementId: string,
+  ) => Pick<Movement, 'primaryMuscle' | 'secondaryMuscles'> | undefined,
+): MuscleSetCount[] {
+  const counts = new Map<Muscle, { direct: number; indirect: number }>();
+  const add = (muscle: Muscle, key: 'direct' | 'indirect') => {
+    const count = counts.get(muscle) ?? { direct: 0, indirect: 0 };
+    count[key]++;
+    counts.set(muscle, count);
+  };
+  for (const exercise of workout.exercises) {
+    const muscles = musclesOf(exercise.movementId);
+    if (!muscles) continue;
+    for (const set of exercise.sets) {
+      if (!set.done) continue;
+      add(muscles.primaryMuscle, 'direct');
+      for (const secondary of muscles.secondaryMuscles) add(secondary, 'indirect');
+    }
+  }
+  return MUSCLES.flatMap((muscle) => {
+    const count = counts.get(muscle);
+    return count && (count.direct > 0 || count.indirect > 0)
+      ? [{ muscle, direct: count.direct, indirect: count.indirect }]
+      : [];
+  }).sort((a, b) => b.direct - a.direct || b.indirect - a.indirect);
 }

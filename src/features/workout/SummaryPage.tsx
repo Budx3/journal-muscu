@@ -7,8 +7,9 @@ import { formatVolume } from '../../lib/volume';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { EmptyState } from '../../ui/EmptyState';
-import { summarizeWorkout } from './finish';
+import { setsPerMuscle, summarizeWorkout } from './finish';
 import { routineFromWorkoutPath } from './paths';
+import { SetsPerMuscleChart } from './SetsPerMuscleChart';
 
 /** Mouvements désactivés compris : un exercice fait garde son type. */
 const allMovements = () => listMovements({ includeArchived: true });
@@ -30,8 +31,9 @@ export function SummaryPage({ id }: { id: string }) {
     );
   }
 
-  const types = new Map(movements.value.map((movement) => [movement.id, movement.type]));
-  const summary = summarizeWorkout(workout.value, (movementId) => types.get(movementId));
+  const byId = new Map(movements.value.map((movement) => [movement.id, movement]));
+  const summary = summarizeWorkout(workout.value, (movementId) => byId.get(movementId)?.type);
+  const perMuscle = setsPerMuscle(workout.value, (movementId) => byId.get(movementId));
 
   return (
     <main className="flex flex-col gap-4 p-4">
@@ -41,6 +43,7 @@ export function SummaryPage({ id }: { id: string }) {
         <Stat label="Séries" value={String(summary.sets)} />
         <Stat label="Volume kg" value={formatVolume(summary.volumeKg)} />
       </dl>
+      <SetsPerMuscleChart data={perMuscle} />
       {summary.volumeKg === null && (
         <p className="text-ink-muted">
           Volume non calculé : renseigne ton poids de corps dans les{' '}
