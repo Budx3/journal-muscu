@@ -3,6 +3,7 @@ import type { MovementType, Workout, WorkoutExercise } from '../../data/schemas'
 import { useLiveQuery } from '../../data/useLiveQuery';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
+import { ExerciseMenu } from '../../ui/ExerciseMenu';
 import { ExerciseNote } from './ExerciseNote';
 import { stepExerciseRest } from './exercises';
 import { formatLastTime, getLastSets } from './lastTime';
@@ -27,10 +28,21 @@ interface ExerciseCardProps {
   save: (change: (current: Workout) => Workout) => Promise<boolean>;
   /** Une série vient d'être validée et enregistrée : le repos démarre (US28). */
   onSetValidated: () => void;
+  /** Menu ⋯ (US46) : la page ouvre le sélecteur ou supprime, avec confirmation si besoin. */
+  onReplace: () => void;
+  onRemove: () => void;
 }
 
 /** Carte d’un exercice de l’entraînement en cours (US25) : nom, repos (US29), note (US27), séries. */
-export function ExerciseCard({ exercise, name, type, save, onSetValidated }: ExerciseCardProps) {
+export function ExerciseCard({
+  exercise,
+  name,
+  type,
+  save,
+  onSetValidated,
+  onReplace,
+  onRemove,
+}: ExerciseCardProps) {
   const headingId = useId();
   const { movementId } = exercise;
   const lastSets = useLiveQuery(useCallback(() => getLastSets(movementId), [movementId]));
@@ -43,12 +55,21 @@ export function ExerciseCard({ exercise, name, type, save, onSetValidated }: Exe
           <h2 id={headingId} className="font-semibold">
             {name}
           </h2>
-          <RestSetting
-            restSec={exercise.restSec}
-            onStep={(direction) =>
-              void save((current) => stepExerciseRest(current, movementId, direction))
-            }
-          />
+          <div className="flex items-center gap-1">
+            <RestSetting
+              restSec={exercise.restSec}
+              onStep={(direction) =>
+                void save((current) => stepExerciseRest(current, movementId, direction))
+              }
+            />
+            <ExerciseMenu
+              name={name}
+              context="Exercice"
+              removeLabel="Supprimer de l’entraînement"
+              onReplace={onReplace}
+              onRemove={onRemove}
+            />
+          </div>
         </div>
         <ExerciseNote
           exerciseName={name}

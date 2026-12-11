@@ -79,6 +79,29 @@ export function MoreIcon(props: IconProps) {
   );
 }
 
+/** Deux flèches opposées : remplacer un exercice (US46). */
+export function SwapIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="m17 3 4 4-4 4" />
+      <path d="M3 7h18" />
+      <path d="m7 21-4-4 4-4" />
+      <path d="M21 17H3" />
+    </Svg>
+  );
+}
+
+/** Corbeille : supprimer, retirer (US46). */
+export function TrashIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M3 6h18" />
+      <path d="M8 6V4h8v2" />
+      <path d="m6 6 1 14h10l1-14" />
+    </Svg>
+  );
+}
+
 export function CloseIcon(props: IconProps) {
   return (
     <Svg {...props}>

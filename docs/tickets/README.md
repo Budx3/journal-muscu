@@ -99,3 +99,4 @@ Hors des 43 tickets et des 15 lots ci-dessus.
 | --- | --- | --- | --- | --- | --- |
 | [US44](US44-reordonner-entrainement.md) | Réordonner les exercices pendant l'entraînement | F3.2 | 3 | 2 | US17, US24, US25 |
 | [US45](US45-materiel-pictos.md) | Matériel des mouvements, pictogrammes et noms lisibles | F1.4 | 5 | 3 | US05, US09, US11, US12, US14, US20, US37, US40, US41, US43 |
+| [US46](US46-remplacer-supprimer-exercice.md) | Remplacer ou supprimer un exercice de l'entraînement et de la routine | F3.2 | 5 | 2 | US16, US20, US22, US23, US25, US45 |

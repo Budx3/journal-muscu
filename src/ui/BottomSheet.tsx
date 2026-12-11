@@ -11,6 +11,10 @@ interface BottomSheetProps {
   footer?: ReactNode;
   /** Hauteur fixe (86 % de l'écran) : la fenêtre ne saute pas quand la liste change de taille. */
   tall?: boolean;
+  /** Petite ligne au-dessus du titre (« Remplacer », « Exercice », US46), lue avec lui. */
+  eyebrow?: string;
+  /** Libellé du bouton de l'en-tête (« Fermer » par défaut) ; `null` le retire (US46). */
+  closeLabel?: string | null;
 }
 
 /**
@@ -24,8 +28,11 @@ export function BottomSheet({
   children,
   footer,
   tall = false,
+  eyebrow,
+  closeLabel = 'Fermer',
 }: BottomSheetProps) {
   const titleId = useId();
+  const eyebrowId = useId();
   const panel = useRef<HTMLDivElement>(null);
   useModalBehavior(open, onClose, panel);
 
@@ -40,7 +47,7 @@ export function BottomSheet({
         ref={panel}
         role="dialog"
         aria-modal="true"
-        aria-labelledby={titleId}
+        aria-labelledby={eyebrow ? `${eyebrowId} ${titleId}` : titleId}
         tabIndex={-1}
         className={[
           'relative flex w-full flex-col rounded-t-2xl bg-surface text-ink shadow-lg',
@@ -48,16 +55,25 @@ export function BottomSheet({
         ].join(' ')}
       >
         <div className="flex items-center justify-between gap-2 px-4 pt-2">
-          <h2 id={titleId} className="text-lg font-semibold">
-            {title}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-h-11 cursor-pointer px-2 text-ink-muted"
-          >
-            Fermer
-          </button>
+          <div className={`flex min-w-0 flex-col ${closeLabel === null ? 'py-2' : ''}`}>
+            {eyebrow && (
+              <p id={eyebrowId} className="text-sm text-ink-muted">
+                {eyebrow}
+              </p>
+            )}
+            <h2 id={titleId} className="text-lg font-semibold break-words">
+              {title}
+            </h2>
+          </div>
+          {closeLabel !== null && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-h-11 shrink-0 cursor-pointer px-2 text-ink-muted"
+            >
+              {closeLabel}
+            </button>
+          )}
         </div>
         <div className={`min-h-0 flex-1 overflow-y-auto px-4 ${footer ? 'pb-4' : safeBottom}`}>
           {children}

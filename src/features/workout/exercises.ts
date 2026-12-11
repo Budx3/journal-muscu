@@ -23,10 +23,52 @@ export function removeExercise(workout: Workout, movementId: string): Workout {
   return { ...workout, exercises };
 }
 
+/**
+ * Remplace un exercice par un autre mouvement (US46). Le remplaçant garde la position, le repos et
+ * la note, et le même nombre de séries, toutes vides et non validées : les valeurs prévues visaient
+ * l'ancien mouvement, elles sont retirées. Un mouvement déjà présent n'est pas accepté (US20).
+ */
+export function replaceExercise(
+  workout: Workout,
+  oldMovementId: string,
+  newMovementId: string,
+): Workout {
+  const present = (id: string) => workout.exercises.some((exercise) => exercise.movementId === id);
+  if (!present(oldMovementId) || present(newMovementId)) return workout;
+  return {
+    ...workout,
+    exercises: workout.exercises.map((exercise) =>
+      exercise.movementId === oldMovementId
+        ? {
+            ...exercise,
+            movementId: newMovementId,
+            sets: exercise.sets.map(({ order }) => ({
+              order,
+              reps: null,
+              load: null,
+              done: false,
+            })),
+          }
+        : exercise,
+    ),
+  };
+}
+
+/** Nombre de séries validées d'un exercice : elles seraient perdues en le retirant (US46). */
+export function countValidatedSets(workout: Workout, movementId: string): number {
+  const exercise = workout.exercises.find((item) => item.movementId === movementId);
+  return exercise?.sets.filter((set) => set.done).length ?? 0;
+}
+
 export function hasValidatedSets(workout: Workout, movementId: string): boolean {
-  return workout.exercises.some(
-    (exercise) => exercise.movementId === movementId && exercise.sets.some((set) => set.done),
-  );
+  return countValidatedSets(workout, movementId) > 0;
+}
+
+/** « Ses 2 séries validées seront retirées… », au singulier pour une seule (US46). */
+export function lostSetsMessage(count: number): string {
+  return count > 1
+    ? `Ses ${count} séries validées seront retirées de l’entraînement.`
+    : 'Sa série validée sera retirée de l’entraînement.';
 }
 
 /** Au moins une série validée dans tout l'entraînement (Terminer, US24). */

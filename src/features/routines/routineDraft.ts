@@ -71,6 +71,25 @@ export function removeRoutineExercise(draft: RoutineDraft, movementId: string): 
   return { ...draft, exercises };
 }
 
+/**
+ * Remplace un exercice par un autre mouvement (US46), dans le brouillon. Même position, même repos ;
+ * les séries prévues gardent leur nombre et leurs répétitions, la charge passe à 0 (elle visait
+ * l'ancien mouvement) et le RPE est retiré. Un mouvement déjà présent n'est pas accepté (US20).
+ */
+export function replaceRoutineExercise(
+  draft: RoutineDraft,
+  oldMovementId: string,
+  newMovementId: string,
+): RoutineDraft {
+  const present = (id: string) => draft.exercises.some((exercise) => exercise.movementId === id);
+  if (!present(oldMovementId) || present(newMovementId)) return draft;
+  return changeExercise(draft, oldMovementId, (exercise) => ({
+    ...exercise,
+    movementId: newMovementId,
+    plannedSets: exercise.plannedSets.map(({ reps }) => ({ reps, load: 0 })),
+  }));
+}
+
 /** Nom donné à une routine enregistrée sans nom. */
 export const UNNAMED_ROUTINE = 'Routine sans nom';
 

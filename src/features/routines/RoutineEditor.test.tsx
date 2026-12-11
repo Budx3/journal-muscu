@@ -7,6 +7,7 @@ import { newId } from '../../lib/ids';
 import {
   clearDatabase,
   movementFixture,
+  plannedSet,
   routineFixture,
   workoutFixture,
 } from '../../test/dataFixtures';
@@ -64,6 +65,12 @@ async function pick(user: ReturnType<typeof userEvent.setup>, ...names: string[]
   await user.click(screen.getByRole('button', { name: /^Terminé/ }));
 }
 
+/** Menu ⋯ de l'exercice (US46), puis « Retirer de la routine ». */
+async function removeFromRoutine(user: ReturnType<typeof userEvent.setup>, name: string) {
+  await user.click(await screen.findByRole('button', { name: `Actions pour ${name}` }));
+  await user.click(screen.getByRole('button', { name: 'Retirer de la routine' }));
+}
+
 describe('Éditeur de routine (US16)', () => {
   it('numérote de 1 à 3 les exercices ajoutés via le sélecteur', async () => {
     const user = renderNew();
@@ -74,11 +81,12 @@ describe('Éditeur de routine (US16)', () => {
     expect(await db.routines.count()).toBe(0);
   });
 
-  it('× retire l’exercice et renumérote', async () => {
+  it('« Retirer de la routine » retire l’exercice et renumérote (US46)', async () => {
     const user = renderNew();
     await pick(user, 'Squat', 'Développé couché', 'Dips');
-    await user.click(screen.getByRole('button', { name: 'Retirer Développé couché' }));
+    await removeFromRoutine(user, 'Développé couché');
     expect(rows()).toEqual(['1. Squat', '2. Dips']);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('un mouvement déjà présent ne peut pas être ajouté deux fois', async () => {
@@ -92,7 +100,7 @@ describe('Éditeur de routine (US16)', () => {
   it('retirer puis quitter sans enregistrer laisse la routine inchangée', async () => {
     await db.routines.add(pushA);
     const { user, unmount } = await renderEdit();
-    await user.click(await screen.findByRole('button', { name: 'Retirer Dips' }));
+    await removeFromRoutine(user, 'Dips');
     expect(rows()).toEqual(['1. Développé couché']);
     unmount();
     expect(await getRoutine(pushA.id)).toEqual(pushA);
@@ -176,5 +184,73 @@ describe('Réordonner sans glisser (US17)', () => {
     const handle = screen.getByTestId('poignee');
     expect(handle).toHaveAttribute('aria-hidden', 'true');
     expect(handle).toHaveClass('touch-none');
+  });
+});
+
+describe('Éditeur de routine : menu ⋯ (US46)', () => {
+  const incline = movementFixture({ key: 'developpe-incline', name: 'Développé incliné' });
+  const withSets = routineFixture(bench.id, {
+    exercises: [
+      { movementId: squat.id, order: 0, restSec: 180, plannedSets: [] },
+      {
+        movementId: bench.id,
+        order: 1,
+        restSec: 150,
+        plannedSets: [plannedSet(80, 8, 8), plannedSet(80, 6)],
+      },
+      { movementId: dips.id, order: 2, restSec: 120, plannedSets: [] },
+    ],
+  });
+
+  it('le menu ⋯ remplace le ✕ : Remplacer, Retirer de la routine, Annuler', async () => {
+    await db.routines.add(withSets);
+    const { user } = await renderEdit(withSets.id);
+    expect(screen.queryByRole('button', { name: 'Retirer Développé couché' })).toBeNull();
+    await user.click(await screen.findByRole('button', { name: 'Actions pour Développé couché' }));
+    const menu = screen.getByRole('dialog', { name: 'Exercice de la routine Développé couché' });
+    expect(
+      within(menu)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(['Remplacer par un autre exercice', 'Retirer de la routine', 'Annuler']);
+    await user.click(within(menu).getByRole('button', { name: 'Annuler' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(rows()).toEqual(['1. Squat', '2. Développé couché', '3. Dips']);
+  });
+
+  it('Remplacer garde position, repos, séries et répétitions (charge à 0) ; rien n’est écrit', async () => {
+    await db.movements.add(incline);
+    await db.routines.add(withSets);
+    const { user, unmount } = await renderEdit(withSets.id);
+    await user.click(await screen.findByRole('button', { name: 'Actions pour Développé couché' }));
+    await user.click(screen.getByRole('button', { name: 'Remplacer par un autre exercice' }));
+    await user.click(await screen.findByRole('button', { name: 'Choisir Développé incliné' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(rows()).toEqual(['1. Squat', '2. Développé incliné', '3. Dips']);
+    const card = screen.getByRole('region', { name: 'Développé incliné' });
+    expect(
+      within(card).getByRole('button', { name: 'Modifier le temps de repos (2:30)' }),
+    ).toBeInTheDocument();
+    const sets = within(card).getAllByRole('listitem');
+    expect(sets).toHaveLength(2);
+    expect(
+      within(card)
+        .getAllByRole('textbox', { name: /^Répétitions prévues/ })
+        .map((f) => (f as HTMLInputElement).value),
+    ).toEqual(['8', '6']);
+    expect(
+      within(card)
+        .getAllByRole('textbox', { name: /^Charge prévue en kg/ })
+        .map((f) => (f as HTMLInputElement).value),
+    ).toEqual(['', '']);
+    expect(
+      within(card)
+        .getAllByRole('textbox', { name: /^RPE prévu/ })
+        .map((f) => (f as HTMLInputElement).value),
+    ).toEqual(['', '']);
+
+    unmount();
+    expect(await getRoutine(withSets.id)).toEqual(withSets);
   });
 });

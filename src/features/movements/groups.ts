@@ -22,3 +22,11 @@ export const MUSCLE_GROUPS: readonly MuscleGroup[] = [
 export function isInGroup(muscle: Muscle, groupId: MuscleGroupId): boolean {
   return MUSCLE_GROUPS.some((group) => group.id === groupId && group.muscles.includes(muscle));
 }
+
+/** Groupe d'un muscle principal (« Bras » pour biceps), jamais « Tous » : filtre présélectionné (US46). */
+export function groupOf(muscle: Muscle): MuscleGroupId {
+  return (
+    MUSCLE_GROUPS.find((group) => group.id !== 'tous' && group.muscles.includes(muscle))?.id ??
+    'tous'
+  );
+}

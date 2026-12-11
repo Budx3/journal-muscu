@@ -324,3 +324,98 @@ describe('ExercisePicker : matériel et pictogrammes (US45)', () => {
     ).toBeInTheDocument();
   });
 });
+
+describe('ExercisePicker : mode remplacement (US46)', () => {
+  const incline = movementFixture({ name: 'Développé incliné', key: 'developpe-incline' });
+
+  function ReplaceHost({ target = 'entrainement' }: { target?: 'entrainement' | 'routine' }) {
+    const [open, setOpen] = useState(true);
+    const [picked, setPicked] = useState('');
+    return (
+      <>
+        <p data-testid="choix">{picked}</p>
+        <ExercisePicker
+          open={open}
+          onClose={() => setOpen(false)}
+          target={target}
+          selectedIds={[bench.id, incline.id]}
+          replacing={{ movement: bench, onPick: (movement) => setPicked(movement.name) }}
+        />
+      </>
+    );
+  }
+
+  async function openReplace(target?: 'entrainement' | 'routine') {
+    await db.movements.add(incline);
+    render(<ReplaceHost target={target} />);
+    await screen.findByRole('list', { name: 'Mouvements proposés' });
+    return userEvent.setup();
+  }
+
+  const replaceDialog = () => screen.getByRole('dialog', { name: 'Remplacer Développé couché' });
+  const rowOf = (name: string) =>
+    within(screen.getByRole('list', { name: 'Mouvements proposés' }))
+      .getAllByRole('listitem')
+      .find((item) => item.querySelector('.font-semibold')?.textContent === name) as HTMLElement;
+
+  it('titre « Remplacer » + nom, lien Annuler, aide ; ni compteur ni « Terminé »', async () => {
+    await openReplace();
+    const sheet = replaceDialog();
+    expect(within(sheet).getByRole('button', { name: 'Annuler' })).toBeInTheDocument();
+    expect(within(sheet).queryByRole('button', { name: /^(Terminé|Fermer)/ })).toBeNull();
+    expect(
+      within(sheet).getByText(
+        'Le nouvel exercice prend sa place, son repos et sa note. Ses séries repartent à vide.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('présélectionne le muscle de l’exercice remplacé ; les filtres restent utilisables', async () => {
+    const user = await openReplace();
+    expect(
+      within(within(replaceDialog()).getByRole('group', { name: 'Muscle' })).getByRole('button', {
+        name: 'Pectoraux',
+      }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(proposed()).not.toContain('Rowing barre');
+    await user.click(
+      within(within(replaceDialog()).getByRole('group', { name: 'Muscle' })).getByRole('button', {
+        name: 'Dos',
+      }),
+    );
+    expect(proposed()).toEqual(['Rowing barre', 'Traction']);
+  });
+
+  it('l’exercice actuel et ceux déjà présents sont grisés et ne se choisissent pas', async () => {
+    await openReplace();
+    expect(within(rowOf('Développé couché')).getByText('Actuel')).toBeInTheDocument();
+    expect(within(rowOf('Développé incliné')).getByText('Déjà dans la séance')).toBeInTheDocument();
+    expect(rowOf('Développé couché')).toHaveClass('opacity-55');
+    expect(screen.queryByRole('button', { name: 'Choisir Développé couché' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Choisir Développé incliné' })).toBeNull();
+  });
+
+  it('« Choisir » appelle le choix puis ferme le sélecteur', async () => {
+    const user = await openReplace();
+    await user.click(
+      within(within(replaceDialog()).getByRole('group', { name: 'Muscle' })).getByRole('button', {
+        name: 'Dos',
+      }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Choisir Rowing barre' }));
+    expect(screen.getByTestId('choix')).toHaveTextContent('Rowing barre');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('dans une routine : « Déjà dans la routine » et séries prévues gardées', async () => {
+    await openReplace('routine');
+    expect(
+      within(rowOf('Développé incliné')).getByText('Déjà dans la routine'),
+    ).toBeInTheDocument();
+    expect(
+      within(replaceDialog()).getByText(
+        'Le nouvel exercice prend sa place et son repos. Ses séries prévues sont gardées, charge à 0.',
+      ),
+    ).toBeInTheDocument();
+  });
+});
