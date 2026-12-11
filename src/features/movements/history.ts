@@ -30,19 +30,36 @@ export function listRealizations(workouts: readonly Workout[], movementId: strin
     .sort((a, b) => b.startedAt.localeCompare(a.startedAt));
 }
 
+/** Meilleure série et l'entraînement où elle a été faite. */
+export interface BestSetLocation {
+  workoutId: string;
+  set: PerformedSet;
+}
+
 /**
  * Meilleure série : la plus grande charge, puis le plus de reps à charge égale. En délesté la
- * charge est une assistance : c'est la plus petite qui l'emporte (précision de US10).
+ * charge est une assistance : c'est la plus petite qui l'emporte (précision de US10). À égalité
+ * complète, la plus ancienne l'emporte (US47) : les réalisations sont parcourues de la plus
+ * ancienne à la plus récente, et seul un gain strict remplace la meilleure série.
  */
+export function bestSetLocation(
+  realizations: readonly Realization[],
+  type: MovementType,
+): BestSetLocation | undefined {
+  const sign = type === 'deleste' ? -1 : 1;
+  let best: BestSetLocation | undefined;
+  for (const realization of [...realizations].reverse()) {
+    for (const set of realization.sets) {
+      const gain = best ? sign * (set.load - best.set.load) || set.reps - best.set.reps : 1;
+      if (gain > 0) best = { workoutId: realization.workoutId, set };
+    }
+  }
+  return best;
+}
+
 export function bestSet(
   realizations: readonly Realization[],
   type: MovementType,
 ): PerformedSet | undefined {
-  const sign = type === 'deleste' ? -1 : 1;
-  let best: PerformedSet | undefined;
-  for (const set of realizations.flatMap((realization) => realization.sets)) {
-    const gain = best ? sign * (set.load - best.load) || set.reps - best.reps : 1;
-    if (gain > 0) best = set;
-  }
-  return best;
+  return bestSetLocation(realizations, type)?.set;
 }

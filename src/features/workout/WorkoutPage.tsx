@@ -8,6 +8,7 @@ import { nowIso } from '../../lib/ids';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
+import { ExerciseHistorySheet } from '../../ui/ExerciseHistorySheet';
 import { ExercisePicker } from '../../ui/ExercisePicker';
 import { useToast } from '../../ui/toast';
 import { ExerciseCard } from './ExerciseCard';
@@ -64,6 +65,8 @@ function WorkoutScreen({ workout, leavingRef }: WorkoutScreenProps) {
   const [confirmingEmpty, setConfirmingEmpty] = useState(false);
   /** Exercice à remplacer : le sélecteur est ouvert en mode remplacement (US46). */
   const [replacing, setReplacing] = useState<Movement | null>(null);
+  /** Exercice dont on voit l'historique (US47). */
+  const [viewingHistory, setViewingHistory] = useState<Movement | null>(null);
   const [pending, setPending] = useState<PendingChange | null>(null);
   const movements = useLiveQuery(allMovements);
   const byId = new Map(movements?.value.map((movement) => [movement.id, movement]));
@@ -176,6 +179,7 @@ function WorkoutScreen({ workout, leavingRef }: WorkoutScreenProps) {
                     onSetValidated={() => rest.start(workout.id, exercise.restSec)}
                     onReplace={() => movement && setReplacing(movement)}
                     onRemove={() => movement && askRemove(movement)}
+                    onHistory={() => movement && setViewingHistory(movement)}
                   />
                 </li>
               );
@@ -215,6 +219,13 @@ function WorkoutScreen({ workout, leavingRef }: WorkoutScreenProps) {
           danger
           onConfirm={confirmPending}
           onCancel={() => setPending(null)}
+        />
+        <ExerciseHistorySheet
+          open={viewingHistory !== null}
+          onClose={() => setViewingHistory(null)}
+          movementId={viewingHistory?.id ?? ''}
+          movementName={viewingHistory?.name ?? ''}
+          movementType={viewingHistory?.type ?? 'poids_libre'}
         />
         <Button fullWidth onClick={finish}>
           Terminer l’entraînement

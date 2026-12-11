@@ -7,6 +7,7 @@ import { useLiveQuery } from '../../data/useLiveQuery';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
+import { ExerciseHistorySheet } from '../../ui/ExerciseHistorySheet';
 import { ExercisePicker } from '../../ui/ExercisePicker';
 import { ExerciseMenu } from '../../ui/ExerciseMenu';
 import { ChevronDownIcon, ChevronUpIcon, GripIcon } from '../../ui/icons';
@@ -56,6 +57,8 @@ export function RoutineEditor({ initialDraft, routineId }: RoutineEditorProps) {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   /** Exercice à remplacer (US46) : dans le brouillon, sans confirmation, comme le retrait. */
   const [replacing, setReplacing] = useState<Movement | null>(null);
+  /** Exercice dont on voit l'historique (US47) : ne touche pas au brouillon. */
+  const [viewingHistory, setViewingHistory] = useState<Movement | null>(null);
   /** Une seule écriture à la fois : un double appui ne crée pas deux routines. */
   const writing = useRef(false);
   const mainRef = useRef<HTMLElement>(null);
@@ -186,6 +189,7 @@ export function RoutineEditor({ initialDraft, routineId }: RoutineEditorProps) {
                         name={name}
                         context="Exercice de la routine"
                         removeLabel="Retirer de la routine"
+                        onHistory={() => movement && setViewingHistory(movement)}
                         onReplace={() => movement && setReplacing(movement)}
                         onRemove={() =>
                           setDraft((current) => removeRoutineExercise(current, movementId))
@@ -280,6 +284,13 @@ export function RoutineEditor({ initialDraft, routineId }: RoutineEditorProps) {
           }}
         />
       )}
+      <ExerciseHistorySheet
+        open={viewingHistory !== null}
+        onClose={() => setViewingHistory(null)}
+        movementId={viewingHistory?.id ?? ''}
+        movementName={viewingHistory?.name ?? ''}
+        movementType={viewingHistory?.type ?? 'poids_libre'}
+      />
       <Button fullWidth onClick={() => void save()}>
         Enregistrer cette routine
       </Button>

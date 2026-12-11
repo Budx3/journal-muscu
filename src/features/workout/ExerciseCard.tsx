@@ -31,6 +31,8 @@ interface ExerciseCardProps {
   /** Menu ⋯ (US46) : la page ouvre le sélecteur ou supprime, avec confirmation si besoin. */
   onReplace: () => void;
   onRemove: () => void;
+  /** « Voir l'historique » (US47) : la page ouvre la modale pour cet exercice. */
+  onHistory: () => void;
 }
 
 /** Carte d’un exercice de l’entraînement en cours (US25) : nom, repos (US29), note (US27), séries. */
@@ -42,6 +44,7 @@ export function ExerciseCard({
   onSetValidated,
   onReplace,
   onRemove,
+  onHistory,
 }: ExerciseCardProps) {
   const headingId = useId();
   const { movementId } = exercise;
@@ -66,6 +69,7 @@ export function ExerciseCard({
               name={name}
               context="Exercice"
               removeLabel="Supprimer de l’entraînement"
+              onHistory={onHistory}
               onReplace={onReplace}
               onRemove={onRemove}
             />
