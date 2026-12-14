@@ -84,4 +84,10 @@ describe('SummaryPage (US31)', () => {
     render(<SummaryPage id="absent" />);
     expect(await screen.findByText('Entraînement introuvable')).toBeInTheDocument();
   });
+
+  it('affiche la carte « Séries par muscle » (US48)', async () => {
+    await show(finished(bench.id, [doneSet(0, 60, 8), doneSet(1, 60, 8)]));
+    expect(screen.getByText('Séries par muscle')).toBeInTheDocument();
+    expect(screen.getByText('Pectoraux : 2 séries directes')).toBeInTheDocument();
+  });
 });

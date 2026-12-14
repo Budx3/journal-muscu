@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { BottomSheet } from './BottomSheet';
 import { Button } from './Button';
 import { IconButton } from './IconButton';
-import { MoreIcon, SwapIcon, TrashIcon } from './icons';
+import { HistoryIcon, MoreIcon, SwapIcon, TrashIcon } from './icons';
 
 interface ExerciseMenuProps {
   /** Nom de l'exercice : titre de la modale et nom accessible du bouton ⋯. */
@@ -11,6 +11,8 @@ interface ExerciseMenuProps {
   context: string;
   /** « Supprimer de l'entraînement » ou « Retirer de la routine ». */
   removeLabel: string;
+  /** « Voir l'historique » (US47), en tête de liste. */
+  onHistory: () => void;
   onReplace: () => void;
   onRemove: () => void;
 }
@@ -20,13 +22,15 @@ const ACTION =
 
 /**
  * Menu ⋯ d'une carte d'exercice (US46), partagé par l'entraînement en cours et l'éditeur de
- * routine : un bouton de 44 px qui ouvre une modale du bas avec « Remplacer », « Supprimer » (ou
- * « Retirer ») et « Annuler ». Le menu se ferme avant l'action : elle peut ouvrir sa propre modale.
+ * routine : un bouton de 44 px qui ouvre une modale du bas avec « Voir l'historique » (US47),
+ * « Remplacer », « Supprimer » (ou « Retirer ») et « Annuler ». Le menu se ferme avant l'action :
+ * elle peut ouvrir sa propre modale.
  */
 export function ExerciseMenu({
   name,
   context,
   removeLabel,
+  onHistory,
   onReplace,
   onRemove,
 }: ExerciseMenuProps) {
@@ -55,6 +59,10 @@ export function ExerciseMenu({
         }
       >
         <div className="flex flex-col py-1">
+          <button type="button" className={ACTION} onClick={() => choose(onHistory)}>
+            <HistoryIcon />
+            Voir l’historique
+          </button>
           <button type="button" className={ACTION} onClick={() => choose(onReplace)}>
             <SwapIcon />
             Remplacer par un autre exercice

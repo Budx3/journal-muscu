@@ -202,7 +202,7 @@ describe('Éditeur de routine : menu ⋯ (US46)', () => {
     ],
   });
 
-  it('le menu ⋯ remplace le ✕ : Remplacer, Retirer de la routine, Annuler', async () => {
+  it('le menu ⋯ remplace le ✕ : Historique, Remplacer, Retirer de la routine, Annuler', async () => {
     await db.routines.add(withSets);
     const { user } = await renderEdit(withSets.id);
     expect(screen.queryByRole('button', { name: 'Retirer Développé couché' })).toBeNull();
@@ -212,7 +212,12 @@ describe('Éditeur de routine : menu ⋯ (US46)', () => {
       within(menu)
         .getAllByRole('button')
         .map((button) => button.textContent),
-    ).toEqual(['Remplacer par un autre exercice', 'Retirer de la routine', 'Annuler']);
+    ).toEqual([
+      'Voir l’historique',
+      'Remplacer par un autre exercice',
+      'Retirer de la routine',
+      'Annuler',
+    ]);
     await user.click(within(menu).getByRole('button', { name: 'Annuler' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(rows()).toEqual(['1. Squat', '2. Développé couché', '3. Dips']);

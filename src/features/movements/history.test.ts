@@ -1,7 +1,7 @@
 import { doneSet, emptySet, workoutFixture } from '../../test/dataFixtures';
 import { newId } from '../../lib/ids';
 import type { WorkoutSet } from '../../data/schemas';
-import { bestSet, listRealizations } from './history';
+import { bestSet, bestSetLocation, listRealizations } from './history';
 
 const MOVEMENT = newId();
 
@@ -69,5 +69,15 @@ describe('bestSet', () => {
 
   it('aucune réalisation : aucune meilleure série', () => {
     expect(bestSet([], 'poids_libre')).toBeUndefined();
+  });
+
+  it('à égalité complète, la plus ancienne l’emporte', () => {
+    const older = workout(14, [doneSet(0, 60, 8)]);
+    const newer = workout(26, [doneSet(0, 60, 8)]);
+    const list = listRealizations([newer, older], MOVEMENT);
+    expect(bestSetLocation(list, 'poids_libre')).toEqual({
+      workoutId: older.id,
+      set: { load: 60, reps: 8 },
+    });
   });
 });

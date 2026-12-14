@@ -87,7 +87,12 @@ describe('Menu ⋯ d’un exercice de l’entraînement (US46)', () => {
       within(menu)
         .getAllByRole('button')
         .map((button) => button.textContent),
-    ).toEqual(['Remplacer par un autre exercice', 'Supprimer de l’entraînement', 'Annuler']);
+    ).toEqual([
+      'Voir l’historique',
+      'Remplacer par un autre exercice',
+      'Supprimer de l’entraînement',
+      'Annuler',
+    ]);
     await user.click(within(menu).getByRole('button', { name: 'Annuler' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Récap de fin d'entraînement</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#93c5fd}a:hover{color:#bfdbfe}
+.st{flex:1;background:#292524;border:1px solid #44403c;border-radius:12px;padding:10px 4px;text-align:center}
+.sv{margin:0;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.sl{margin:2px 0 0;font-size:12px;color:#a8a29e}
+.row{display:grid;grid-template-columns:84px minmax(0,1fr) 52px;align-items:center;gap:8px}
+.ml{font-size:13px;font-weight:600}
+.trk{height:18px;border-radius:5px;background:#1c1917;display:flex;overflow:hidden}
+.v{font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.v small{color:#a8a29e;font-size:11px}
+.btn{width:100%;min-height:48px;border-radius:10px;font:600 16px Inter,system-ui,sans-serif}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #1c1917; font-family: Inter, system-ui, sans-serif; color: #f5f5f4; display: flex; flex-direction: column">
+  <div style="height: 56px; flex-shrink: 0; display: flex; align-items: center; padding: 0 16px; background: #292524">
+    <p style="margin: 0; font-size: 18px; font-weight: 600">Bravo</p>
+  </div>
+  <main style="padding: 16px; display: flex; flex-direction: column; gap: 14px">
+    <h1 style="margin: 0; font-size: 20px; font-weight: 700">Entraînement enregistré</h1>
+    <div style="display: flex; gap: 8px">
+      <div class="st"><p class="sv">58 min</p><p class="sl">Durée</p></div>
+      <div class="st"><p class="sv">16</p><p class="sl">Séries</p></div>
+      <div class="st"><p class="sv">6 240</p><p class="sl">Volume kg</p></div>
+    </div>
+
+    <section aria-labelledby="spm" style="background: #292524; border: 1px solid #44403c; border-radius: 14px; padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h2 id="spm" style="margin: 0; font-size: 16px; font-weight: 700">Séries par muscle</h2>
+        <span style="font-size: 12px; color: #a8a29e">séries validées</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div class="row"><span class="ml">Triceps</span><div class="trk" aria-hidden="true"><span style="width: 100%; background: #f472b6"></span></div><span class="v">13</span></div>
+        <div class="row"><span class="ml">Épaules</span><div class="trk" aria-hidden="true"><span style="width: 69%; background: #fb923c"></span></div><span class="v">9</span></div>
+        <div class="row"><span class="ml">Pectoraux</span><div class="trk" aria-hidden="true"><span style="width: 46%; background: #fb7185"></span></div><span class="v">6</span></div>
+
+
+        <div class="row"><span class="ml">Dos</span><div class="trk" aria-hidden="true"><span style="width: 23%; background: #60a5fa"></span></div><span class="v">3</span></div>
+        <div class="row"><span class="ml">Biceps</span><div class="trk" aria-hidden="true"><span style="width: 23%; background: #c084fc"></span></div><span class="v">3</span></div>
+      </div>
+      <p style="margin: 0; font-size: 12px; line-height: 1.4; color: #a8a29e; padding-top: 2px">Une série compte pour chaque muscle travaillé, principal ou secondaire : la somme dépasse donc le total des séries.</p>
+    </section>
+
+    <button class="btn" style="border: 0; background: #f5f5f4; color: #1c1917">Retour à l'accueil</button>
+    <button class="btn" style="border: 1px solid #57534e; background: transparent; color: #f5f5f4">Voir l'historique</button>
+    <a href="#" style="text-align: center; font-size: 15px; font-weight: 600; text-decoration: none; padding: 10px 0">Enregistrer comme routine</a>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
