@@ -1,4 +1,27 @@
+import groovy.json.JsonSlurper
+
 apply plugin: 'com.android.application'
+
+// Version de l'app (US53). versionName = version de package.json, la même que le tag vX.Y.Z.
+// versionCode = majeur × 1 000 000 + mineur × 1 000 + correctif (0.1.1 → 1001) : il ne dépend que
+// de la version, croît strictement avec elle et se recalcule pareil en local comme en CI.
+def appVersion = new JsonSlurper().parse(file('../../package.json')).version as String
+def appVersionCode = { String version ->
+    def parts = version =~ /^(\d+)\.(\d+)\.(\d+)$/
+    if (!parts.matches()) {
+        throw new GradleException("Version de package.json invalide : ${version} (attendu X.Y.Z)")
+    }
+    def (major, minor, patch) = (1..3).collect { parts.group(it) as int }
+    if (minor > 999 || patch > 999) {
+        throw new GradleException("Version ${version} : mineur et correctif doivent rester sous 1000")
+    }
+    return major * 1000000 + minor * 1000 + patch
+}
+
+// Signature des releases (US53) : la clé n'est jamais dans le dépôt. Le workflow de release la
+// décode dans un fichier temporaire et passe chemin, alias et mots de passe par l'environnement.
+// Sans ces variables, l'APK release n'est pas signé (les builds debug ne changent pas).
+def releaseKeystore = System.getenv('JM_KEYSTORE_FILE')
 
 android {
     namespace = "io.github.budx3.journalmuscu"
@@ -7,8 +30,8 @@ android {
         applicationId "io.github.budx3.journalmuscu"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode appVersionCode(appVersion)
+        versionName appVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +39,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (releaseKeystore) {
+                storeFile file(releaseKeystore)
+                storePassword System.getenv('JM_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('JM_KEY_ALIAS')
+                keyPassword System.getenv('JM_KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (releaseKeystore) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

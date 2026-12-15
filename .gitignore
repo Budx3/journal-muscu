@@ -9,3 +9,9 @@ blob-report/
 .vite/
 .claude/settings.local.json
 dist-android/
+
+# Clé de signature de l'app Android (US53) : jamais dans le dépôt.
+*.jks
+*.keystore
+*.p12
+*.b64

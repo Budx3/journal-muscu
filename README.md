@@ -54,6 +54,7 @@ La même app est emballée en app Android avec Capacitor ([stratégie](docs/stra
 - Icône et écran de démarrage : image source `assets/logo.png` (dessin clair sur fond transparent, 1024 px). Pour les changer, remplacer ce fichier puis lancer `npm run android:assets` et commiter les fichiers régénérés dans `android/`.
 - Le bouton ou geste retour d'Android suit la navigation de l'app ; sur l'accueil, il met l'app en arrière-plan sans la fermer.
 - La CI construit l'APK debug à chaque push et pull request : job « APK Android (debug) », artefact `app-debug-apk`.
+- Releases (US53) : un tag `vX.Y.Z` égal à la version de `package.json` lance `.github/workflows/release.yml`, qui signe l'APK avec la clé de l'app et le publie dans une GitHub Release (`journal-muscu-vX.Y.Z.apk`). Clé, secrets et publication : [docs/signature.md](docs/signature.md). Installation et mises à jour avec Obtainium : [docs/installation.md](docs/installation.md).
 
 ### Installer l'APK de test sur le téléphone
 
