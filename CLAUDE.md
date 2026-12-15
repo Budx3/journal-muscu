@@ -44,6 +44,7 @@ Les tests unitaires sont placés à côté du code (`*.test.ts(x)`).
 - `npm run e2e` : tests Playwright contre le build de production (lancer `npm run build` avant).
 - `npm run build:android` : build de la cible app (mode Vite `android`, dans `dist-android/`, sans service worker) puis `cap sync android`.
 - `npm run android:apk` : APK debug via Gradle (`android/app/build/outputs/apk/debug/app-debug.apk`) ; nécessite Java 21 et le SDK Android, sinon passer par la CI.
+- `npm run android:assets` : régénère l'icône et l'écran de démarrage Android depuis `assets/logo.png` (résultat commité dans `android/`).
 
 ## Règles
 

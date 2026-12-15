@@ -51,6 +51,8 @@ Les icônes de `public/` sont générées par `node scripts/generate-icons.mjs`.
 La même app est emballée en app Android avec Capacitor ([stratégie](docs/strategie-native.md)). Le projet Android est dans `android/`.
 
 - Build : `npm run build:android` (mode Vite `android`, sortie `dist-android/`, servie à la racine de la WebView, sans service worker), puis `npm run android:apk`.
+- Icône et écran de démarrage : image source `assets/logo.png` (dessin clair sur fond transparent, 1024 px). Pour les changer, remplacer ce fichier puis lancer `npm run android:assets` et commiter les fichiers régénérés dans `android/`.
+- Le bouton ou geste retour d'Android suit la navigation de l'app ; sur l'accueil, il met l'app en arrière-plan sans la fermer.
 - La CI construit l'APK debug à chaque push et pull request : job « APK Android (debug) », artefact `app-debug-apk`.
 
 ### Installer l'APK de test sur le téléphone

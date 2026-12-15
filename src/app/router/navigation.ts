@@ -73,6 +73,11 @@ function subscribe(listener: () => void) {
   };
 }
 
+/** Nombre de modales ouvertes au-dessus de la page courante (US20). */
+export function currentModalDepth(): number {
+  return readModalDepth(window.history.state);
+}
+
 /** Chemin courant (`/reglages/mouvements`). */
 export function currentPath(): string {
   return pathFromHash(window.location.hash);

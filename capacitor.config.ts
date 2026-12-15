@@ -9,6 +9,15 @@ const config: CapacitorConfig = {
   appId: 'io.github.budx3.journalmuscu',
   appName: 'Journal Muscu',
   webDir: 'dist-android',
+  plugins: {
+    // Bord à bord (US51) : la WebView couvre l'écran et respecte `viewport-fit=cover` ; l'app
+    // place son contenu avec env(safe-area-inset-*). Icônes des barres selon le thème du téléphone.
+    SystemBars: {
+      insetsHandling: 'native',
+      initialViewportFitValueHint: 'cover',
+      style: 'DEFAULT',
+    },
+  },
 };
 
 export default config;

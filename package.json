@@ -15,10 +15,12 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "build:android": "tsc -b && vite build --mode android && cap sync android",
-    "android:apk": "node scripts/android-apk.mjs"
+    "android:apk": "node scripts/android-apk.mjs",
+    "android:assets": "npx --yes @capacitor/assets@4.0.0 generate --android --iconBackgroundColor #292524 --iconBackgroundColorDark #292524 --splashBackgroundColor #292524 --splashBackgroundColorDark #1c1917"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.1",
+    "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.7.1",
     "dexie": "^4.4.7",
     "react": "^19.3.1",
