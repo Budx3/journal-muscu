@@ -76,8 +76,10 @@ describe('Minuteur de repos sur l’écran d’entraînement (US28)', () => {
     const { card, user } = await startWith(120);
     await user.click(within(card).getByRole('button', { name: 'Valider la série 1' }));
     await waitFor(() => expect(timer()).toHaveTextContent('2:00'));
+    // Le rendu « 2:00 » peut précéder l'abonnement à visibilitychange (effet passif) : on attend
+    // le recalcul, fait par l'écouteur ou par la vérification initiale de l'effet.
     elapse(50);
-    expect(timer()).toHaveTextContent('1:10');
+    await waitFor(() => expect(timer()).toHaveTextContent('1:10'));
 
     await user.click(within(card).getByRole('button', { name: 'Valider la série 2' }));
     await waitFor(() => expect(timer()).toHaveTextContent('2:00'));
