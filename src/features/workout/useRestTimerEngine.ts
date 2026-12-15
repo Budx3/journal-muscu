@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { restAlarm } from '../../platform';
 import { useToast } from '../../ui/toast';
 import {
   isOver,
@@ -11,8 +12,7 @@ import {
 import { readRestTimer, writeRestTimer } from './restTimerStore';
 
 export const REST_END_MESSAGE = 'Fin du repos';
-/** Vibration de fin de repos : deux impulsions. */
-export const REST_END_VIBRATION = [300, 150, 300];
+export { REST_END_VIBRATION } from '../../platform/webRestAlarm';
 /**
  * Une fin constatée plus tard que ce délai a eu lieu en arrière-plan (minuteries gelées) ou app
  * fermée : on ne fait pas vibrer au retour, seul le toast s'affiche.
@@ -22,20 +22,15 @@ const FOREGROUND_END_TOLERANCE_MS = 2000;
 export interface RestTimerControls {
   /** Secondes restantes ; `undefined` sans repos en cours. */
   remaining: number | undefined;
-  /** Démarre un repos complet pour un entraînement, ou le relance s'il est en cours. */
-  start: (workoutId: string, restSec: number) => void;
+  /**
+   * Démarre un repos complet pour un entraînement, ou le relance s'il est en cours. `label`
+   * (mouvement et série) est transmis à la plateforme pour la future notification.
+   */
+  start: (workoutId: string, restSec: number, label?: string) => void;
   /** +15 s ou −15 s. */
   shift: (deltaSec: number) => void;
   /** Passer : arrête le repos. */
   skip: () => void;
-}
-
-function vibrate() {
-  try {
-    if ('vibrate' in navigator) navigator.vibrate(REST_END_VIBRATION);
-  } catch {
-    // Vibration refusée par le navigateur : le toast suffit.
-  }
 }
 
 /**
@@ -46,6 +41,9 @@ function vibrate() {
  * La seule source de vérité est l'heure de fin, enregistrée à chaque changement. Une minuterie ne
  * sert qu'à rafraîchir l'affichage à chaque nouvelle seconde ; au retour au premier plan, tout est
  * recalculé depuis l'heure courante.
+ *
+ * La plateforme (US50, `restAlarm`) reçoit chaque heure de fin (start, adjust, cancel) ; elle n'est
+ * qu'un exécutant, recalé sur l'heure de fin enregistrée si elle l'a perdue (rechargement).
  */
 export function useRestTimerEngine(workoutId: string | undefined): RestTimerControls {
   const showToast = useToast();
@@ -81,7 +79,7 @@ export function useRestTimerEngine(workoutId: string | undefined): RestTimerCont
       announced.current = current;
       writeRestTimer(undefined);
       setTimer(undefined);
-      if (at - current.endsAt <= FOREGROUND_END_TOLERANCE_MS) vibrate();
+      if (at - current.endsAt <= FOREGROUND_END_TOLERANCE_MS) restAlarm.ring();
       showToast(REST_END_MESSAGE);
     }
 
@@ -93,17 +91,38 @@ export function useRestTimerEngine(workoutId: string | undefined): RestTimerCont
     };
   }, [active, showToast]);
 
+  // Recalage de la plateforme sur l'heure de fin enregistrée : repos retrouvé après un
+  // rechargement, repos terminé, ou entraînement terminé (plus de repos actif).
+  const activeEndAt = active?.endsAt;
+  useEffect(() => {
+    const state = restAlarm.getState();
+    if (activeEndAt === undefined) {
+      if (state) restAlarm.cancel();
+    } else if (!state) {
+      restAlarm.start(activeEndAt, '');
+    } else if (state.endAt !== activeEndAt) {
+      restAlarm.adjust(activeEndAt);
+    }
+  }, [activeEndAt]);
+
   return {
     remaining: active ? remainingSec(active, now) : undefined,
-    start: (startedFor, restSec) => {
+    start: (startedFor, restSec, label = '') => {
       const at = Date.now();
-      apply(startRest(startedFor, restSec, at), at);
+      const next = startRest(startedFor, restSec, at);
+      restAlarm.start(next.endsAt, label);
+      apply(next, at);
     },
     shift: (deltaSec) => {
       if (!active) return;
       const at = Date.now();
-      apply(shiftRest(active, deltaSec, at), at);
+      const next = shiftRest(active, deltaSec, at);
+      restAlarm.adjust(next.endsAt);
+      apply(next, at);
     },
-    skip: () => apply(undefined, Date.now()),
+    skip: () => {
+      restAlarm.cancel();
+      apply(undefined, Date.now());
+    },
   };
 }

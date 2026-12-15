@@ -2,6 +2,7 @@ import {
   isOver,
   msUntilNextChange,
   remainingSec,
+  restLabel,
   shiftRest,
   startRest,
   type RestTimer,
@@ -57,5 +58,15 @@ describe('Minuteur de repos : calculs (US28)', () => {
     expect(msUntilNextChange(timer, T)).toBe(1000);
     expect(msUntilNextChange(timer, T + 300)).toBe(700);
     expect(msUntilNextChange(timer, T + s(120))).toBe(0);
+  });
+});
+
+describe('restLabel (US50)', () => {
+  it('nomme le mouvement et la série', () => {
+    expect(restLabel('Squat', 2)).toBe('Squat · série 2');
+  });
+
+  it('sans nom de mouvement, la série seule', () => {
+    expect(restLabel('', 1)).toBe('Série 1');
   });
 });
