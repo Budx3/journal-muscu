@@ -66,3 +66,18 @@ describe('rappel sur l’accueil (US39)', () => {
     expect(await screen.findByText('Aucune sauvegarde pour le moment')).toBeInTheDocument();
   });
 });
+
+describe('rappel sur l’accueil dans l’app native (US52)', () => {
+  it('ajoute que désinstaller l’app efface les données', async () => {
+    await addWorkout();
+    render(<BackupReminder native />);
+    expect(await screen.findByText('Désinstaller l’app efface tes données.')).toBeInTheDocument();
+  });
+
+  it('sur le web, n’ajoute rien', async () => {
+    await addWorkout();
+    render(<BackupReminder native={false} />);
+    expect(await screen.findByText('Aucune sauvegarde pour le moment')).toBeInTheDocument();
+    expect(screen.queryByText('Désinstaller l’app efface tes données.')).not.toBeInTheDocument();
+  });
+});

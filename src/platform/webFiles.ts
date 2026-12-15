@@ -1,6 +1,5 @@
-/** Livraison d'un fichier exporté (US37, US38) : feuille de partage d'Android, sinon téléchargement. */
-
-export type Delivery = 'partage' | 'telecharge' | 'annule';
+/** Livraison d'un fichier exporté sur le web (US37, US38) : feuille de partage, sinon téléchargement. */
+import type { Delivery } from './files';
 
 /** Temps laissé au navigateur pour lire le fichier avant de libérer son adresse. */
 const REVOKE_DELAY_MS = 60_000;
@@ -26,7 +25,7 @@ function isAbort(error: unknown): boolean {
  * pas tous les types, dont souvent le JSON), le fichier est téléchargé. Si l'utilisateur ferme la
  * feuille de partage, rien n'est téléchargé : « annule ».
  */
-export async function deliverFile(name: string, content: string, type: string): Promise<Delivery> {
+export async function saveFileWeb(name: string, content: string, type: string): Promise<Delivery> {
   const file = new File([content], name, { type });
   if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
     try {

@@ -63,3 +63,20 @@ La même app est emballée en app Android avec Capacitor ([stratégie](docs/stra
 4. Réactiver Auto Blocker.
 
 L'APK debug et la PWA sont deux apps distinctes : leurs données ne sont pas partagées. Pour déboguer : `chrome://inspect` sur l'ordinateur, téléphone branché en USB avec le débogage USB activé.
+
+### Exporter et importer dans l'app
+
+Réglages › Sauvegarde, mêmes boutons que sur le web. Dans l'app, l'export écrit le fichier dans le dossier **Documents** du téléphone (Mes fichiers › Stockage interne › Documents), puis ouvre la feuille de partage d'Android pour l'envoyer vers Drive, un mail… Fermer la feuille de partage ne perd rien : le fichier reste dans Documents. Le nom et le contenu sont les mêmes que sur le web (`journal-muscu-AAAA-MM-JJ.json`, `journal-muscu-historique-AAAA-MM-JJ.csv`). Aucune permission de stockage n'est demandée. L'import se fait par le bouton habituel, qui ouvre le sélecteur de fichiers d'Android.
+
+Désinstaller l'app efface ses données : garder une sauvegarde récente.
+
+### Passer de la PWA à l'app
+
+L'app a son propre stockage, séparé de Chrome : les données de la PWA n'y sont pas. Pour les y amener :
+
+1. **Exporter depuis la PWA** : ouvrir la PWA, Réglages › Sauvegarde › « Exporter tout (JSON) ». Noter les compteurs de départ : nombre de mouvements (Réglages › Mouvements), de routines (Réglages › Routines) et d'entraînements (Historique).
+2. **Installer l'APK** (voir plus haut).
+3. **Importer dans l'app** : Réglages › Importer depuis Claude › choisir le fichier `journal-muscu-AAAA-MM-JJ.json` (dans Téléchargements, ou là où la feuille de partage l'a envoyé), l'aperçu affiche les nombres de mouvements, routines et entraînements du fichier ; importer.
+4. **Vérifier les compteurs** : les mêmes nombres de mouvements, routines et entraînements que dans la PWA.
+
+Le chemin inverse marche aussi : un export fait dans l'app se réimporte dans la PWA.

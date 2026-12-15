@@ -8,7 +8,7 @@ import {
   workoutFixture,
 } from '../../test/dataFixtures';
 import { buildCsv, exportHistoryAsCsv } from './exportCsv';
-import { captureDownloads } from './testDelivery';
+import { captureDownloads } from '../../platform/testFiles';
 
 const bench = movementFixture();
 // Midi en heure locale : la date écrite ne dépend pas du fuseau de la machine.

@@ -1,9 +1,9 @@
-import { deliverFile } from './deliverFile';
-import { captureDownloads, stubShare } from './testDelivery';
+import { captureDownloads, stubShare } from './testFiles';
+import { saveFileWeb } from './webFiles';
 
-const deliver = () => deliverFile('a.json', '{}', 'application/json');
+const deliver = () => saveFileWeb('a.json', '{}', 'application/json');
 
-describe('deliverFile', () => {
+describe('enregistrement web (US37, US38)', () => {
   const downloads = captureDownloads();
 
   it('télécharge quand le partage n’existe pas', async () => {

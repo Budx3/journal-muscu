@@ -1,6 +1,8 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
-import { selectRestAlarm } from './index';
+import { selectRestAlarm, selectSaveFile } from './index';
+import { saveFileNative } from './nativeFiles';
+import { saveFileWeb } from './webFiles';
 import { createNativeRestAlarm } from './nativeRestAlarm';
 import type { RestAlarm } from './restAlarm';
 import { REST_END_VIBRATION, createWebRestAlarm } from './webRestAlarm';
@@ -83,12 +85,28 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
+describe('enregistrement des fichiers selon la plateforme (US52)', () => {
+  it('web dans un navigateur, Documents et partage natif dans l’app Android', () => {
+    expect(selectSaveFile(false)).toBe(saveFileWeb);
+    expect(selectSaveFile(true)).toBe(saveFileNative);
+  });
+});
+
 describe('frontière de la couche plateforme (US50)', () => {
   it('aucun appel direct à navigator.vibrate ni navigator.wakeLock hors de src/platform', () => {
     const src = join(process.cwd(), 'src');
     const offenders = sourceFiles(src)
       .filter((path) => !relative(src, path).startsWith(`platform${sep}`))
       .filter((path) => /navigator\s*\.\s*(vibrate|wakeLock)/.test(readFileSync(path, 'utf-8')))
+      .map((path) => relative(src, path));
+    expect(offenders).toEqual([]);
+  });
+
+  it('aucun import de Capacitor hors de src/platform (US52)', () => {
+    const src = join(process.cwd(), 'src');
+    const offenders = sourceFiles(src)
+      .filter((path) => !relative(src, path).startsWith(`platform${sep}`))
+      .filter((path) => /from\s+['"]@capacitor\//.test(readFileSync(path, 'utf-8')))
       .map((path) => relative(src, path));
     expect(offenders).toEqual([]);
   });
@@ -101,5 +119,27 @@ describe("permissions de l'app Android (US50)", () => {
       'utf-8',
     );
     expect(manifest).toContain('<uses-permission android:name="android.permission.VIBRATE" />');
+  });
+});
+
+describe('aucune permission de stockage large (US52)', () => {
+  /** Manifeste de l'app et ceux des plugins Capacitor, fusionnés dans l'APK. */
+  function manifests(): string[] {
+    const plugins = join(process.cwd(), 'node_modules', '@capacitor');
+    const pluginManifests = readdirSync(plugins)
+      .map((name) => join(plugins, name, 'android', 'src', 'main', 'AndroidManifest.xml'))
+      .filter((path) => existsSync(path));
+    return [
+      join(process.cwd(), 'android', 'app', 'src', 'main', 'AndroidManifest.xml'),
+      ...pluginManifests,
+    ];
+  }
+
+  it('ni accès à tous les fichiers, ni lecture ou écriture du stockage partagé', () => {
+    const storage =
+      /android\.permission\.(MANAGE_EXTERNAL_STORAGE|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE|READ_MEDIA_\w+)/;
+    const offenders = manifests().filter((path) => storage.test(readFileSync(path, 'utf-8')));
+    expect(manifests().length).toBeGreaterThan(1);
+    expect(offenders).toEqual([]);
   });
 });

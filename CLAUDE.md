@@ -12,7 +12,7 @@ La même base de code est aussi emballée en app Android avec Capacitor (epic E6
 - vite-plugin-pwa (Workbox) pour le hors ligne et les mises à jour.
 - Dexie + Zod pour la base locale (US05), Tailwind pour le thème (US08), routage en mode hash (US07).
 - Hébergement : GitHub Pages sous `/journal-muscu/`.
-- Capacitor 8 (core, cli, android) pour l'app Android : projet `android/` commité, APK construit par la CI (Java 21). Détection de la plateforme : `Capacitor.isNativePlatform()`, uniquement dans `src/platform`.
+- Capacitor 8 (core, cli, android ; plugins app, filesystem, share) pour l'app Android : projet `android/` commité, APK construit par la CI (Java 21). Détection de la plateforme : `Capacitor.isNativePlatform()`, uniquement dans `src/platform`.
 - Pas de dépendance hors de cette liste sans accord.
 
 ## Arborescence
