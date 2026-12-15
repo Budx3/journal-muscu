@@ -127,4 +127,24 @@ describe('goBackFromModal (US16)', () => {
     expect(window.location.hash).toBe('#/historique');
     expect(modalDepth()).toBe(0);
   });
+
+  it('la modale démontée avant la fin du recul ne recule pas une fois de plus (US24)', async () => {
+    window.history.replaceState({ rang: 0 }, '', '#/entrainement');
+    const entry = openModalEntry(() => {});
+    // Navigateur lent : le recul demandé arrive après le minuteur de fermeture de la modale.
+    const go = window.history.go.bind(window.history);
+    const spy = vi
+      .spyOn(window.history, 'go')
+      .mockImplementation((delta) => void setTimeout(() => go(delta), 20));
+    const popped = nextPopState();
+
+    goBackFromModal('/');
+    entry.release(); // l'entraînement supprimé démonte la confirmation encore ouverte
+    await popped;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(spy.mock.calls).toEqual([[-1]]);
+    expect(window.location.hash).toBe('#/');
+    spy.mockRestore();
+  });
 });

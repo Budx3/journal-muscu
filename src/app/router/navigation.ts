@@ -146,6 +146,11 @@ export function goBackFromModal(fallbackPath: string, pages = 1) {
   if (available < pages) {
     window.addEventListener('popstate', () => replace(fallbackPath), { once: true });
   }
+  // Ce recul retire déjà les entrées des modales : celles qui se démontent avant qu'il arrive
+  // (navigateur lent) ne doivent pas reculer une fois de plus.
+  cancelPendingBack();
+  backInFlight = true;
+  window.addEventListener('popstate', () => (backInFlight = false), { once: true });
   window.history.go(-steps);
 }
 
@@ -159,6 +164,14 @@ export interface ModalEntry {
 
 /** Retour différé d'une modale qui vient de se fermer ; `keep` est la profondeur à retrouver. */
 let pendingBack: { keep: number; timer: ReturnType<typeof setTimeout> } | null = null;
+
+/** Vrai entre le recul lancé par `goBackFromModal` et son arrivée (événement popstate). */
+let backInFlight = false;
+
+function cancelPendingBack() {
+  if (pendingBack) clearTimeout(pendingBack.timer);
+  pendingBack = null;
+}
 
 /**
  * Bouton retour Android et modales (US20). À l'ouverture, ajoute une entrée d'historique sans
@@ -200,7 +213,7 @@ export function openModalEntry(onBack: () => void): ModalEntry {
     isTop: () => readModalDepth(window.history.state) === depth,
     release: () => {
       window.removeEventListener('popstate', onPopState);
-      if (readModalDepth(window.history.state) < depth) return;
+      if (backInFlight || readModalDepth(window.history.state) < depth) return;
       const keep = Math.min(depth - 1, pendingBack?.keep ?? depth - 1);
       if (pendingBack) clearTimeout(pendingBack.timer);
       pendingBack = {
