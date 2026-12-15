@@ -1,8 +1,8 @@
 /** Export de l'historique en CSV pour un tableur français (US38). Une ligne par série validée. */
 import type { Movement, Workout } from '../../data/schemas';
 import { localDay } from '../../lib/localDay';
+import { saveFile, type Delivery, type SaveFile } from '../../platform';
 import { EQUIPMENT_LABELS, MOVEMENT_TYPE_LABELS, MUSCLE_LABELS } from '../movements/labels';
-import { deliverFile, type Delivery } from './deliverFile';
 import { readStoredData } from './exportJson';
 
 export const CSV_COLUMNS = [
@@ -69,9 +69,12 @@ export function buildCsv(workouts: readonly Workout[], movements: readonly Movem
 }
 
 /** N'est pas une sauvegarde complète : la date du dernier export ne change pas. */
-export async function exportHistoryAsCsv(now: Date = new Date()): Promise<Delivery> {
+export async function exportHistoryAsCsv(
+  now: Date = new Date(),
+  save: SaveFile = saveFile,
+): Promise<Delivery> {
   const { workouts, movements } = await readStoredData();
-  return deliverFile(
+  return save(
     `journal-muscu-historique-${localDay(now)}.csv`,
     buildCsv(workouts, movements),
     'text/csv',

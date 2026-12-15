@@ -30,3 +30,30 @@ test.describe('Exporter en JSON (US37)', () => {
     await expect(page.getByText('Dernière sauvegarde : aujourd’hui')).toBeVisible();
   });
 });
+
+test.describe('Exporter l’historique en CSV (US38, inchangé sur le web : US52)', () => {
+  test('le bouton télécharge le CSV sans changer la date de sauvegarde', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'canShare', { value: undefined });
+    });
+    await seedFinishedWorkout(page, {
+      name: 'Push A',
+      startedAt: '2026-11-28T17:00:00.000Z',
+      endedAt: '2026-11-28T18:05:00.000Z',
+      exercises: [{ key: 'developpe-couche', sets: [{ load: 62.5, reps: 8 }] }],
+    });
+    await page.goto('./#/reglages');
+
+    const downloading = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Exporter l’historique (CSV)' }).tap();
+    const download = await downloading;
+
+    expect(download.suggestedFilename()).toMatch(
+      /^journal-muscu-historique-\d{4}-\d{2}-\d{2}\.csv$/,
+    );
+    const bytes = await readFile(await download.path());
+    expect([...bytes.subarray(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
+    expect(bytes.toString('utf8')).toContain('Push A');
+    await expect(page.getByText('Aucune sauvegarde pour le moment')).toBeVisible();
+  });
+});

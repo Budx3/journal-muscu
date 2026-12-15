@@ -634,3 +634,88 @@ Ne modifie rien. Cherche :
 - tout risque de perte ou de corruption de données.
 Donne une liste classée : bloquant, à corriger, remarque. Pour chaque point : fichier, ligne, scénario qui casse.
 ```
+
+---
+
+# Après le MVP — App native Android (epic E6)
+
+Stratégie et résultats du spike : `docs/strategie-native.md`. Avant le lot 16, valider l'appId (question ouverte d'US49) : il est définitif.
+
+| Lot | Tickets | Pts | Niveau |
+|---|---|---|---|
+| 16. Socle natif | US49, US50, US51 | 11 | L3 |
+| 17. Données et distribution | US52, US53 | 10 | L3 |
+
+---
+
+## Lot 16 — Socle natif
+
+**3 tickets · 11 pts · L3 : opusplan · effort high · mode plan**  
+Vérification manuelle : L'APK du run CI s'installe sur l'A35, tous les parcours marchent comme dans la PWA, le retour Android ne ferme jamais l'app par erreur, la PWA sur GitHub Pages marche toujours.
+
+Commande :
+
+```
+claude --model opusplan --effort high --permission-mode plan
+```
+
+Prompt :
+
+```
+Lot 16 — Socle natif (3 tickets, 11 points)
+
+Lis docs/tickets/README.md et docs/strategie-native.md, puis ces tickets, dans cet ordre :
+- docs/tickets/US49-socle-capacitor.md — Emballer l'app dans Capacitor et produire un APK en CI
+- docs/tickets/US50-couche-plateforme.md — Isoler les fonctions de l'appareil derrière une couche plateforme
+- docs/tickets/US51-integration-android.md — Faire se comporter l'app comme une app Android
+
+Tu es en mode plan : présente UN seul plan pour tout le lot, ticket par ticket, puis attends ma validation.
+Règles du lot :
+- Implémente les tickets dans l'ordre ci-dessus. Un commit par ticket, message « USxx : titre du ticket ».
+- Pour chaque ticket, écris les tests unitaires et e2e demandés dans sa section « Comment tester ».
+- Coche dans chaque fichier de ticket les critères d'acceptation couverts par un test.
+- Ne lance la suite complète (lint, tests unitaires, e2e Playwright, build) qu'à la fin du lot, puis corrige jusqu'à tout vert.
+- Ne touche à aucun ticket hors de ce lot. Si une question ouverte ou une contradiction bloque, arrête-toi et pose-moi la question au lieu de choisir.
+
+Termine par un récap court :
+1. Tickets faits et commits.
+2. Critères non couverts par un test, avec la raison.
+3. Une seule liste de vérifications à faire à la main sur le téléphone pour tout le lot.
+```
+
+---
+
+## Lot 17 — Données et distribution
+
+**2 tickets · 10 pts · L3 : opusplan · effort high · mode plan**  
+Vérification manuelle : Mes données migrées de la PWA vers l'app avec les mêmes compteurs ; export retrouvé dans Mes fichiers ; release v0.1.1 installée par-dessus v0.1.0 via Obtainium sans perte de données.
+À faire par Romain pendant le lot : créer la clé de signature et les 4 secrets GitHub (US53, procédure dans docs/signature.md). Exporter ses données avant d'installer la première release signée.
+
+Commande :
+
+```
+claude --model opusplan --effort high --permission-mode plan
+```
+
+Prompt :
+
+```
+Lot 17 — Données et distribution (2 tickets, 10 points)
+
+Lis docs/tickets/README.md et docs/strategie-native.md, puis ces tickets, dans cet ordre :
+- docs/tickets/US52-fichiers-natifs-migration.md — Exporter et importer des fichiers dans l'app native, et migrer mes données
+- docs/tickets/US53-apk-signe-releases.md — Publier un APK signé à chaque version et l'installer avec Obtainium
+
+Tu es en mode plan : présente UN seul plan pour tout le lot, ticket par ticket, puis attends ma validation.
+Règles du lot :
+- Implémente les tickets dans l'ordre ci-dessus. Un commit par ticket, message « USxx : titre du ticket ».
+- Pour chaque ticket, écris les tests unitaires et e2e demandés dans sa section « Comment tester ».
+- Coche dans chaque fichier de ticket les critères d'acceptation couverts par un test.
+- Ne lance la suite complète (lint, tests unitaires, e2e Playwright, build) qu'à la fin du lot, puis corrige jusqu'à tout vert.
+- Ne touche à aucun ticket hors de ce lot. Si une question ouverte ou une contradiction bloque, arrête-toi et pose-moi la question au lieu de choisir.
+
+Termine par un récap court :
+1. Tickets faits et commits.
+2. Critères non couverts par un test, avec la raison.
+3. Une seule liste de vérifications à faire à la main sur le téléphone pour tout le lot.
+```

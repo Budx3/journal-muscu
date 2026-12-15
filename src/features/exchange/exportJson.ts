@@ -5,7 +5,7 @@ import type { ExchangeFile } from '../../data/exchangeSchemas';
 import type { Movement, PlannedSet, Routine, Workout } from '../../data/schemas';
 import { updateSettings } from '../../data/settings';
 import { localDay } from '../../lib/localDay';
-import { deliverFile, type Delivery } from './deliverFile';
+import { saveFile, type Delivery, type SaveFile } from '../../platform';
 
 export interface StoredData {
   movements: Movement[];
@@ -90,11 +90,17 @@ export function buildExportFile(data: StoredData, exportedAt: string): ExchangeF
   });
 }
 
-/** Exporte tout et note la date de sauvegarde, sauf si le partage est annulé. */
-export async function exportAllAsJson(now: Date = new Date()): Promise<Delivery> {
+/**
+ * Exporte tout et note la date de sauvegarde, sauf si le partage est annulé. Le contenu est
+ * construit ici ; la plateforme (web ou app native, US52) ne fait que l'écrire.
+ */
+export async function exportAllAsJson(
+  now: Date = new Date(),
+  save: SaveFile = saveFile,
+): Promise<Delivery> {
   const exportedAt = now.toISOString();
   const file = buildExportFile(await readStoredData(), exportedAt);
-  const delivery = await deliverFile(
+  const delivery = await save(
     `journal-muscu-${localDay(now)}.json`,
     JSON.stringify(file, null, 2),
     'application/json',

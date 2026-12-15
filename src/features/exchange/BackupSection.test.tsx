@@ -5,7 +5,7 @@ import { updateSettings } from '../../data/settings';
 import { clearDatabase, movementFixture, workoutFixture } from '../../test/dataFixtures';
 import { ToastProvider } from '../../ui/ToastProvider';
 import { BackupSection } from './BackupSection';
-import { captureDownloads } from './testDelivery';
+import { captureDownloads } from '../../platform/testFiles';
 
 beforeEach(clearDatabase);
 
@@ -47,5 +47,23 @@ describe('Réglages › Sauvegarde (US37)', () => {
     await userEvent.setup().click(screen.getByRole('button', { name: 'Exporter tout (JSON)' }));
     expect(await screen.findByText('Dernière sauvegarde : aujourd’hui')).toBeInTheDocument();
     expect(screen.queryByText(title)).not.toBeInTheDocument();
+  });
+});
+
+describe('Réglages › Sauvegarde dans l’app native (US52)', () => {
+  it('la carte d’alerte dit que désinstaller l’app efface les données', async () => {
+    const bench = movementFixture();
+    await db.movements.add(bench);
+    await db.workouts.add(workoutFixture([bench.id]) as never);
+    render(
+      <ToastProvider>
+        <BackupSection native />
+      </ToastProvider>,
+    );
+    expect(
+      await screen.findByText(
+        'Tes données ne vivent que dans cette app : la désinstaller les efface. Exporte-les régulièrement.',
+      ),
+    ).toBeInTheDocument();
   });
 });

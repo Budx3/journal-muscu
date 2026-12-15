@@ -54,6 +54,7 @@ La même app est emballée en app Android avec Capacitor ([stratégie](docs/stra
 - Icône et écran de démarrage : image source `assets/logo.png` (dessin clair sur fond transparent, 1024 px). Pour les changer, remplacer ce fichier puis lancer `npm run android:assets` et commiter les fichiers régénérés dans `android/`.
 - Le bouton ou geste retour d'Android suit la navigation de l'app ; sur l'accueil, il met l'app en arrière-plan sans la fermer.
 - La CI construit l'APK debug à chaque push et pull request : job « APK Android (debug) », artefact `app-debug-apk`.
+- Releases (US53) : un tag `vX.Y.Z` égal à la version de `package.json` lance `.github/workflows/release.yml`, qui signe l'APK avec la clé de l'app et le publie dans une GitHub Release (`journal-muscu-vX.Y.Z.apk`). Clé, secrets et publication : [docs/signature.md](docs/signature.md). Installation et mises à jour avec Obtainium : [docs/installation.md](docs/installation.md).
 
 ### Installer l'APK de test sur le téléphone
 
@@ -63,3 +64,20 @@ La même app est emballée en app Android avec Capacitor ([stratégie](docs/stra
 4. Réactiver Auto Blocker.
 
 L'APK debug et la PWA sont deux apps distinctes : leurs données ne sont pas partagées. Pour déboguer : `chrome://inspect` sur l'ordinateur, téléphone branché en USB avec le débogage USB activé.
+
+### Exporter et importer dans l'app
+
+Réglages › Sauvegarde, mêmes boutons que sur le web. Dans l'app, l'export écrit le fichier dans le dossier **Documents** du téléphone (Mes fichiers › Stockage interne › Documents), puis ouvre la feuille de partage d'Android pour l'envoyer vers Drive, un mail… Fermer la feuille de partage ne perd rien : le fichier reste dans Documents. Le nom et le contenu sont les mêmes que sur le web (`journal-muscu-AAAA-MM-JJ.json`, `journal-muscu-historique-AAAA-MM-JJ.csv`). Aucune permission de stockage n'est demandée. L'import se fait par le bouton habituel, qui ouvre le sélecteur de fichiers d'Android.
+
+Désinstaller l'app efface ses données : garder une sauvegarde récente.
+
+### Passer de la PWA à l'app
+
+L'app a son propre stockage, séparé de Chrome : les données de la PWA n'y sont pas. Pour les y amener :
+
+1. **Exporter depuis la PWA** : ouvrir la PWA, Réglages › Sauvegarde › « Exporter tout (JSON) ». Noter les compteurs de départ : nombre de mouvements (Réglages › Mouvements), de routines (Réglages › Routines) et d'entraînements (Historique).
+2. **Installer l'APK** (voir plus haut).
+3. **Importer dans l'app** : Réglages › Importer depuis Claude › choisir le fichier `journal-muscu-AAAA-MM-JJ.json` (dans Téléchargements, ou là où la feuille de partage l'a envoyé), l'aperçu affiche les nombres de mouvements, routines et entraînements du fichier ; importer.
+4. **Vérifier les compteurs** : les mêmes nombres de mouvements, routines et entraînements que dans la PWA.
+
+Le chemin inverse marche aussi : un export fait dans l'app se réimporte dans la PWA.

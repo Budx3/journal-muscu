@@ -100,3 +100,17 @@ Hors des 43 tickets et des 15 lots ci-dessus.
 | [US44](US44-reordonner-entrainement.md) | Réordonner les exercices pendant l'entraînement | F3.2 | 3 | 2 | US17, US24, US25 |
 | [US45](US45-materiel-pictos.md) | Matériel des mouvements, pictogrammes et noms lisibles | F1.4 | 5 | 3 | US05, US09, US11, US12, US14, US20, US37, US40, US41, US43 |
 | [US46](US46-remplacer-supprimer-exercice.md) | Remplacer ou supprimer un exercice de l'entraînement et de la routine | F3.2 | 5 | 2 | US16, US20, US22, US23, US25, US45 |
+
+## E6 — App native Android (21 pts)
+
+Après le MVP. Passage de la PWA à une app Android via Capacitor, pour le minuteur sur écran verrouillé (lot C, à venir). Stratégie, résultats du spike sur le Samsung A35 et décisions : `docs/strategie-native.md`.
+
+| US | Titre | Feature | Pts | Niveau | Dépend de |
+| --- | --- | --- | --- | --- | --- |
+| [US49](US49-socle-capacitor.md) | Emballer l'app dans Capacitor et produire un APK en CI | F6.1 | 5 | 3 | US02, US03, US32 |
+| [US50](US50-couche-plateforme.md) | Isoler les fonctions de l'appareil derrière une couche plateforme | F6.1 | 3 | 3 | US49, US28, US32 |
+| [US51](US51-integration-android.md) | Faire se comporter l'app comme une app Android | F6.1 | 3 | 3 | US49, US07 |
+| [US52](US52-fichiers-natifs-migration.md) | Exporter et importer des fichiers dans l'app native, et migrer mes données | F6.2 | 5 | 3 | US49, US50, US37, US38, US39, US40 |
+| [US53](US53-apk-signe-releases.md) | Publier un APK signé à chaque version et l'installer avec Obtainium | F6.3 | 5 | 3 | US49 |
+
+Question ouverte : appId de l'app (US49), à valider par Romain avant le lot 16. Il est définitif.

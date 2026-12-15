@@ -13,7 +13,7 @@ import {
   workoutFixture,
 } from '../../test/dataFixtures';
 import { buildExportFile, exportAllAsJson, readStoredData } from './exportJson';
-import { captureDownloads, stubShare } from './testDelivery';
+import { captureDownloads, stubShare } from '../../platform/testFiles';
 
 const bench = movementFixture({ image: new Blob(['photo']), setupNotes: 'Banc cran 3' });
 const dips = movementFixture({
