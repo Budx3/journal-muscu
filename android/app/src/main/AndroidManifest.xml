@@ -33,4 +33,6 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Vibration de fin de repos (US28, US50) : sans elle, navigator.vibrate ne fait rien dans la WebView. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 </manifest>

@@ -93,3 +93,13 @@ describe('frontière de la couche plateforme (US50)', () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe("permissions de l'app Android (US50)", () => {
+  it('déclare la vibration, sinon la WebView ignore navigator.vibrate', () => {
+    const manifest = readFileSync(
+      join(process.cwd(), 'android', 'app', 'src', 'main', 'AndroidManifest.xml'),
+      'utf-8',
+    );
+    expect(manifest).toContain('<uses-permission android:name="android.permission.VIBRATE" />');
+  });
+});
