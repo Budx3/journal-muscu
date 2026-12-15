@@ -39,6 +39,33 @@ jobs:
         with:
           path: dist
 
+  # App Android (US49) : APK debug joint au run, à installer sur le téléphone pour tester.
+  # Le SDK Android est préinstallé sur ubuntu-latest (pas de setup-android : il casse).
+  android:
+    name: APK Android (debug)
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - run: npm ci
+      - run: npm run build:android
+      - run: npm run android:apk
+      - uses: actions/upload-artifact@v5
+        with:
+          name: app-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
   deploy:
     name: Déploiement GitHub Pages
     # Seulement sur un push vers main, et seulement si `verify` est vert.

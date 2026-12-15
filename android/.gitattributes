@@ -1,0 +1,3 @@
+# Scripts Gradle : fins de ligne imposées pour Windows (.bat) et Linux (CI).
+*.bat text eol=crlf
+gradlew text eol=lf

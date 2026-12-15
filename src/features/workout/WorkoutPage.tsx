@@ -24,6 +24,7 @@ import {
 import { finishWorkout } from './finish';
 import { routineFromWorkoutPath, summaryPath } from './paths';
 import { RestBanner } from './RestBanner';
+import { restLabel } from './restTimer';
 import { useRestTimer } from './restTimerContext';
 import { useWakeLock } from './useWakeLock';
 
@@ -176,7 +177,13 @@ function WorkoutScreen({ workout, leavingRef }: WorkoutScreenProps) {
                     name={movement?.name ?? ''}
                     type={movement?.type}
                     save={save}
-                    onSetValidated={() => rest.start(workout.id, exercise.restSec)}
+                    onSetValidated={(setNumber) =>
+                      rest.start(
+                        workout.id,
+                        exercise.restSec,
+                        restLabel(movement?.name ?? '', setNumber),
+                      )
+                    }
                     onReplace={() => movement && setReplacing(movement)}
                     onRemove={() => movement && askRemove(movement)}
                     onHistory={() => movement && setViewingHistory(movement)}

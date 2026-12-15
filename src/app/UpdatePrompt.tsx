@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
+import { isNativePlatform } from '../platform/native';
 import { UpdateBanner } from '../ui/UpdateBanner';
 import { shouldShowUpdateBanner } from './updateBanner';
 
@@ -16,7 +17,17 @@ function checkForUpdatesOnResume(registration: ServiceWorkerRegistration | undef
   });
 }
 
-export function UpdatePrompt({ onWorkoutScreen }: UpdatePromptProps) {
+/**
+ * Service worker et bandeau de mise à jour, sur le web seulement. Dans l'app Android (US49), aucun
+ * service worker n'est enregistré : il servirait d'anciens fichiers après une mise à jour de l'APK,
+ * qui apporte lui-même les nouveaux fichiers.
+ */
+export function UpdatePrompt(props: UpdatePromptProps) {
+  if (isNativePlatform()) return null;
+  return <WebUpdatePrompt {...props} />;
+}
+
+function WebUpdatePrompt({ onWorkoutScreen }: UpdatePromptProps) {
   const {
     needRefresh: [updateAvailable],
     updateServiceWorker,

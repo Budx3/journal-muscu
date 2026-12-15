@@ -27,7 +27,8 @@ interface ExerciseCardProps {
   /** Écrit une modification de l'entraînement en base ; `false` si l'écriture a échoué. */
   save: (change: (current: Workout) => Workout) => Promise<boolean>;
   /** Une série vient d'être validée et enregistrée : le repos démarre (US28). */
-  onSetValidated: () => void;
+  /** Série validée, numérotée à partir de 1. */
+  onSetValidated: (setNumber: number) => void;
   /** Menu ⋯ (US46) : la page ouvre le sélecteur ou supprime, avec confirmation si besoin. */
   onReplace: () => void;
   onRemove: () => void;
@@ -112,7 +113,7 @@ export function ExerciseCard({
                     validated = isSetDone(next, movementId, set.order);
                     return next;
                   }).then((saved) => {
-                    if (saved && validated) onSetValidated();
+                    if (saved && validated) onSetValidated(set.order + 1);
                   });
                 },
               }}

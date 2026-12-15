@@ -1,2 +1,13 @@
 @import 'tailwindcss';
 @import '../ui/theme.css';
+
+/*
+ * Zones sûres (US51) : dans l'app Android bord à bord, le contenu ne passe ni sous la barre de
+ * navigation (gestes ou 3 boutons) ni sur les côtés. Le haut est géré par l'en-tête collant, les
+ * modales et les toasts ajoutent eux-mêmes la marge du bas. Sur le web, ces valeurs valent 0.
+ */
+#root {
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}

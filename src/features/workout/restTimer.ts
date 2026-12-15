@@ -40,3 +40,8 @@ export function msUntilNextChange(timer: RestTimer, now: number): number {
   if (left <= 0) return 0;
   return left % 1000 || 1000;
 }
+
+/** Libellé d'un repos pour la plateforme (future notification, US50) : « Squat · série 2 ». */
+export function restLabel(movementName: string, setNumber: number): string {
+  return movementName === '' ? `Série ${setNumber}` : `${movementName} · série ${setNumber}`;
+}
