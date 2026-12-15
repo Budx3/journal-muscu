@@ -4,23 +4,44 @@ import { UpdatePrompt } from './UpdatePrompt';
 
 const sw = vi.hoisted(() => ({
   needRefresh: false,
+  native: false,
+  register: vi.fn(),
   updateServiceWorker: vi.fn(() => Promise.resolve()),
 }));
 
 vi.mock('virtual:pwa-register/react', () => ({
-  useRegisterSW: () => ({
-    needRefresh: [sw.needRefresh, vi.fn()],
-    offlineReady: [false, vi.fn()],
-    updateServiceWorker: sw.updateServiceWorker,
-  }),
+  useRegisterSW: () => {
+    sw.register();
+    return {
+      needRefresh: [sw.needRefresh, vi.fn()],
+      offlineReady: [false, vi.fn()],
+      updateServiceWorker: sw.updateServiceWorker,
+    };
+  },
 }));
+
+vi.mock('../platform/native', () => ({ isNativePlatform: () => sw.native }));
 
 const banner = () => screen.queryByRole('status', { name: 'Mise à jour' });
 
 describe('UpdatePrompt', () => {
   beforeEach(() => {
     sw.needRefresh = true;
+    sw.native = false;
+    sw.register.mockClear();
     sw.updateServiceWorker.mockClear();
+  });
+
+  it('enregistre le service worker sur le web (US49)', () => {
+    render(<UpdatePrompt onWorkoutScreen={false} />);
+    expect(sw.register).toHaveBeenCalled();
+  });
+
+  it("n'enregistre aucun service worker dans l'app native, ni bandeau (US49)", () => {
+    sw.native = true;
+    render(<UpdatePrompt onWorkoutScreen={false} />);
+    expect(sw.register).not.toHaveBeenCalled();
+    expect(banner()).not.toBeInTheDocument();
   });
 
   it('affiche le bandeau quand une nouvelle version est prête', () => {
